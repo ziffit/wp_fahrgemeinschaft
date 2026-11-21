@@ -19,16 +19,16 @@ defined( 'ABSPATH' ) || exit;
  * address and a legal notice is the one mistake that cannot be undone
  * afterwards, so an empty footer is refused instead of being stored and
  * discovered in a real mail. It was three fields up to version 1.9.0; what the
- * three said is still what the one field says, and FG_Mail_Templates::get_settings()
+ * three said is still what the one field says, and AD_Mail_Templates::get_settings()
  * joins the old values for an installation that has not saved since.
  */
-final class FG_Admin_Settings {
+final class AD_Admin_Settings {
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		add_action( 'admin_post_fg_save_settings', array( $this, 'save' ) );
-		add_action( 'admin_post_fg_mail_preview', array( $this, 'preview' ) );
+		add_action( 'admin_post_ad_save_settings', array( $this, 'save' ) );
+		add_action( 'admin_post_ad_mail_preview', array( $this, 'preview' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_media_picker' ) );
 	}
 
@@ -42,12 +42,12 @@ final class FG_Admin_Settings {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$settings = FG_Mail_Templates::get_settings();
+		$settings = AD_Mail_Templates::get_settings();
 		$logo_id  = $settings['logo_attachment_id'];
 		$logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
 		$preview  = wp_nonce_url(
-			admin_url( 'admin-post.php?action=fg_mail_preview' ),
-			'fg_mail_preview'
+			admin_url( 'admin-post.php?action=ad_mail_preview' ),
+			'ad_mail_preview'
 		);
 		?>
 		<div class="wrap">
@@ -60,7 +60,7 @@ final class FG_Admin_Settings {
 			// to the layout. Neither is visible in a received mail, so the screen says
 			// it here: this is the one thing about the way the mails leave the site that
 			// the club cannot see by looking at one. ?>
-			<?php $handler = FG_Mail_Templates::foreign_mail_handler(); ?>
+			<?php $handler = AD_Mail_Templates::foreign_mail_handler(); ?>
 			<?php if ( '' !== $handler ) : ?>
 				<div class="notice notice-warning">
 					<p>
@@ -76,28 +76,28 @@ final class FG_Admin_Settings {
 			<?php endif; ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="fg_save_settings">
-				<?php wp_nonce_field( 'fg_save_settings', 'fg_settings_nonce' ); ?>
+				<input type="hidden" name="action" value="ad_save_settings">
+				<?php wp_nonce_field( 'ad_save_settings', 'ad_settings_nonce' ); ?>
 
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Logo', 'arbeitsdienste' ); ?></th>
 						<td>
-							<input type="hidden" id="fg-logo-id" name="fg_logo_attachment_id" value="<?php echo esc_attr( $logo_id ); ?>">
-							<p id="fg-logo-preview">
+							<input type="hidden" id="ad-logo-id" name="ad_logo_attachment_id" value="<?php echo esc_attr( $logo_id ); ?>">
+							<p id="ad-logo-preview">
 								<?php if ( $logo_url ) : ?>
 									<img src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-height:64px;height:auto">
 								<?php endif; ?>
 							</p>
-							<button type="button" class="button" id="fg-logo-pick" disabled><?php esc_html_e( 'Logo auswählen', 'arbeitsdienste' ); ?></button>
-							<button type="button" class="button" id="fg-logo-clear" disabled<?php echo $logo_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Logo entfernen', 'arbeitsdienste' ); ?></button>
+							<button type="button" class="button" id="ad-logo-pick" disabled><?php esc_html_e( 'Logo auswählen', 'arbeitsdienste' ); ?></button>
+							<button type="button" class="button" id="ad-logo-clear" disabled<?php echo $logo_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Logo entfernen', 'arbeitsdienste' ); ?></button>
 							<p class="description"><?php esc_html_e( 'Bild aus der Mediathek. Es wird in die E-Mail eingebettet und nicht von einer fremden Adresse nachgeladen. Ohne Logo wird die E-Mail ohne Bild versendet.', 'arbeitsdienste' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-footer"><?php esc_html_e( 'Fußzeile', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-footer"><?php esc_html_e( 'Fußzeile', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<textarea id="fg-footer" name="fg_footer" rows="9" class="large-text" required><?php echo esc_textarea( $settings['footer'] ); ?></textarea>
+							<textarea id="ad-footer" name="ad_footer" rows="9" class="large-text" required><?php echo esc_textarea( $settings['footer'] ); ?></textarea>
 							<?php /* One field, because the three it replaces were three boxes with one purpose: what the club is and how to reach it. A blank line separates the sections, the line breaks inside them stay line breaks. */ ?>
 							<span class="description"><?php esc_html_e( 'Vereinsname und Anschrift, Telefon, E-Mail-Adresse, Website und die satzungsgemäß erforderlichen Angaben. Eine Angabe pro Zeile; eine Leerzeile trennt die Abschnitte voneinander ab. Pflichtangabe.', 'arbeitsdienste' ); ?></span>
 						</td>
@@ -109,7 +109,7 @@ final class FG_Admin_Settings {
 
 			<h2><?php esc_html_e( 'Vorschau', 'arbeitsdienste' ); ?></h2>
 			<p>
-				<a class="button" id="fg-mail-preview" href="<?php echo esc_url( $preview ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'E-Mail ansehen', 'arbeitsdienste' ); ?></a>
+				<a class="button" id="ad-mail-preview" href="<?php echo esc_url( $preview ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'E-Mail ansehen', 'arbeitsdienste' ); ?></a>
 				<span class="description"><?php esc_html_e( 'Zeigt den HTML-Teil mit den gespeicherten Angaben und einem Beispieltext. Die Vorschau verwendet die gespeicherten Werte, also zuerst speichern.', 'arbeitsdienste' ); ?></span>
 			</p>
 		</div>
@@ -126,14 +126,14 @@ final class FG_Admin_Settings {
 			wp_die( esc_html__( 'Du hast keine Berechtigung, die Einstellungen zu ändern.', 'arbeitsdienste' ) );
 		}
 
-		check_admin_referer( 'fg_save_settings', 'fg_settings_nonce' );
+		check_admin_referer( 'ad_save_settings', 'ad_settings_nonce' );
 
-		$logo_id = isset( $_POST['fg_logo_attachment_id'] ) && ! is_array( $_POST['fg_logo_attachment_id'] )
-			? absint( wp_unslash( $_POST['fg_logo_attachment_id'] ) )
+		$logo_id = isset( $_POST['ad_logo_attachment_id'] ) && ! is_array( $_POST['ad_logo_attachment_id'] )
+			? absint( wp_unslash( $_POST['ad_logo_attachment_id'] ) )
 			: 0;
 
 		$fields = array(
-			'footer' => $this->post_text( 'fg_footer' ),
+			'footer' => $this->post_text( 'ad_footer' ),
 		);
 
 		// A mail without a sender address and a legal notice is the one mistake
@@ -141,7 +141,7 @@ final class FG_Admin_Settings {
 		// of being stored and discovered in a real mail. There is one field, so
 		// there is one name to say.
 		if ( '' === $fields['footer'] ) {
-			FG_Admin::store_notice(
+			AD_Admin::store_notice(
 				__( 'Es wurde nichts gespeichert, weil die Fußzeile fehlt. Sie steht in jeder E-Mail des Plugins.', 'arbeitsdienste' ),
 				'error'
 			);
@@ -151,7 +151,7 @@ final class FG_Admin_Settings {
 		// An attachment that is not an image is refused instead of being stored:
 		// the value is used to embed a file, and only an image may be embedded.
 		if ( $logo_id && ! wp_attachment_is_image( $logo_id ) ) {
-			FG_Admin::store_notice( __( 'Das gewählte Logo wurde nicht gespeichert, weil es kein Bild aus der Mediathek ist.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Das gewählte Logo wurde nicht gespeichert, weil es kein Bild aus der Mediathek ist.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back();
 		}
 
@@ -160,9 +160,9 @@ final class FG_Admin_Settings {
 			$fields
 		);
 
-		update_option( FG_SETTINGS_OPTION, $settings, false );
+		update_option( AD_SETTINGS_OPTION, $settings, false );
 
-		FG_Admin::store_notice( __( 'Die Einstellungen wurden gespeichert.', 'arbeitsdienste' ) );
+		AD_Admin::store_notice( __( 'Die Einstellungen wurden gespeichert.', 'arbeitsdienste' ) );
 		$this->redirect_back();
 	}
 
@@ -180,9 +180,9 @@ final class FG_Admin_Settings {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		check_admin_referer( 'fg_mail_preview' );
+		check_admin_referer( 'ad_mail_preview' );
 
-		$settings = FG_Mail_Templates::get_settings();
+		$settings = AD_Mail_Templates::get_settings();
 		$logo_url = $settings['logo_attachment_id'] && wp_attachment_is_image( $settings['logo_attachment_id'] )
 			? (string) wp_get_attachment_image_url( $settings['logo_attachment_id'], 'full' )
 			: '';
@@ -216,7 +216,7 @@ final class FG_Admin_Settings {
 			header( 'X-Robots-Tag: noindex, nofollow' );
 		}
 
-		echo FG_Mail_Templates::render( $subject, $text, $logo_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Layout with escaped values, see FG_Mail_Templates::render().
+		echo AD_Mail_Templates::render( $subject, $text, $logo_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Layout with escaped values, see AD_Mail_Templates::render().
 
 		exit;
 	}
@@ -261,15 +261,15 @@ final class FG_Admin_Settings {
 	private function picker_script( $strings ) {
 		$script = <<<'JS'
 ( function () {
-	var pick = document.getElementById( 'fg-logo-pick' );
-	var clear = document.getElementById( 'fg-logo-clear' );
-	var field = document.getElementById( 'fg-logo-id' );
-	var box = document.getElementById( 'fg-logo-preview' );
+	var pick = document.getElementById( 'ad-logo-pick' );
+	var clear = document.getElementById( 'ad-logo-clear' );
+	var field = document.getElementById( 'ad-logo-id' );
+	var box = document.getElementById( 'ad-logo-preview' );
 	if ( ! pick || ! clear || ! field || ! box || ! window.wp || ! window.wp.media ) {
 		return;
 	}
 
-	var strings = __FG_PICKER_STRINGS__;
+	var strings = __AD_PICKER_STRINGS__;
 
 	var frame = window.wp.media( {
 		title: strings.frameTitle,
@@ -314,7 +314,7 @@ final class FG_Admin_Settings {
 } )();
 JS;
 
-		return str_replace( '__FG_PICKER_STRINGS__', wp_json_encode( $strings ), $script );
+		return str_replace( '__AD_PICKER_STRINGS__', wp_json_encode( $strings ), $script );
 	}
 
 	/**
@@ -340,7 +340,7 @@ JS;
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
 		return $screen instanceof WP_Screen
-			&& FG_Admin::screen_id( FG_SETTINGS_PAGE_SLUG ) === $screen->id;
+			&& AD_Admin::screen_id( AD_SETTINGS_PAGE_SLUG ) === $screen->id;
 	}
 
 	/**
@@ -350,7 +350,7 @@ JS;
 	 */
 	private function redirect_back() {
 		wp_safe_redirect(
-			add_query_arg( 'page', FG_SETTINGS_PAGE_SLUG, admin_url( 'admin.php' ) ),
+			add_query_arg( 'page', AD_SETTINGS_PAGE_SLUG, admin_url( 'admin.php' ) ),
 			303
 		);
 		exit;

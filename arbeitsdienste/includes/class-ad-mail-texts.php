@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * Owns the wording of every message, and the placeholders that go into it.
  *
  * The wording lives in defaults() below and not in the database. A club that
- * changes something gets one row per message in `fg_mail_templates`; a club
+ * changes something gets one row per message in `ad_mail_templates`; a club
  * that changes nothing gets no row at all, and the "back to the default"
  * button has a row to delete. If the defaults were stored too, a plugin update
  * could never reach a club again: the stored text would win over the new one
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  * version and then downgrades — and that case is caught at the moment of
  * sending, where the message is held back instead of going out half-empty.
  */
-final class FG_Mail_Texts {
+final class AD_Mail_Texts {
 	/**
 	 * The message that tells a member their ride is in the list.
 	 *
@@ -67,7 +67,7 @@ final class FG_Mail_Texts {
 	 *
 	 * @var string
 	 */
-	const NOTICE_OPTION = 'fg_mail_text_notices';
+	const NOTICE_OPTION = 'ad_mail_text_notices';
 
 	/**
 	 * All messages with their defaults and their placeholders.
@@ -123,7 +123,7 @@ final class FG_Mail_Texts {
 					'Arbeitsdienst'       => 'Flussaktion',
 					'Arbeitsdienstdetails' => 'Flussaktion (2027-06-12)',
 					'Abfahrtsbereich'     => 'Innenstadt',
-					'Loeschlink'          => 'https://example.org/?fg_ride_action=view&ride_ref=8a1f0c2b&token=e57b0c93f2a148d6b8e0c37a1d94f652',
+					'Loeschlink'          => 'https://example.org/?ad_ride_action=view&ride_ref=8a1f0c2b&token=e57b0c93f2a148d6b8e0c37a1d94f652',
 				),
 			),
 			self::CONTACT_CREATOR => array(
@@ -219,7 +219,7 @@ final class FG_Mail_Texts {
 					'Arbeitsdienstdetails' => 'Flussaktion, Samstag, den 12.06.2027, 08:00',
 					'Datum'                => 'Samstag, den 12.06.2027',
 					'Uhrzeit'              => '08:00',
-					'Abmeldelink'          => 'https://example.org/?fg_duty_action=view&ref=5c0b7a91e2d34f68a1b4c7d09e3f28a6&token=d82f1b4c7a0e93f5618c4b2d7a0e9f35',
+					'Abmeldelink'          => 'https://example.org/?ad_duty_action=view&ref=5c0b7a91e2d34f68a1b4c7d09e3f28a6&token=d82f1b4c7a0e93f5618c4b2d7a0e9f35',
 					'Treffpunkt'           => '📍Parkplatz Westbad, Nürnberg',
 					'Treffpunktlink'       => 'https://www.openstreetmap.org/?mlat=49.4&mlon=11.0#map=16/49.4/11.0',
 					'Beschreibung'         => 'Bitte festes Schuhwerk mitbringen.\nHandschuhe sind vorhanden.',
@@ -363,7 +363,7 @@ final class FG_Mail_Texts {
 			return $ungueltig;
 		}
 
-		$table = FG_Schema::mail_templates_table();
+		$table = AD_Schema::mail_templates_table();
 		$now   = current_time( 'mysql' );
 
 		// A row per message, and the key is unique. INSERT ... ON DUPLICATE KEY
@@ -400,7 +400,7 @@ final class FG_Mail_Texts {
 			return;
 		}
 
-		$table = FG_Schema::mail_templates_table();
+		$table = AD_Schema::mail_templates_table();
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $table WHERE mail_key = %s", $key ) );
 	}
 
@@ -547,7 +547,7 @@ final class FG_Mail_Texts {
 			// A subject is one line of text, so a link placeholder is filled with the
 			// address there. In the body the token stays: the text part needs the
 			// address and the HTML part needs a link with a wording, and the two are
-			// written by FG_Mail_Templates once it knows which links this message
+			// written by AD_Mail_Templates once it knows which links this message
 			// carries.
 			$out[ $feld ] = self::replace( $text, $erlaubt, $values, $links, 'subject' === $feld );
 		}
@@ -735,7 +735,7 @@ final class FG_Mail_Texts {
 		$out = array();
 
 		// The name goes out WITHOUT its braces, because that is what the keys of the
-		// list are everywhere else in this class and what FG_Mail_Templates::
+		// list are everywhere else in this class and what AD_Mail_Templates::
 		// mark_links() builds its pattern from. A name that still carried them would
 		// look for {{{{Treffpunkt}}}} in the text and find nothing — which is what
 		// happened the first time, and the notice that it produced (a paragraph with
@@ -859,7 +859,7 @@ final class FG_Mail_Texts {
 	private static function row( $key ) {
 		global $wpdb;
 
-		$table = FG_Schema::mail_templates_table();
+		$table = AD_Schema::mail_templates_table();
 
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $table WHERE mail_key = %s", $key ) );
 	}

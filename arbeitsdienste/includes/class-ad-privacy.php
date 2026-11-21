@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Provides data export/erasure integration for WordPress privacy tools.
  */
-final class FG_Privacy {
+final class AD_Privacy {
 	/**
 	 * Records handled per privacy-tool page.
 	 *
@@ -21,17 +21,17 @@ final class FG_Privacy {
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository|null $repository Optional repository.
+	 * @param AD_Repository|null $repository Optional repository.
 	 */
-	public function __construct( FG_Repository $repository = null ) {
-		$this->repository = $repository ? $repository : new FG_Repository();
+	public function __construct( AD_Repository $repository = null ) {
+		$this->repository = $repository ? $repository : new AD_Repository();
 
 		add_action( 'admin_init', array( $this, 'add_privacy_policy' ) );
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporters' ) );
@@ -62,7 +62,7 @@ final class FG_Privacy {
 	 * @return array
 	 */
 	public function register_exporters( $exporters ) {
-		$exporters['fahrgemeinschaften'] = array(
+		$exporters['arbeitsdienste'] = array(
 			'exporter_friendly_name' => __( 'Fahrgemeinschaften', 'arbeitsdienste' ),
 			'callback'               => array( $this, 'export' ),
 		);
@@ -77,7 +77,7 @@ final class FG_Privacy {
 	 * @return array
 	 */
 	public function register_erasers( $erasers ) {
-		$erasers['fahrgemeinschaften'] = array(
+		$erasers['arbeitsdienste'] = array(
 			'eraser_friendly_name' => __( 'Fahrgemeinschaften', 'arbeitsdienste' ),
 			'callback'             => array( $this, 'erase' ),
 		);
@@ -129,9 +129,9 @@ final class FG_Privacy {
 		$data = array();
 		if ( $zaehler > 1 ) {
 			$data[] = array(
-				'group_id'    => 'fahrgemeinschaften-rides',
+				'group_id'    => 'arbeitsdienste-rides',
 				'group_label' => __( 'Fahrgemeinschaften', 'arbeitsdienste' ),
-				'item_id'     => 'fg-geteilte-adresse',
+				'item_id'     => 'ad-geteilte-adresse',
 				'data'        => array(
 					array(
 						'name'  => __( 'Umfang', 'arbeitsdienste' ),
@@ -155,9 +155,9 @@ final class FG_Privacy {
 			$event      = isset( $events[ $ride->event_id ] ) ? $events[ $ride->event_id ] : null;
 			$ride_data  = $this->repository->get_ride_display_data( $ride, $member );
 			$data[]     = array(
-				'group_id'    => 'fahrgemeinschaften-rides',
+				'group_id'    => 'arbeitsdienste-rides',
 				'group_label' => __( 'Fahrgemeinschaften', 'arbeitsdienste' ),
-				'item_id'     => 'fg-ride-' . $ride->id,
+				'item_id'     => 'ad-ride-' . $ride->id,
 				'data'        => array(
 					array( 'name' => __( 'Status', 'arbeitsdienste' ), 'value' => $ride->status ),
 					array( 'name' => __( 'Art', 'arbeitsdienste' ), 'value' => $ride_data['mode'] ),
@@ -224,9 +224,9 @@ final class FG_Privacy {
 		$data    = array();
 		foreach ( $matches as $event ) {
 			$data[] = array(
-				'group_id'    => 'fahrgemeinschaften-events',
+				'group_id'    => 'arbeitsdienste-events',
 				'group_label' => __( 'Anmeldungen zu Arbeitsdiensten', 'arbeitsdienste' ),
-				'item_id'     => 'fg-event-' . $event->id,
+				'item_id'     => 'ad-event-' . $event->id,
 				'data'        => array(
 					array( 'name' => __( 'Arbeitsdienst', 'arbeitsdienste' ), 'value' => $event->title ),
 					array( 'name' => __( 'Datum', 'arbeitsdienste' ), 'value' => $this->repository->format_event_date( $event ) ),

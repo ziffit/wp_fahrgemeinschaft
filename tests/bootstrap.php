@@ -128,7 +128,7 @@ if ( 'install' === $phase ) {
 		exit( 0 );
 	}
 
-	$result = wp_install( 'FVN Test', 'fg_admin', 'admin@example.org', true, '', 'Test1234!' );
+	$result = wp_install( 'FVN Test', 'ad_admin', 'admin@example.org', true, '', 'Test1234!' );
 
 	if ( is_wp_error( $result ) ) {
 		echo 'install: FAILED ', $result->get_error_message(), PHP_EOL;
@@ -175,13 +175,13 @@ update_option( 'blog_public', 1 );
 // recipient, headers and body. It is an option, not a constant, so setup.sh and
 // run-all.sh switch it off again for the manual test, which reads the message in
 // Mailpit.
-update_option( 'fg_test_mail_enabled', '1' );
+update_option( 'ad_test_mail_enabled', '1' );
 
-$admin = get_user_by( 'login', 'fg_admin' );
+$admin = get_user_by( 'login', 'ad_admin' );
 if ( ! $admin ) {
 	$admin_id = wp_insert_user(
 		array(
-			'user_login' => 'fg_admin',
+			'user_login' => 'ad_admin',
 			'user_pass'  => 'Test1234!',
 			'user_email' => 'admin@example.org',
 			'role'       => 'administrator',
@@ -223,14 +223,14 @@ if ( is_wp_error( $activation ) ) {
 	exit( 1 );
 }
 
-echo 'bootstrap: plugin active, version ', FG_VERSION, PHP_EOL;
+echo 'bootstrap: plugin active, version ', AD_VERSION, PHP_EOL;
 
 global $wp_rewrite;
 $wp_rewrite->flush_rules( true );
 
-echo 'bootstrap: schema version ', (string) get_option( FG_Schema::OPTION, 'MISSING' ), PHP_EOL;
-echo 'bootstrap: tables ', FG_Schema::tables_exist() ? 'present' : 'MISSING', PHP_EOL;
-echo 'bootstrap: cron ', wp_next_scheduled( 'fg_daily_cleanup' ) ? 'scheduled' : 'MISSING', PHP_EOL;
+echo 'bootstrap: schema version ', (string) get_option( AD_Schema::OPTION, 'MISSING' ), PHP_EOL;
+echo 'bootstrap: tables ', AD_Schema::tables_exist() ? 'present' : 'MISSING', PHP_EOL;
+echo 'bootstrap: cron ', wp_next_scheduled( 'ad_daily_cleanup' ) ? 'scheduled' : 'MISSING', PHP_EOL;
 
 // The plugin adds no capability of its own and changes no role. Anything left
 // over from an earlier version of the plugin would be dead weight that a role
@@ -239,14 +239,14 @@ $leftovers = array_values(
 	array_filter(
 		array_keys( (array) get_role( 'administrator' )->capabilities ),
 		static function ( $capability ) {
-			return 0 === strpos( (string) $capability, 'manage_fahrgemeinschaften' )
-				|| 0 === strpos( (string) $capability, 'edit_fahrgemeinschaft' )
-				|| 0 === strpos( (string) $capability, 'delete_fahrgemeinschaft' )
-				|| 0 === strpos( (string) $capability, 'publish_fahrgemeinschaft' );
+			return 0 === strpos( (string) $capability, 'manage_arbeitsdienste' )
+				|| 0 === strpos( (string) $capability, 'edit_arbeitsdienst' )
+				|| 0 === strpos( (string) $capability, 'delete_arbeitsdienst' )
+				|| 0 === strpos( (string) $capability, 'publish_arbeitsdienst' );
 		}
 	)
 );
 echo 'bootstrap: plugin capabilities ', array() === $leftovers ? 'none' : 'LEFTOVER ' . implode( ',', $leftovers ), PHP_EOL;
 
-$statistics = get_option( FG_STATS_OPTION, array() );
+$statistics = get_option( AD_STATS_OPTION, array() );
 echo 'bootstrap: statistics days recorded ', is_array( $statistics ) ? count( $statistics ) : 0, PHP_EOL;

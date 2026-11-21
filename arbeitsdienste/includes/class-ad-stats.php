@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Daily counters stored without form contents or direct identifiers.
  */
-final class FG_Stats {
+final class AD_Stats {
 	/**
 	 * Counter definitions.
 	 *
@@ -21,7 +21,7 @@ final class FG_Stats {
 			'publish_form_total'     => 'Veröffentlichungsformulare gesamt',
 			'publish_valid_email'    => 'Einträge mit passender Mitgliedsnummer und E-Mail-Adresse',
 			// One counter, two refusals, and it said three until 1.25.2: the pair does
-			// not belong to a member (class-fg-actions.php, the find), or the member
+			// not belong to a member (class-ad-actions.php, the find), or the member
 			// is not on the duty's list (the is_event_participant() check). Those are
 			// the two places that raise it, and the label names both, because a label
 			// that named one of them would be wrong for the other. The key stays what
@@ -86,7 +86,7 @@ final class FG_Stats {
 			return;
 		}
 
-		$stats = get_option( FG_STATS_OPTION, array() );
+		$stats = get_option( AD_STATS_OPTION, array() );
 		if ( ! is_array( $stats ) ) {
 			$stats = array();
 		}
@@ -100,7 +100,7 @@ final class FG_Stats {
 			? (int) $stats[ $today ][ $key ] + max( 0, (int) $amount )
 			: max( 0, (int) $amount );
 
-		update_option( FG_STATS_OPTION, $stats, false );
+		update_option( AD_STATS_OPTION, $stats, false );
 	}
 
 	/**
@@ -111,7 +111,7 @@ final class FG_Stats {
 	 */
 	public function get_recent( $days = 30 ) {
 		$days   = max( 1, absint( $days ) );
-		$stats  = get_option( FG_STATS_OPTION, array() );
+		$stats  = get_option( AD_STATS_OPTION, array() );
 		$result = array_fill_keys( array_keys( self::labels() ), 0 );
 
 		if ( ! is_array( $stats ) ) {
@@ -139,7 +139,7 @@ final class FG_Stats {
 	 * @return array<string, array<string, int>>
 	 */
 	public function get_daily() {
-		$stats = get_option( FG_STATS_OPTION, array() );
+		$stats = get_option( AD_STATS_OPTION, array() );
 
 		return is_array( $stats ) ? $stats : array();
 	}
@@ -150,13 +150,13 @@ final class FG_Stats {
 	 * @return void
 	 */
 	public function cleanup() {
-		$stats = get_option( FG_STATS_OPTION, array() );
+		$stats = get_option( AD_STATS_OPTION, array() );
 		if ( ! is_array( $stats ) || empty( $stats ) ) {
 			return;
 		}
 
 		$cutoff = current_datetime()
-			->modify( '-' . FG_STATISTICS_RETENTION_DAYS . ' days' )
+			->modify( '-' . AD_STATISTICS_RETENTION_DAYS . ' days' )
 			->format( 'Y-m-d' );
 
 		foreach ( array_keys( $stats ) as $date ) {
@@ -165,6 +165,6 @@ final class FG_Stats {
 			}
 		}
 
-		update_option( FG_STATS_OPTION, $stats, false );
+		update_option( AD_STATS_OPTION, $stats, false );
 	}
 }

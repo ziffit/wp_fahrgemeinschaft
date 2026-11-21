@@ -27,35 +27,35 @@ defined( 'ABSPATH' ) || exit;
  * the same way the contact form of a ride is, so a member without JavaScript can
  * register just as well.
  */
-final class FG_Public_Events {
+final class AD_Public_Events {
 	/**
 	 * Anchor of the list, used as the id of its heading.
 	 *
 	 * @var string
 	 */
-	const ANCHOR_LIST = 'fg-dienste';
+	const ANCHOR_LIST = 'ad-dienste';
 
 	/**
 	 * Anchor of the status form, used as the id of its heading.
 	 *
 	 * @var string
 	 */
-	const ANCHOR_STATUS = 'fg-anmeldung';
+	const ANCHOR_STATUS = 'ad-anmeldung';
 
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository|null $repository Optional repository.
+	 * @param AD_Repository|null $repository Optional repository.
 	 */
-	public function __construct( FG_Repository $repository = null ) {
-		$this->repository = $repository ? $repository : new FG_Repository();
+	public function __construct( AD_Repository $repository = null ) {
+		$this->repository = $repository ? $repository : new AD_Repository();
 		add_shortcode( 'arbeitsdienste', array( $this, 'render_shortcode' ) );
 		add_shortcode( 'anmeldung_pruefen', array( $this, 'render_status_shortcode' ) );
 	}
@@ -66,7 +66,7 @@ final class FG_Public_Events {
 	 * @return string
 	 */
 	public function render_shortcode() {
-		FG_Public::enqueue_style();
+		AD_Public::enqueue_style();
 
 		$events = $this->repository->get_active_events();
 
@@ -75,7 +75,7 @@ final class FG_Public_Events {
 		// query per card.
 		$counts = $this->repository->get_registration_counts_for_events(
 			array_map(
-				static function ( FG_Event $event ) {
+				static function ( AD_Event $event ) {
 					return $event->id;
 				},
 				$events
@@ -84,12 +84,12 @@ final class FG_Public_Events {
 
 		ob_start();
 		?>
-		<div class="fg-wrapper">
+		<div class="ad-wrapper">
 			<?php $this->render_notice(); ?>
-			<section class="fg-section" aria-labelledby="<?php echo esc_attr( self::ANCHOR_LIST ); ?>">
+			<section class="ad-section" aria-labelledby="<?php echo esc_attr( self::ANCHOR_LIST ); ?>">
 				<h2 id="<?php echo esc_attr( self::ANCHOR_LIST ); ?>"><?php esc_html_e( 'Kommende Arbeitsdienste', 'arbeitsdienste' ); ?></h2>
 				<?php if ( empty( $events ) ) : ?>
-					<p class="fg-empty"><?php esc_html_e( 'Aktuell ist kein Arbeitsdienst eingetragen. Sobald die nächsten Termine feststehen, stehen sie hier.', 'arbeitsdienste' ); ?></p>
+					<p class="ad-empty"><?php esc_html_e( 'Aktuell ist kein Arbeitsdienst eingetragen. Sobald die nächsten Termine feststehen, stehen sie hier.', 'arbeitsdienste' ); ?></p>
 				<?php else : ?>
 					<?php foreach ( $events as $event ) : ?>
 						<?php
@@ -99,6 +99,7 @@ final class FG_Public_Events {
 					<?php endforeach; ?>
 				<?php endif; ?>
 			</section>
+			<?php echo AD_Public::version_note(); ?>
 		</div>
 		<?php
 		return (string) ob_get_clean();
@@ -122,11 +123,11 @@ final class FG_Public_Events {
 	 * @return void
 	 */
 	public function render_status_shortcode() {
-		if ( ! is_ssl() && FG_Security::site_uses_https() ) {
-			return '<div class="fg-notice fg-notice-error" role="alert">' . esc_html__( 'Diese Seite ist nur über eine sichere HTTPS-Verbindung verfügbar.', 'arbeitsdienste' ) . '</div>';
+		if ( ! is_ssl() && AD_Security::site_uses_https() ) {
+			return '<div class="ad-notice ad-notice-error" role="alert">' . esc_html__( 'Diese Seite ist nur über eine sichere HTTPS-Verbindung verfügbar.', 'arbeitsdienste' ) . '</div>' . AD_Public::version_note();
 		}
 
-		FG_Public::enqueue_style();
+		AD_Public::enqueue_style();
 
 		$admin_url = admin_url( 'admin-post.php' );
 		$source    = $this->current_source_url();
@@ -134,42 +135,43 @@ final class FG_Public_Events {
 
 		ob_start();
 		?>
-		<div class="fg-wrapper">
+		<div class="ad-wrapper">
 			<?php $this->render_notice(); ?>
-			<section class="fg-section" aria-labelledby="<?php echo esc_attr( self::ANCHOR_STATUS ); ?>">
+			<section class="ad-section" aria-labelledby="<?php echo esc_attr( self::ANCHOR_STATUS ); ?>">
 				<h2 id="<?php echo esc_attr( self::ANCHOR_STATUS ); ?>"><?php esc_html_e( 'Bin ich angemeldet?', 'arbeitsdienste' ); ?></h2>
-				<p class="fg-hint"><?php esc_html_e( 'Prüfe hier, ob du angemeldet bist und lasse dir deine Bestätigungsmail erneut zusenden.', 'arbeitsdienste' ); ?></p>
-				<form class="fg-status-form" action="<?php echo esc_url( $admin_url ); ?>" method="post">
-					<input type="hidden" name="action" value="fg_resend_duty_mails">
+				<p class="ad-hint"><?php esc_html_e( 'Prüfe hier, ob du angemeldet bist und lasse dir deine Bestätigungsmail erneut zusenden.', 'arbeitsdienste' ); ?></p>
+				<form class="ad-status-form" action="<?php echo esc_url( $admin_url ); ?>" method="post">
+					<input type="hidden" name="action" value="ad_resend_duty_mails">
 					<input type="hidden" name="source_url" value="<?php echo esc_url( $source ); ?>">
 					<input type="hidden" name="form_started_at" value="<?php echo esc_attr( time() ); ?>">
-					<?php wp_nonce_field( 'fg_resend_duty_mails', 'fg_resend_nonce', false ); ?>
-					<div class="fg-honeypot" aria-hidden="true">
-						<label for="fg-status-website"><?php esc_html_e( 'Bitte dieses Feld leer lassen', 'arbeitsdienste' ); ?></label>
-						<input type="text" id="fg-status-website" name="fg_website" value="" tabindex="-1" autocomplete="off">
+					<?php wp_nonce_field( 'ad_resend_duty_mails', 'ad_resend_nonce', false ); ?>
+					<div class="ad-honeypot" aria-hidden="true">
+						<label for="ad-status-website"><?php esc_html_e( 'Bitte dieses Feld leer lassen', 'arbeitsdienste' ); ?></label>
+						<input type="text" id="ad-status-website" name="ad_website" value="" tabindex="-1" autocomplete="off">
 					</div>
 					<?php // The same pair in the same words as in the three other forms of the plugin. The field names carry their own prefix because this form is meant for a page of its own and a second form beside it must not answer for it. ?>
-					<div class="fg-member-row">
-						<div class="fg-field">
-							<label for="fg-status-member-no"><?php esc_html_e( 'Mitgliedsnummer (5-stellig)', 'arbeitsdienste' ); ?></label>
-							<input type="text" id="fg-status-member-no" name="fg_status_member_no" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_NO_MAX ); ?>" required>
+					<div class="ad-member-row">
+						<div class="ad-field">
+							<label for="ad-status-member-no"><?php esc_html_e( 'Mitgliedsnummer (5-stellig)', 'arbeitsdienste' ); ?></label>
+							<input type="text" id="ad-status-member-no" name="ad_status_member_no" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_NO_MAX ); ?>" required>
 						</div>
-						<div class="fg-field">
-							<label for="fg-status-member-email"><?php esc_html_e( 'E-Mail-Adresse', 'arbeitsdienste' ); ?></label>
-							<input type="email" id="fg-status-member-email" name="fg_status_member_email" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_EMAIL_MAX ); ?>" autocomplete="email" required>
+						<div class="ad-field">
+							<label for="ad-status-member-email"><?php esc_html_e( 'E-Mail-Adresse', 'arbeitsdienste' ); ?></label>
+							<input type="email" id="ad-status-member-email" name="ad_status_member_email" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_EMAIL_MAX ); ?>" autocomplete="email" required>
 						</div>
 					</div>
-					<p class="fg-hint fg-hint-row"><?php esc_html_e( 'Beide Angaben müssen zu einem Mitglied des Vereins passen. Bist du zu einem Arbeitsdienst angemeldet, erhältst du erneut deine Bestätigungsmail.', 'arbeitsdienste' ); ?></p>
-					<div class="fg-actions">
-						<button class="fg-button" type="submit"><?php esc_html_e( 'Anmeldung prüfen', 'arbeitsdienste' ); ?></button>
+					<p class="ad-hint ad-hint-row"><?php esc_html_e( 'Beide Angaben müssen zu einem Mitglied des Vereins passen. Bist du zu einem Arbeitsdienst angemeldet, erhältst du erneut deine Bestätigungsmail.', 'arbeitsdienste' ); ?></p>
+					<div class="ad-actions">
+						<button class="ad-button" type="submit"><?php esc_html_e( 'Anmeldung prüfen', 'arbeitsdienste' ); ?></button>
 					</div>
 					<?php if ( $privacy ) : ?>
-						<p class="fg-hint">
+						<p class="ad-hint">
 							<a href="<?php echo esc_url( $privacy ); ?>"><?php esc_html_e( 'Datenschutzerklärung', 'arbeitsdienste' ); ?></a>
 						</p>
 					<?php endif; ?>
 				</form>
 			</section>
+			<?php echo AD_Public::version_note(); ?>
 		</div>
 		<?php
 		return (string) ob_get_clean();
@@ -196,11 +198,11 @@ final class FG_Public_Events {
 	 * reaches nothing: naming a duty in a signup is all it is good for, and that
 	 * still needs a member number and the matching address.
 	 *
-	 * @param FG_Event $event     Work duty.
+	 * @param AD_Event $event     Work duty.
 	 * @param int      $registered Members registered so far.
 	 * @return void
 	 */
-	private function render_card( FG_Event $event, $registered ) {
+	private function render_card( AD_Event $event, $registered ) {
 		$rows = array(
 			array(
 				'label' => __( 'Datum', 'arbeitsdienste' ),
@@ -243,7 +245,7 @@ final class FG_Public_Events {
 		$rows[] = array(
 			'label'  => __( 'Verfügbare freie Plätze', 'arbeitsdienste' ),
 			'wert'   => (string) $freie,
-			'klasse' => $freie > 0 ? 'fg-places' : 'fg-places fg-places-none',
+			'klasse' => $freie > 0 ? 'ad-places' : 'ad-places ad-places-none',
 		);
 
 		if ( $event->duration_hours > 0 ) {
@@ -277,9 +279,9 @@ final class FG_Public_Events {
 			);
 		}
 		?>
-		<article class="fg-event-card" id="fg-dienst-<?php echo esc_attr( $event->public_ref ); ?>">
-			<h3 class="fg-event-title"><?php echo esc_html( $event->title ); ?></h3>
-			<table class="fg-event-data">
+		<article class="ad-event-card" id="ad-dienst-<?php echo esc_attr( $event->public_ref ); ?>">
+			<h3 class="ad-event-title"><?php echo esc_html( $event->title ); ?></h3>
+			<table class="ad-event-data">
 				<tbody>
 					<?php foreach ( $rows as $row ) : ?>
 						<tr>
@@ -314,11 +316,11 @@ final class FG_Public_Events {
 	 * A duty for which the club entered no demand states no number, and a
 	 * registration that cannot be counted against anything is not offered.
 	 *
-	 * @param FG_Event $event     Work duty.
+	 * @param AD_Event $event     Work duty.
 	 * @param int      $registered Members registered so far.
 	 * @return void
 	 */
-	private function render_signup( FG_Event $event, $registered ) {
+	private function render_signup( AD_Event $event, $registered ) {
 		if ( $this->repository->can_register( $event, $registered ) ) {
 			// The public reference is the id of the form fields. It is unique per
 			// duty, so a page with many duties has no id twice, and it holds
@@ -328,7 +330,7 @@ final class FG_Public_Events {
 			$source    = $this->current_source_url();
 			$privacy   = get_privacy_policy_url();
 			?>
-			<details class="fg-signup">
+			<details class="ad-signup">
 				<?php /*
 				 * One label, and no way back: a form that has been opened stays open,
 				 * and several of them may stand open at the same time. That is why there
@@ -343,43 +345,43 @@ final class FG_Public_Events {
 				 * clickable, so nothing is left that could fold the form again — with the
 				 * mouse or with the keyboard.
 				 */ ?>
-				<summary class="fg-button fg-signup-toggle"><?php esc_html_e( 'Eintragen', 'arbeitsdienste' ); ?></summary>
-				<span class="fg-signup-latch"><?php esc_html_e( 'Eintragen', 'arbeitsdienste' ); ?></span>
-				<form class="fg-signup-form" action="<?php echo esc_url( $admin_url ); ?>" method="post">
-					<input type="hidden" name="action" value="fg_register_member">
+				<summary class="ad-button ad-signup-toggle"><?php esc_html_e( 'Eintragen', 'arbeitsdienste' ); ?></summary>
+				<span class="ad-signup-latch"><?php esc_html_e( 'Eintragen', 'arbeitsdienste' ); ?></span>
+				<form class="ad-signup-form" action="<?php echo esc_url( $admin_url ); ?>" method="post">
+					<input type="hidden" name="action" value="ad_register_member">
 					<?php // The duty travels by its public reference, never by its row ID, the same way the offer form names a duty. ?>
-					<input type="hidden" name="fg_event_ref" value="<?php echo esc_attr( $event->public_ref ); ?>">
+					<input type="hidden" name="ad_event_ref" value="<?php echo esc_attr( $event->public_ref ); ?>">
 					<input type="hidden" name="source_url" value="<?php echo esc_url( $source ); ?>">
 					<input type="hidden" name="form_started_at" value="<?php echo esc_attr( time() ); ?>">
-					<?php wp_nonce_field( 'fg_register_member', 'fg_register_nonce', false ); ?>
-					<div class="fg-honeypot" aria-hidden="true">
-						<label for="fg-signup-website-<?php echo esc_attr( $ref ); ?>"><?php esc_html_e( 'Bitte dieses Feld leer lassen', 'arbeitsdienste' ); ?></label>
-						<input type="text" id="fg-signup-website-<?php echo esc_attr( $ref ); ?>" name="fg_website" value="" tabindex="-1" autocomplete="off">
+					<?php wp_nonce_field( 'ad_register_member', 'ad_register_nonce', false ); ?>
+					<div class="ad-honeypot" aria-hidden="true">
+						<label for="ad-signup-website-<?php echo esc_attr( $ref ); ?>"><?php esc_html_e( 'Bitte dieses Feld leer lassen', 'arbeitsdienste' ); ?></label>
+						<input type="text" id="ad-signup-website-<?php echo esc_attr( $ref ); ?>" name="ad_website" value="" tabindex="-1" autocomplete="off">
 					</div>
 					<?php // The same row class as the contact form of a ride, and the same
 					// two fields. One question asked in three forms of the plugin is one
 					// question with one answer on the server, and a visitor who has
 					// already typed the pair into one form is not asked to learn that
 					// another form wants it in a different order. ?>
-					<div class="fg-member-row">
-						<div class="fg-field">
-							<label for="fg-member-no-<?php echo esc_attr( $ref ); ?>"><?php esc_html_e( 'Mitgliedsnummer (5-stellig)', 'arbeitsdienste' ); ?></label>
-							<input type="text" id="fg-member-no-<?php echo esc_attr( $ref ); ?>" name="fg_member_no" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_NO_MAX ); ?>" required>
+					<div class="ad-member-row">
+						<div class="ad-field">
+							<label for="ad-member-no-<?php echo esc_attr( $ref ); ?>"><?php esc_html_e( 'Mitgliedsnummer (5-stellig)', 'arbeitsdienste' ); ?></label>
+							<input type="text" id="ad-member-no-<?php echo esc_attr( $ref ); ?>" name="ad_member_no" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_NO_MAX ); ?>" required>
 						</div>
-						<div class="fg-field">
-							<label for="fg-member-email-<?php echo esc_attr( $ref ); ?>"><?php esc_html_e( 'E-Mail-Adresse', 'arbeitsdienste' ); ?></label>
-							<input type="email" id="fg-member-email-<?php echo esc_attr( $ref ); ?>" name="fg_member_email" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_EMAIL_MAX ); ?>" autocomplete="email" required>
+						<div class="ad-field">
+							<label for="ad-member-email-<?php echo esc_attr( $ref ); ?>"><?php esc_html_e( 'E-Mail-Adresse', 'arbeitsdienste' ); ?></label>
+							<input type="email" id="ad-member-email-<?php echo esc_attr( $ref ); ?>" name="ad_member_email" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_EMAIL_MAX ); ?>" autocomplete="email" required>
 						</div>
 					</div>
 					<?php // The note stands between the two fields and the button, the same place it has in the two other forms of the plugin, and the same class carries its distance in all three. Until version 1.17.0 it also said that the club enters the first and the last name; that sentence is gone, because the mail that goes out is the better place to see them, and it greets with both. The sentence about the mailbox is the one a member needs before they press the button: a registration whose mail did not arrive is a place that is taken and cannot be given back. ?>
-					<p class="fg-hint fg-hint-row">
+					<p class="ad-hint ad-hint-row">
 						<?php esc_html_e( 'Beide Angaben müssen zu einem Mitglied des Vereins passen. Du bekommst eine E-Mail als Bestätigung. Prüfe deinen Spam-Ordner, wenn du keine erhältst.', 'arbeitsdienste' ); ?>
 					</p>
-					<div class="fg-actions">
-						<button class="fg-button" type="submit"><?php esc_html_e( 'verbindlich anmelden', 'arbeitsdienste' ); ?></button>
+					<div class="ad-actions">
+						<button class="ad-button" type="submit"><?php esc_html_e( 'verbindlich anmelden', 'arbeitsdienste' ); ?></button>
 					</div>
 					<?php if ( $privacy ) : ?>
-						<p class="fg-hint">
+						<p class="ad-hint">
 							<a href="<?php echo esc_url( $privacy ); ?>"><?php esc_html_e( 'Datenschutzerklärung', 'arbeitsdienste' ); ?></a>
 						</p>
 					<?php endif; ?>
@@ -393,7 +395,7 @@ final class FG_Public_Events {
 			? __( 'Dieser Arbeitsdienst ist vollständig belegt.', 'arbeitsdienste' )
 			: self::no_demand_text();
 		?>
-		<p class="fg-signup-closed"><?php echo esc_html( $reason ); ?></p>
+		<p class="ad-signup-closed"><?php echo esc_html( $reason ); ?></p>
 		<?php
 	}
 
@@ -424,8 +426,8 @@ final class FG_Public_Events {
 	 */
 	private function render_notice() {
 		$notice_key = '';
-		if ( isset( $_GET['fg_notice'] ) && ! is_array( $_GET['fg_notice'] ) && ! is_object( $_GET['fg_notice'] ) ) {
-			$notice_key = sanitize_key( wp_unslash( $_GET['fg_notice'] ) );
+		if ( isset( $_GET['ad_notice'] ) && ! is_array( $_GET['ad_notice'] ) && ! is_object( $_GET['ad_notice'] ) ) {
+			$notice_key = sanitize_key( wp_unslash( $_GET['ad_notice'] ) );
 		}
 
 		$notices = array(
@@ -471,9 +473,9 @@ final class FG_Public_Events {
 		}
 
 		printf(
-			'<div id="%s" class="fg-notice fg-jump%s" role="status">%s</div>',
-			esc_attr( FG_NOTICE_ANCHOR ),
-			$notices[ $notice_key ][1] ? ' fg-notice-error' : '',
+			'<div id="%s" class="ad-notice ad-jump%s" role="status">%s</div>',
+			esc_attr( AD_NOTICE_ANCHOR ),
+			$notices[ $notice_key ][1] ? ' ad-notice-error' : '',
 			esc_html( $notices[ $notice_key ][0] )
 		);
 	}
@@ -488,7 +490,7 @@ final class FG_Public_Events {
 		if ( $post ) {
 			$permalink = get_permalink( $post );
 			if ( $permalink ) {
-				return remove_query_arg( array( 'fg_notice', 'fg_message' ), $permalink );
+				return remove_query_arg( array( 'ad_notice', 'ad_message' ), $permalink );
 			}
 		}
 

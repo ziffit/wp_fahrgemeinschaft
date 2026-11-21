@@ -4,7 +4,18 @@ Diese Datei beschreibt, wie das Plugin funktional geprüft wird: welche Umgebung
 verwendet wird, wie sie jederzeit wiederherstellbar ist und was die vier Testläufe
 tatsächlich belegen. Sie gehört nicht zum Plugin und wird nicht mitgeliefert.
 
-Letzter Lauf: 19.11.2026 — **CLI 545, öffentliches HTTP 309, Mail-Ebene 124, Admin-Ebene 758,
+Letzter Lauf: 21.11.2026 — **CLI 545, öffentliches HTTP 312, Mail-Ebene 124, Admin-Ebene 758,
+0 Fehler**, gegen den Stand **Plugin 2.0.0, Schema 2.0.0**. Die Major-Version hat das Präfix
+`FG_`/`fg_` überall auf `AD_`/`ad_` umgestellt: PHP-Klassen, CSS-Klassen, Hooks, Optionen,
+Tabellen, Adminadressen und Datenschutz-Schlüssel. Der Shortcode `[fahrgemeinschaften]` bleibt,
+weil er die Teilfunktion benennt; die sichtbaren Texte bleiben ebenfalls. Neu ist die kleine
+Versionszeile unten rechts in der Ausgabe aller drei Shortcodes; dafür trägt die öffentliche
+Suite **drei** Behauptungen mehr (309 → 312). Die CLI-Suite lief mit ausdrücklicher Zustimmung,
+weil sie am Anfang alle Arbeitsdienste, Fahrgemeinschaften und Mitglieder löscht. Weil auch die
+gespeicherten Namen gewechselt haben, wurden der Test-Admin auf `ad_admin` und das Logo-Fixture
+auf `ad_settings` umgestellt; die alten `fg_*`-Tabellen und Optionen bleiben unberührt liegen.
+
+Vorheriger Lauf: 19.11.2026 — **CLI 545, öffentliches HTTP 309, Mail-Ebene 124, Admin-Ebene 758,
 0 Fehler**, gegen den Stand **Plugin 1.25.13, Schema 1.9.0**. Alle vier Suiten sind über den ganzen
 Bestand gefahren, weil die Mitgliedsnummern der Testdaten und der Test-CSV fünfstellig wurden (siehe
 „Fassung 1.25.12“). Am Plugin hat sich keine Zeile geändert, die Zahlen sind dieselben wie im Lauf
@@ -61,7 +72,7 @@ weil sie am Anfang alle Arbeitsdienste, Fahrgemeinschaften und Mitglieder lösch
 
 Die CLI-Suite war seit **1.16.0** nicht mehr gefahren und an drei Stellen überholt, die ein
 Abbruch in Abschnitt `[18]` verdeckt hatte: Dort stand ein Aufruf von
-`FG_Member_Import::ERROR_EMAIL_TAKEN`, einer Konstanten, die mit der Regel selbst verschwunden
+`AD_Member_Import::ERROR_EMAIL_TAKEN`, einer Konstanten, die mit der Regel selbst verschwunden
 ist. Nach dem Beheben lief die Suite weiter und wurde an den Stellen rot, die seither dazugekommen
 sind. Jede ist am Plugin geprüft und die **Prüfung** nachgezogen, nicht das Plugin:
 
@@ -73,7 +84,7 @@ sind. Jede ist am Plugin geprüft und die **Prüfung** nachgezogen, nicht das Pl
   `meeting_point` und `meeting_point_url` kamen dazu.
 - **Token-Links:** Seit 1.21.0 ist der Mailrumpf das Layout; die Links stehen in `href`-Attributen
   und ihr `&` ist als `&#038;` geschrieben. `wp_parse_url` liest das `#` darin als Fragmentanfang
-  und schnitt die Query hinter `fg_ride_action=view&` ab, sodass kein `intent` mehr ankam und der
+  und schnitt die Query hinter `ad_ride_action=view&` ab, sodass kein `intent` mehr ankam und der
   ganze Löschfluss als Kette rot wurde. Der Extraktor dekodiert jetzt die Entities und lässt die
   Adresse am Anführungszeichen enden.
 
@@ -174,8 +185,8 @@ mit ausdrücklicher Zustimmung gefahren, weil sie am Anfang alle Arbeitsdienste,
 Fahrgemeinschaften und Mitglieder löscht. `run-all.sh` ist damit zum ersten Mal
 nicht der Weg dieses Tages gewesen, obwohl `setup.sh` inzwischen wieder läuft: Vor
 diesem Lauf trug es zwei Fehler, die beide den Abbruch vor der Installation
-verursachten — es spiegelte `fahrgemeinschaften/` statt `arbeitsdienste/` in das
-Plugin-Verzeichnis, und es zählte Fahrten über `FG_RIDE_STATUS_PENDING`, eine
+verursachten — es spiegelte `arbeitsdienste/` statt `arbeitsdienste/` in das
+Plugin-Verzeichnis, und es zählte Fahrten über `AD_RIDE_STATUS_PENDING`, eine
 Konstante, die mit dem Zustand selbst verschwunden ist. Beide sind repariert; die
 zweite Zeile ist nicht umgeschrieben, sondern weggefallen, weil ein Filter auf
 einen Status, den jede Zeile hat, immer dasselbe zählt wie `count_rides()`.
@@ -225,7 +236,7 @@ Titel tragen — sie standen nebeneinander, beide aus diesem Testlauf, und die P
 die falsche. Der Fehlschlag fiel auf, weil der gelesene Dienst einen anderen Bedarf
 hatte als der gesuchte; bei zwei gleichnamigen Diensten mit gleichem Stand wäre die
 Prüfung grün gewesen und hätte die falsche Karte gemessen. Die Karte trägt jetzt die
-öffentliche Referenz des Dienstes als Sprungziel (`fg-dienst-<public_ref>`), und der
+öffentliche Referenz des Dienstes als Sprungziel (`ad-dienst-<public_ref>`), und der
 Testhelfer `karte()` sucht danach. Das ist eine Änderung am Plugin, keine im Test: Ein
 Titel benennt keine Karte, während ein Link auf genau einen Dienst zeigen muss — und
 genau diese Unbestimmtheit ist der Grund, warum die Karte überhaupt einen Anker
@@ -256,7 +267,7 @@ Rechners beschreibt. Die Skripte erwarten es in der Umgebungsvariable `WPDEV`.
 - `8080` HTTP, `8443` TLS, `8081` phpMyAdmin, `8026` Mailpit-Oberfläche
 - `WORDPRESS_DEBUG=1`, damit PHP-Hinweise in den Antworten sichtbar bleiben
 - Der Plugin-Ordner `arbeitsdienste/` ist als `wp-content/plugins/my-plugin` eingebunden; Änderungen wirken sofort. Die Hauptdatei darin heißt `arbeitsdienste.php`; die Tests rechnen mit dieser Datei, wenn sie das Plugin aktivieren und deaktivieren.
-- Testadresse: `https://localhost:8443`, Administrator `fg_admin` / `Test1234!`
+- Testadresse: `https://localhost:8443`, Administrator `ad_admin` / `Test1234!`
 - Mailpit ist der Mailausgang: `fg-mailpit.php` (aus `tests/mailpit.php`) schickt jede Mail per SMTP an `mailpit:1025`. Der SMTP-Port liegt im Compose-Netz und ist nicht veröffentlicht; Port `8025` eines anderen Projekts bleibt unberührt.
 - TLS ist ein selbstsigniertes Zertifikat, daher arbeiten alle Aufrufe mit `curl -k`.
 - Das Dateisystem des WordPress-Containers ist nicht persistent. Nach jedem `docker compose up -d`
@@ -303,9 +314,9 @@ wäre die Site en_US, und die CLI-Suite verlangt in Abschnitt `[3c]` zweimal etw
 Unvereinbares: einmal „Monday“ im Inhalt, einmal „Monday“ nicht.
 
 Nach dem Setup ist die Umgebung in dem Zustand, den die Tests erwarten: Plugin aktiv,
-`fg_schema_version` auf `1.9.0`, die fünf Tabellen `wp_fg_events`, `wp_fg_rides`,
-`wp_fg_members`, `wp_fg_event_members` und `wp_fg_mail_templates` vorhanden, die Spalte
-`member_id` in `wp_fg_rides` angelegt, `fg_daily_cleanup` geplant, keine
+`ad_schema_version` auf `1.9.0`, die fünf Tabellen `wp_ad_events`, `wp_ad_rides`,
+`wp_ad_members`, `wp_ad_event_members` und `wp_ad_mail_templates` vorhanden, die Spalte
+`member_id` in `wp_ad_rides` angelegt, `ad_daily_cleanup` geplant, keine
 Rollenberechtigung des Plugins, Mail-Log leer, **Mail-Attrappe aus** — `wp_mail()`
 erreicht damit Mailpit, so wie es ein Test im Browser braucht. Jede Suite, die das
 Mail-Protokoll liest, schaltet die Attrappe selbst ein (siehe „Der Recorder ist
@@ -363,7 +374,7 @@ ein paar Zählerstände das Mitglied `00042` in der Datenbank und liest die Fixt
   können denselben Titel haben. Eine Suche über die ganze Seite beantwortet die
   Frage, ob ein Wort irgendwo steht; eine Suche nach dem Titel beantwortet sie für den
   ersten der beiden. Der Testhelfer `karte()` in `admin.sh` schneidet die eine Karte
-  heraus, an der `id="fg-dienst-<public_ref>"` steht. Dieselbe Vorsicht gilt für den
+  heraus, an der `id="ad-dienst-<public_ref>"` steht. Dieselbe Vorsicht gilt für den
   Helfer `feld()` (ein Feldtype und `required` im selben `<input>`-Tag) und `notice()`
   (nur der Meldungsrahmen, nie die ganze Seite).
 
@@ -676,7 +687,7 @@ kein Eintrag, und die Probe hinterlässt nichts. Vor der Fassung 1.14.0 stand hi
 Vorname, und das Namensfeld war derselbe Gegenstand der Prüfung; das Feld gibt es
 nicht mehr, und die Prüfung ist mit ihm auf den Abfahrtsbereich umgezogen statt
 weggefallen. An ihre Stelle ist der Abschnitt `[5e]` getreten: Das Formular fragt
-`fg_member_no` und `fg_member_email`, nennt weder ein Namensfeld noch die alte
+`ad_member_no` und `ad_member_email`, nennt weder ein Namensfeld noch die alte
 Formulierung „Vorname oder Spitzname“, trägt beide Längenbegrenzungen im HTML und
 sagt im Hinweis, dass beide Angaben zu einem Mitglied passen müssen. Die
 Textprüfungen dieses Abschnitts sind gegen den Stand von `HEAD` geprüft: Aus dem alten
@@ -716,10 +727,10 @@ nichts geändert, und der Hinweis nennt bewusst nur Ort und Stadtteil.
 Das Aussehen der Schaltflächen wird im ausgelieferten Stylesheet geprüft, und zwar an
 Eigenschaften statt an Zahlen. Vier Prüfungen: Keine Regel, die eine Schaltfläche zeichnet,
 darf eine eigene Schriftgröße setzen, und mindestens eine muss `font: inherit` verwenden.
-Diese Regel erfasst jede Regel, deren Selektor `.fg-button` oder `.fg-contact-toggle`
-nennt, nicht nur `.fg-button` allein — die Kontaktfläche wird zwar von `.fg-button` gezeichnet,
+Diese Regel erfasst jede Regel, deren Selektor `.ad-button` oder `.ad-contact-toggle`
+nennt, nicht nur `.ad-button` allein — die Kontaktfläche wird zwar von `.ad-button` gezeichnet,
 trägt aber aus Gründen der Absicherung eine zweite Regel mit dem ganzen Pfad, und die kann
-ebenso gut eine Größe bekommen. Die zweite Prüfung liest den Wert von `--fg-button` und
+ebenso gut eine Größe bekommen. Die zweite Prüfung liest den Wert von `--ad-button` und
 misst Weiß darauf: 9,62:1, über den 4,5:1, die kleine Schrift braucht. Sie hält nicht den
 Namen und nicht den Farbwert fest, sondern das Verhältnis, damit ein späterer Farbwechsel an
 der Lesbarkeit gemessen wird und nicht an einer veralteten Ziffer. Gegenprobe mit einem
@@ -731,7 +742,7 @@ Die dritte vergleicht die Farbe dort mit der des Stylesheets — zwei Kopien lau
 auseinander, sobald nur eine geändert wird —, die vierte verlangt auch dort ein
 `font: inherit` ohne eigene Größe. Beide lesen die Seite, die Abschnitt 3 bereits geladen
 hat; das bloße Abrufen verändert nichts, erst der POST in Abschnitt 4 bestätigt. Alle vier
-Gegenproben sind gelaufen: eigene Größe auf `.fg-button`, eigene Größe auf der
+Gegenproben sind gelaufen: eigene Größe auf `.ad-button`, eigene Größe auf der
 Handhabungsseite, dort eine andere Farbe, dort `font: inherit` entfernt — jede schlägt an,
 und jede an der passenden Prüfung. Gegenprobe B ist dabei mit einem Fehler in meinem
 Prüfgerät aufgefallen: Es lud die Seite am Anfang selbst und überschrieb die Änderung, sodass
@@ -769,7 +780,7 @@ wird. Geschrieben wird nichts, und der Filter wird sofort wieder entfernt.
 Geprüft wird nicht der Wortlaut allein, sondern die Zahl der Meldungen. Eine Prüfung, die nach
 einer Formulierung sucht, beweist nur, dass diese Formulierung fehlt; die alte Fassung trug
 zwei Meldungen nebeneinander, und die zweite wäre an jeder Textprüfung vorbeigelaufen. Der
-Zähler `class="fg-empty"` muss in beiden Zuständen genau eins sein — das ist die Eigenschaft,
+Zähler `class="ad-empty"` muss in beiden Zuständen genau eins sein — das ist die Eigenschaft,
 um die es geht. Zustand ohne Arbeitsdienst: eine Meldung, kein Listenabschnitt, kein Formular,
 der Sprunglink bleibt. Zustand mit Arbeitsdienst ohne Einträge: eine Meldung, Liste und
 Formular stehen. Am Ende steht eine Kontrolle, die ohne Filter rendert und prüft, dass die
@@ -799,7 +810,7 @@ Ein Name, der weder `on` noch `off` ist, schaltet nichts und antwortet mit dem Z
 später als Fehler des Plugins gesucht wird.
 
 `tests/state.php` ist die Schnittstelle zwischen den Shell-Suiten und den Tabellen. Es liest
-und schreibt über `FG_Repository` (`statuses`, `count`, `count-published`, `count-origin`,
+und schreibt über `AD_Repository` (`statuses`, `count`, `count-published`, `count-origin`,
 `event`, `ride`, `make-event`, `make-ride`, `find-event`, `exists-*`, `delete-*`, `purge`),
 damit die Skripte den Zustand der Installation prüfen können, ohne WordPress-Beiträge zu
 kennen. Feldzugriffe laufen über eine Whitelist; jeder Befehl gibt genau einen Wert aus.
@@ -826,7 +837,7 @@ Fahrt gehört, die es nicht (mehr) gibt; vorher stand dieser Fall nicht auf der 
 weil eine Fahrt ohne Absenderadresse nicht vorkam.
 
 Dazu kommen `settings`, `settings-json` und `settings-restore`
-für die Option `fg_settings`:
+für die Option `ad_settings`:
 Die Admin-Suite liest die Option vor dem eigenen Lauf und stellt sie danach wieder her, damit
 eine von Hand gepflegte Fußzeile den Testlauf übersteht. Weil die Option dabei nicht leer
 sein muss, vergleichen die Prüfungen des Speicherns jeweils den Zustand davor und danach, statt
@@ -840,12 +851,12 @@ sind umgestellt, und die drei Bruchstellen sind nachgelaufen:
 | Fundstelle | Was die Prüfung behauptete | Warum sie immer grün war |
 | --- | --- | --- |
 | `if ( false )` statt des Honigtopf-Zweigs in `register_member()` | Eine Anmeldung mit gefülltem Honigtopf-Feld schreibt nichts | Sie sandte die Nummer `00851`, und das ist ein Mitglied, das für den getesteten Dienst **schon** angemeldet war. Die Prüfung bekam `already_registered` und las das für die Honigtopf-Antwort. Sie prüfte nie die Honigtopf-Falle, sondern dass sich ein Mitglied nicht zweimal eintragen lässt. Auch richtig, aber etwas anderes. |
-| Suche nach `name="fg_first_name"` und die Aussage „alle vier Felder sind als Pflicht markiert“ | Das Formular führt vier Pflichtfelder | Zwei getrennte Behauptungen an einer ganzen Seite. Die erste findet den Feldnamen auch bei `type="hidden"`; die zweite findet `required` irgendwo im Dokument, und das `required` der Dateiauswahl im Import-Formular stand schon vorher darin. Beide blieben grün, als das Vornamefeld zum versteckten Feld gemacht wurde. |
+| Suche nach `name="ad_first_name"` und die Aussage „alle vier Felder sind als Pflicht markiert“ | Das Formular führt vier Pflichtfelder | Zwei getrennte Behauptungen an einer ganzen Seite. Die erste findet den Feldnamen auch bei `type="hidden"`; die zweite findet `required` irgendwo im Dokument, und das `required` der Dateiauswahl im Import-Formular stand schon vorher darin. Beide blieben grün, als das Vornamefeld zum versteckten Feld gemacht wurde. |
 | Suche nach `00042` im ganzen Seitenquelltext | Der Bericht nennt ein Mitglied, das nicht in der Datei steht | Bericht und Mitgliederliste stehen auf **derselben** Seite, und `00042` steht in beiden. Die Prüfung fand die Nummer in der Liste und meldete den Bericht als geprüft. Sie blieb grün, als der Bericht niemanden mehr nannte. |
 
 Daraus sind drei Dinge entstanden, zwei im Plugin und eines in der Suite:
 
-- Der Bericht steht jetzt in einem eigenen Rahmen (`<div class="fg-import-report">`).
+- Der Bericht steht jetzt in einem eigenen Rahmen (`<div class="ad-import-report">`).
   Das ist Markup in einem Adminbereich, also ohne Datenschutzfrage, und es gibt der
   Liste und dem Bericht je eine Adresse, an der eine Prüfung sie einzeln lesen kann.
   `admin.sh` schneidet den Rahmen mit dem Helfer `report()` heraus, der die zugehörige
@@ -865,7 +876,7 @@ Prüfung, die schon älter war:
 
 | Fundstelle | Wirkung | Behoben |
 | --- | --- | --- |
-| `strlen( $email ) > 254` statt der Spaltenbreite in `normalize_email()` | Eine Adresse von 200 Zeichen ist nach RFC 5321 gültig, besteht `is_email()` und wird dann von `$wpdb` **stillschweigend** abgelehnt, weil beide Adressspalten 190 Zeichen breit sind. Über HTTP sieht der Besucher „konnte nicht gespeichert werden“ bei einer Adresse, die er nach den Vorgaben des Formulars schreiben durfte. | Grenze auf `FG_Schema::CONTACT_EMAIL_MAX` (190) gesetzt und die vier Formularfelder auf dieselbe Zahl gebracht, damit der Browser nichts mehr einlädt, was der Server ablehnt. Geprüft in `admin.sh` am Mitglied und in `http.sh` an Fahrt und Liste, je mit der Feldangabe **und** mit dem Verhalten. |
+| `strlen( $email ) > 254` statt der Spaltenbreite in `normalize_email()` | Eine Adresse von 200 Zeichen ist nach RFC 5321 gültig, besteht `is_email()` und wird dann von `$wpdb` **stillschweigend** abgelehnt, weil beide Adressspalten 190 Zeichen breit sind. Über HTTP sieht der Besucher „konnte nicht gespeichert werden“ bei einer Adresse, die er nach den Vorgaben des Formulars schreiben durfte. | Grenze auf `AD_Schema::CONTACT_EMAIL_MAX` (190) gesetzt und die vier Formularfelder auf dieselbe Zahl gebracht, damit der Browser nichts mehr einlädt, was der Server ablehnt. Geprüft in `admin.sh` am Mitglied und in `http.sh` an Fahrt und Liste, je mit der Feldangabe **und** mit dem Verhalten. |
 | `is_event_participant()` immer `true` | Die Kontaktaufnahme nimmt jede Adresse an, auch eine, die zu keinem für den Dienst angemeldeten Mitglied gehört. Die benannte Prüfung schlägt an — und zusätzlich die ältere Prüfung für den Angebotsweg, dieselbe Regel an einem anderen Eingang. | Kein Fehler: der Test bestätigt die Regel an beiden Eingängen. |
 | `$creator_email === $email` entfallen | Der eigene Eintrag würde gezählt, und ein Anfragender könnte an einem Zähler unterscheiden, ob ein Eintrag ihm gehört. | Kein Fehler. Die Prüfung trägt den Namen und schlägt an. |
 
@@ -898,8 +909,8 @@ Das Werkzeug hat in diesen beiden Reihen zweimal selbst gemessen statt gebrochen
 beide Male ist es erst beim Auswerten aufgefallen:
 
 - Eine Bruchstelle darf sich jetzt auf die *n-te* Fundstelle beziehen, geschrieben als
-  `3x|text`. Das ist nötig, weil `if ( ! empty( $_POST['fg_website'] ) ) {` in
-  `class-fg-actions.php` dreimal steht — Anmeldung, Angebot, Kontakt — und jede der drei
+  `3x|text`. Das ist nötig, weil `if ( ! empty( $_POST['ad_website'] ) ) {` in
+  `class-ad-actions.php` dreimal steht — Anmeldung, Angebot, Kontakt — und jede der drei
   Stellen etwas anderes prüft. Ohne diese Schreibweise hätte man keine davon einzeln
   treffen können und wäre auf eine Ersetzung ausgewichen, die alle drei trifft und damit
   selbst keine Gegenprobe ist.
@@ -916,8 +927,8 @@ Die Änderung selbst brauchte einen Umweg, der im Markup steht und nicht in eine
 Eigenschaft: Ein `summary` **ist** der Schalter seines `details`, und mit CSS lässt sich
 keiner ausschalten. Bliebe er sichtbar, klappte er das Formular auf Enter genauso wieder
 zu, und die zweite Schaltfläche wäre zurück. Die Schaltfläche verschwindet deshalb, sobald
-ihr Formular offen ist, und eine gewöhnliche Textzeile (`fg-contact-latch`,
-`fg-signup-latch`) tritt an ihre Stelle — Text ist nicht fokussierbar und nicht
+ihr Formular offen ist, und eine gewöhnliche Textzeile (`ad-contact-latch`,
+`ad-signup-latch`) tritt an ihre Stelle — Text ist nicht fokussierbar und nicht
 anklickbar, also kann nichts mehr zuklappen.
 
 | Fundstelle | Was die Prüfung behauptete | Warum sie immer grün war |
@@ -986,7 +997,7 @@ Stelle:
 
 | Fehlerbild | Erwartete Prüfung | Was tatsächlich rot wurde |
 | --- | --- | --- |
-| `DELETE FROM fg_members` ohne die Bedingung | die beiden angemeldeten Mitglieder bleiben | beide „survived“, dazu die Memberzahl und der Hinweis: 4 Prüfungen |
+| `DELETE FROM ad_members` ohne die Bedingung | die beiden angemeldeten Mitglieder bleiben | beide „survived“, dazu die Memberzahl und der Hinweis: 4 Prüfungen |
 | `render()` ruft vor der Übersicht die Löschung auf | das Aufrufen der Übersicht löscht nichts | 8 Prüfungen, zuerst „the overview deletes nothing“ — und die Übersicht stand danach leer, ohne Schaltfläche und ohne Formular |
 | `check_admin_referer()` entfernt | ein falscher Nonce wird abgewiesen | „a wrong nonce is refused“ meldete 303 statt 403, danach waren alle drei weg; die Hinweisprüfung sah zusätzlich **zwei** Hinweise |
 | die Übersicht zeigt nur den ersten Betroffenen | sie nennt genau die Mitglieder, die sie nimmt | 3 Prüfungen: die Schaltfläche meldete „1 Mitglied endgültig löschen“, die Mengenprüfung fand 00960 gegen 00960 00961 00962 |
@@ -1041,7 +1052,7 @@ Fixture-Mitglieder mitgenommen hatte.
 Sie ging die Tabelle an, die auf der Importseite sagt, welche Namen die Kopfzeile
 haben darf. Die Behauptung dahinter ist eine Behauptung über **zwei** Dinge, die
 dasselbe sagen müssen: Der Import nimmt einen Namen an, und der Bildschirm nennt
-ihn. Ein Getter (`FG_Member_Import::accepted_columns()`) liefert beiden dieselbe
+ihn. Ein Getter (`AD_Member_Import::accepted_columns()`) liefert beiden dieselbe
 Liste, und die Prüfung fragt den Bildschirm ab und bietet **jede** Antwort dem
 Import an — ein Import je Name, 23 Dateien, in allen anderen Spalten die Etiketten.
 
@@ -1102,7 +1113,7 @@ und meldete Erfolg. Eine Prüfung, die alle Teile auf einmal liest, ist bei
 
 Die HTML-Prüfung blieb dabei grün — zu Recht, sie behauptet etwas anderes. Genau
 das ist der Punkt: dieselbe Zeichenkette ist in einem Teil vorhanden und im
-anderen nicht, und eine Suche über beide unterscheidet das nicht. `fg_mime_part()`
+anderen nicht, und eine Suche über beide unterscheidet das nicht. `ad_mime_part()`
 liest jetzt einen Teil einzeln, und beide Teile werden einzeln geprüft.
 
 Zwei Prüfungen kamen beim Schreiben hinzu, weil das Nachrüsten des Textteils zwei
@@ -1199,7 +1210,7 @@ geprüft keine Liste ist, sondern ein Zufall. Es sind jetzt alle vier, und die
 Gegenprobe auf jede der beiden neuen ist die elfte und zwölfte Zeile der Tabelle.
 
 Die zweite Gegenprobe, die nichts brach, war eine Fehlzählung und keine Blindheit:
-`fg-field-full` steht viermal in `class-fg-public.php`, und die Bruchstelle wurde als
+`ad-field-full` steht viermal in `class-ad-public.php`, und die Bruchstelle wurde als
 „die dritte“ bezeichnet — die erste davon ist aber ein `<fieldset>`, und die Suche lief
 nach `<div`, also war der dritte `<div>`-Treffer die Einwilligungszeile und nicht der
 Abfahrtsbereich. Das Werkzeug hat die Bruchstelle nicht beanstandet, weil es prüft,
@@ -1211,9 +1222,9 @@ zweite“ wurde der Abfahrtsbereich getroffen und die Prüfung rot.
 Die Testinstanz lief ursprünglich mit einer Fassung, die eigene WordPress-Beitragstypen
 verwendete. Beim Umstieg wurden einmalig auf dieser Instanz
 
-- die alten Beiträge der Typen `fg_arbeitsdienst` und `fg_fahrgemeinschaft` samt `_fg_*`-Meta gelöscht und
-- die alten Rollenberechtigungen (`manage_fahrgemeinschaften`, `edit_fahrgemeinschaften`,
-  `publish_fahrgemeinschaften`, `delete_fahrgemeinschaften` und Verwandte) entfernt.
+- die alten Beiträge der Typen `ad_arbeitsdienst` und `ad_arbeitsdienst` samt `_ad_*`-Meta gelöscht und
+- die alten Rollenberechtigungen (`manage_arbeitsdienste`, `edit_arbeitsdienste`,
+  `publish_arbeitsdienste`, `delete_arbeitsdienste` und Verwandte) entfernt.
 
 Das Plugin macht das nicht selbst, weil es diese Daten nicht kennt; auf einer echten
 Installation sind die beiden Schritte vor dem Aktivieren der neuen Fassung manuell zu
@@ -1224,11 +1235,11 @@ solche Berechtigungen noch vorhanden sind.
 
 Vor dieser Fassung lag die Teilnehmerliste eines Arbeitsdienstes als Textspalte
 `participants` in seiner Zeile: eine E-Mail-Adresse je Zeile, von Hand gepflegt. Seit
-`1.2.0` gibt es die Tabellen `wp_fg_members` und `wp_fg_event_members`, und die
+`1.2.0` gibt es die Tabellen `wp_ad_members` und `wp_ad_event_members`, und die
 Migration leert diese Spalte **einmalig**:
 
 ```php
-FG_Schema::clear_legacy_participants();
+AD_Schema::clear_legacy_participants();
 ```
 
 Der Inhalt wird nicht übernommen. Eine Adresse allein sagt nicht, wer das Mitglied ist,
@@ -1247,13 +1258,13 @@ immer leer.
 Bis `1.13.0` stand an einer Fahrgemeinschaft eine frei gewählte Bezeichnung (`alias`) und
 die Adresse der anbietenden Person (`contact_email`). Seit `1.4.0` steht dort
 `member_id`, und die beiden alten Spalten sind leer. Die Migration läuft in drei
-Schritten, jeder eine freistehende statische Methode in `FG_Schema`, aufgerufen von
+Schritten, jeder eine freistehende statische Methode in `AD_Schema`, aufgerufen von
 `install()` — dasselbe Muster wie `clear_legacy_participants()`:
 
 ```php
-FG_Schema::adopt_ride_members();          // UPDATE … JOIN contact_email -> fg_members.email
-FG_Schema::clear_legacy_ride_contacts();  // DELETE … WHERE member_id = 0 AND contact_email <> ''
-FG_Schema::take_dropped_rides_notice();   // Zahl in eine Option, danach weg
+AD_Schema::adopt_ride_members();          // UPDATE … JOIN contact_email -> ad_members.email
+AD_Schema::clear_legacy_ride_contacts();  // DELETE … WHERE member_id = 0 AND contact_email <> ''
+AD_Schema::take_dropped_rides_notice();   // Zahl in eine Option, danach weg
 ```
 
 Der Löschpfad ist bewusst über das `WHERE` verengt und nicht über `member_id = 0` allein.
@@ -1280,8 +1291,8 @@ Fahrt statt einer. Seit `1.15.0` wird die Zeile in dem einen Statement geschrieb
 sie sichtbar wird, und der Zustand davor hat keinen Leser und keinen Schreiber mehr.
 
 ```php
-FG_Schema::clear_pending_rides();         // DELETE … WHERE status = 'pending'
-FG_Schema::take_dropped_rides_notice();   // Zahl in dieselbe Option wie oben, danach weg
+AD_Schema::clear_pending_rides();         // DELETE … WHERE status = 'pending'
+AD_Schema::take_dropped_rides_notice();   // Zahl in dieselbe Option wie oben, danach weg
 ```
 
 Dass die Fahrten im Zustand `pending` **gelöscht** und nicht veröffentlicht werden, ist
@@ -1305,12 +1316,12 @@ der, dass hier das `DEFAULT 'published'` in der Spalte `status` mitentscheidet: 
 zurückgerollte Fassung, die eine Zeile anlegt, ohne einen Status zu schreiben, bekommt
 damit einen öffentlichen Eintrag und keinen vorgemerkten — was nach dem Wegfall des
 Zustands das Richtige ist, aber aus einem anderen Grund als beabsichtigt. Der Kommentar
-über `$statements` in `class-fg-schema.php` sagt das an der Stelle, an der es jemand
+über `$statements` in `class-ad-schema.php` sagt das an der Stelle, an der es jemand
 liest, der das DDL anfasst.
 
 Der Abschnitt `[1b]` prüft die Migration mit einer rohen Zeile, weil für den Zustand
 `pending` kein Schreiber mehr existiert: Die Zeile wird direkt in die Tabelle geschrieben,
-die Option vorher gelöscht, `FG_Schema::install()` gelaufen, und danach geprüft, dass die
+die Option vorher gelöscht, `AD_Schema::install()` gelaufen, und danach geprüft, dass die
 Zeile weg ist, die Option 1 trägt und `count_rides( array( 'status' => 'pending' ) )` null
 antwortet. Der Status wird dabei als **Literal** verglichen und nicht über eine Konstante,
 denn die Konstante ist mit dem Zustand weg.
@@ -1345,7 +1356,7 @@ Satz setzt, wäre eine zweite Stelle mit personenbezogener Angabe im Wortlaut.
 ### Das Paar in allen drei Formularen
 
 Das Kontaktformular ist der dritte Ort, an dem dasselbe Paar geprüft wird. Die Regel steht
-an einer Stelle im Code, `FG_Repository::find_member_for_registration()`, und alle drei
+an einer Stelle im Code, `AD_Repository::find_member_for_registration()`, und alle drei
 Formulare rufen sie. Geprüft wird das an der Oberfläche, weil eine Regel, die an drei
 Stellen gleich aussehen soll, an drei Stellen gleich aussehen **muss**:
 
@@ -1457,7 +1468,7 @@ Einrückung.
 | `in every contact form the note stands between the fields and the button` | gerendertes Markup | in **jedem** Kontaktformular: Feldzeile vor der Nummer, Hinweis vor dem Knopf, und der Knopf nicht in der Zeile |
 | `the note of the offer form is a line of its own, between the grid and the button` | gerendertes Markup | der Absatz steht nach dem Raster, vor dem Knopf, und **nicht** in der Zelle des Adressfeldes |
 | `in the signup form the note stands between the fields and the button` | gerendertes Markup | dieselbe Reihenfolge, und der Text **als Ganzes** |
-| `all three notes stand in the same place and say the same thing about the mailbox` | beide Seiten | alle drei Hinweise tragen `fg-hint fg-hint-row`, und die drei Texte sind genau die drei erwarteten |
+| `all three notes stand in the same place and say the same thing about the mailbox` | beide Seiten | alle drei Hinweise tragen `ad-hint ad-hint-row`, und die drei Texte sind genau die drei erwarteten |
 
 Eine `has`-Prüfung auf die Reihenfolge wäre für das Falsche grün: Sie würde nur prüfen,
 dass alle drei Stücke da sind, und die Reihenfolge wäre ihr egal. Deshalb wird die
@@ -1473,7 +1484,7 @@ eine Eingabe, und die Hinweise werden an ihrem Satzanfang erkannt (nicht an ihre
 Position im Formular) und als Mengen verglichen. Erkannt wird über den Satzanfang, weil
 auf beiden Seiten noch andere Hinweise stehen — der Link zur Datenschutzerklärung in
 jedem Anmeldeformular und der eine Hinweis unter der Liste. Eine Prüfung, die alle
-`<p class="fg-hint">` einsammelt, wäre an der Datenschutzerklärung hängen geblieben.
+`<p class="ad-hint">` einsammelt, wäre an der Datenschutzerklärung hängen geblieben.
 
 ### Vier Gegenproben
 
@@ -1494,7 +1505,7 @@ man sich das Fehlerbild noch einmal ansieht.
 
 Der Auftrag war eine Zeile: die Checkbox der Einwilligung über die Eingabe der
 Mitgliedsnummer und der E-Mail-Adresse. Am Stylesheet ändert sich nichts, die Zelle ist
-dieselbe und wandert nur im Raster nach oben; `FG_VERSION` wächst trotzdem, weil die Zahl
+dieselbe und wandert nur im Raster nach oben; `AD_VERSION` wächst trotzdem, weil die Zahl
 die ausgelieferte Fassung kennzeichnet.
 
 `http.sh` prüft die Reihenfolge über das gerenderte Markup und über **Positionen**:
@@ -1520,7 +1531,7 @@ dass die übrigen 223 Prüfungen an dieser Stelle nichts zu tun haben.
 ## Fassung 1.19.0: die Beschreibung verdoppelt ihre Zeilenumbrüche nicht mehr
 
 Der Fehler kam aus dem Verein: Beim Speichern eines Arbeitsdienstes kamen mehr und mehr
-Leerzeilen in das Freitextfeld. Die Ursache ist eine Zeile, `FG_Admin_Events::read_text()`:
+Leerzeilen in das Freitextfeld. Die Ursache ist eine Zeile, `AD_Admin_Events::read_text()`:
 
 ```php
 trim( str_replace( "\r", "\n", $value ) )   // bis 1.19.0
@@ -1611,7 +1622,7 @@ hätte die Datei vorher abgelehnt.
 ### Die Migration, und warum sie ein eigener Schritt ist
 
 `dbDelta` baut einen eindeutigen Schlüssel nicht in einen gewöhnlichen um. Ohne
-`FG_Schema::relax_member_email_index()` wäre die DDL-Zeile geändert, der Schlüssel aber
+`AD_Schema::relax_member_email_index()` wäre die DDL-Zeile geändert, der Schlüssel aber
 eindeutig geblieben — und **jede** Prüfung dieses Abschnitts, die über das Plugin läuft,
 würde trotzdem grün sein, nur der Datenbankschlüssel wäre es nicht. Deshalb liest eine
 Prüfung in der CLI-Suite `SHOW INDEX` und fragt `Non_unique`, und nicht den Quelltext.
@@ -1643,7 +1654,7 @@ CLI-Suite fährt, weiß, was er noch nachzuholen hat.
 | die Migration tut nichts | — | **nichts**, und das ist der Befund dieser Zeile |
 
 Die dritte Gegenprobe hat nichts bewegt, weil die Testinstanz zu dem Zeitpunkt **schon** auf
-Schema 1.6.0 stand: `FG_Schema::install()` läuft bei gleicher Fassung gar nicht, ein
+Schema 1.6.0 stand: `AD_Schema::install()` läuft bei gleicher Fassung gar nicht, ein
 abgeschalteter Migrationsschritt also erst gar nicht. Eine Gegenprobe, die eine Stelle
 abschaltet, die der Lauf nicht erreicht, misst nichts — und sieht dabei aus, als hätte sie
 etwas geprüft. Genau für diesen Fall war in der zehnten Reihe notiert, dass eine
@@ -1671,7 +1682,7 @@ dem Bildschirm), und ein Hinweistext mit Klammern in Klammern.
 ### Ein ungewollter Umbau, den die Strukturprüfung des Stylesheets fand
 
 Während dieser Fassung lag im Arbeitsbaum eine Änderung am Stylesheet, die niemand
-bestellt hatte: `.fg-event-card, .fg-ride` verloren `border` und `border-radius`, und das
+bestellt hatte: `.ad-event-card, .ad-ride` verloren `border` und `border-radius`, und das
 seitliche Padding wurde von `1.25rem` auf `1.25rem 0` gesetzt. Sie stand in keinem Commit
 und ließ sich keinem Werkzeug dieser Sitzung zuordnen — die Gegenprobenlisten enthalten
 keine CSS-Datei, und `git stash` wie `git checkout` waren nie im Spiel. Zurückgesetzt wurde
@@ -1687,12 +1698,12 @@ gefunden, die niemand zugeordnet werden konnte, beim zweiten Mal hat sie eine ge
 die niemand **zugeordnet** hatte. Ein beabsichtigter Umbau braucht in diesem Projekt einen
 Ort, an dem er behauptet wird; sonst ist er im nächsten Arbeitsbaum eine Überraschung,
 und die richtige Reaktion auf eine Überraschung ist hier das Zurücksetzen. `README.md`
-und `wordpress-fahrgemeinschaften-plugin.md` tragen den Zustand jetzt, und die Prüfung
+und `wordpress-arbeitsdienste-plugin.md` tragen den Zustand jetzt, und die Prüfung
 hält ihn in **beide** Richtungen: ein `padding`, das nicht das vorhandene ist, macht sie
 rot, und ein `border`, der zurückkommt, auch.
 
 Der Befund ist die Prüfung `the stylesheet knows the card and its table`: Sie liest das
-Stylesheet, das die Seite **verlinkt**, und fragt sechs Regeln einzeln ab, darunter `.fg-event-card`
+Stylesheet, das die Seite **verlinkt**, und fragt sechs Regeln einzeln ab, darunter `.ad-event-card`
 mit einer `border`-Eigenschaft. Eine Karte ohne Rahmen ist eine sichtbare Änderung, und eine
 sichtbare Änderung, die niemand bestellt hat, gehört nicht in ein Paket. Zwei Lehren: Eine
 Strukturprüfung für das Stylesheet ist keine Formalie, sondern fängt genau das ab, was keine
@@ -1707,7 +1718,7 @@ zeigt. Im Quelltext der empfangenen Mail stand `Content-Type: text/plain`.
 
 ### Der gemessene Weg
 
-`FG_Mailer::send()` gab bis hier den **reinen Text** an `wp_mail()` und hängte das Layout an
+`AD_Mailer::send()` gab bis hier den **reinen Text** an `wp_mail()` und hängte das Layout an
 die Aktion `phpmailer_init`. Die Aktion feuert nur der eigene Mailversand von WordPress
 selbst. Eine Mail-Erweiterung, die `wp_mail()` übernimmt, baut die Nachricht selbst und feuert
 sie nie — und auf der damaligen Testinstanz war eine aktiv (SureMails).
@@ -1721,27 +1732,27 @@ Gemessen wurde an derselben Naht, an der eine Erweiterung die Nachricht übernim
 | Header | nur `Reply-To:` | zusätzlich `Content-Type: text/html; charset=UTF-8` |
 | Layout, Fußzeile | fehlen | vorhanden |
 | Logo | `cid:logo` ohne Bilddatei im Umschlag | `<img src="https://…/wp-content/uploads/…">` |
-| Links | keiner | `<a … href="…fg_ride_action=view&#038;ride_ref=…">` |
+| Links | keiner | `<a … href="…ad_ride_action=view&#038;ride_ref=…">` |
 
 ### Warum keine Prüfung es gesehen hat
 
 Zwei Lücken nebeneinander, und jede allein hätte gereicht.
 
-**Der MIME-Satz baute die Nachricht von Hand.** `fg_mime_build()` setzte den Text als Rumpf
+**Der MIME-Satz baute die Nachricht von Hand.** `ad_mime_build()` setzte den Text als Rumpf
 und rief dann `apply_alternative()` auf einem frischen PHPMailer auf — es maß also, was
-`FG_Mail_Templates` bauen **kann**, und nicht, was `FG_Mailer` übergibt. Dass beides zwei
+`AD_Mail_Templates` bauen **kann**, und nicht, was `AD_Mailer` übergibt. Dass beides zwei
 verschiedene Wege sind, stand in keiner Prüfung und in keinem Kommentar.
 
 **Der Recorder sah nur den Text.** Er hängt an `pre_wp_mail` und damit genau dort, wo eine
 Mail-Erweiterung die Nachricht übernimmt — er *ist* eine. Er schrieb den Rumpf in die
-Tabelle `wp_fg_test_mail_log`, und die Prüfungen suchten darin nach Wörtern aus dem Text
+Tabelle `wp_ad_test_mail_log`, und die Prüfungen suchten darin nach Wörtern aus dem Text
 (`has "the body names the duty" …`). Eine Nachricht ohne Layout enthält diese Wörter
 weiterhin; sie enthält nur nicht die zweite Hälfte des Auftrags. Die Tabelle hat eine Spalte
 `mail_content_type`, und keine einzige Prüfung hat sie angesehen.
 
 ### Was dazugekommen ist
 
-- **`wp_mail()` bekommt das HTML.** `FG_Mailer::send()` übergibt `FG_Mail_Templates::render()`
+- **`wp_mail()` bekommt das HTML.** `AD_Mailer::send()` übergibt `AD_Mail_Templates::render()`
   und den Header `Content-Type: text/html; charset=…`. Der reine Text bleibt drin, aber nur
   als `AltBody` über `phpmailer_init`. Dort schreibt PHPMailer den Textteil vor den HTML-Teil;
   die Reihenfolge „Text zuerst, HTML als zweite Alternative" ist unverändert, und auf einem
@@ -1753,7 +1764,7 @@ weiterhin; sie enthält nur nicht die zweite Hälfte des Auftrags. Die Tabelle h
   benutzt. Damit fällt die Voraussetzung **WordPress 6.9** weg, denn `$embeds` gab es erst
   dort.
 - **Ein Hinweis, wenn eine fremde Erweiterung `wp_mail()` übernimmt.**
-  `FG_Mail_Templates::foreign_mail_handler()` nennt sie auf den Seiten **Einstellungen** und
+  `AD_Mail_Templates::foreign_mail_handler()` nennt sie auf den Seiten **Einstellungen** und
   **E-Mails**. Der Layout-Verlust ist damit behoben; der Hinweis betrifft noch die verlorene
   Textfassung.
 - **Was der Hinweis nicht sieht, steht im Code und nicht nur in diesem Abschnitt:** eine
@@ -1780,9 +1791,9 @@ Vereins, und ein gesperrtes Bild ist immer noch eine lesbare Mail.
 | `mail.sh`: *plain text alternative has no html links* | *the link is a link in the html* + *and it uses the https site* |
 | `mail.sh`: *requester mail has no link* / *has no html* | *requester mail is the layout as well* |
 | `mail-mime.php`: *the logo is embedded under the id logo*, *the logo is sent inline*, *the logo is sent as base64*, *the html part refers to the embedded logo* | *the html part refers to the logo by its address*, *and that address is a file of this installation*, *the logo is not embedded any more*, *and no third host is loaded for it* |
-| `mail-mime.php`: `fg_mime_build()` baut den Rumpf von Hand | `fg_mime_build()` holt den Rumpf aus `FG_Mail_Templates::render()`, wie `send()` es tut |
+| `mail-mime.php`: `ad_mime_build()` baut den Rumpf von Hand | `ad_mime_build()` holt den Rumpf aus `AD_Mail_Templates::render()`, wie `send()` es tut |
 | `http.sh`: *and the surname stands only in the greeting* (eine Prüfung, zwei Behauptungen) | *and the surname stands once in the mail* + *and the text block opens with the greeting* |
-| `state.php`: erste Zeile des Rumpfes, an drei Stellen neu geschrieben | `fg_state_greeting()` liest den markierten Textblock, einmal geschrieben |
+| `state.php`: erste Zeile des Rumpfes, an drei Stellen neu geschrieben | `ad_state_greeting()` liest den markierten Textblock, einmal geschrieben |
 | — | **neu:** `mail.sh` Abschnitt `[5b]`: sechs Prüfungen zu `foreign_mail_handler()` |
 
 Drei weitere Prüfungen in `http.sh` und `admin.sh` sind nicht ersetzt, sondern **an die
@@ -1799,7 +1810,7 @@ benutzen, statt an drei Stellen einzeln.
 | `send()` übergibt wieder `text_part( … )` | Der Rumpf ist das Layout, der Löschlink funktioniert | 14 Prüfungen, darunter alle sieben neuen des Layouts, der Löschlink, die Löschseite und die Aufräumprüfung |
 | Der `Content-Type`-Header in `send()` entfernt | Die Nachricht ist als HTML angesagt | 2 Prüfungen (`text/plain` fällt dann auf den Vorgabe-Wert von PHPMailer zurück) |
 | Die Auslassung des Recorders in `foreign_mail_handler()` auf `if ( false )` gesetzt | Der Recorder der Testumgebung wird nicht als Mail-Erweiterung gemeldet | 6 Prüfungen im Abschnitt `[5b]` |
-| `fg_state_greeting()` liest die ganze Datei statt des markierten Textblocks | Die Anrede steht am Anfang des Textblocks | 3 Prüfungen in `admin.sh` (statt der Anrede kam der Betreff) und 1 in `http.sh` |
+| `ad_state_greeting()` liest die ganze Datei statt des markierten Textblocks | Die Anrede steht am Anfang des Textblocks | 3 Prüfungen in `admin.sh` (statt der Anrede kam der Betreff) und 1 in `http.sh` |
 
 ### Drei Fehler, die erst beim Messen auffielen
 
@@ -1855,7 +1866,7 @@ passte an diese eine Stelle nicht: Es hätte das erste ersetzt, und der Link aus
 Mail wäre tot gewesen. Ein Club, der zweimal zuschreibt, hätte seinen Mitgliedern damit einen
 toten Link geschickt.
 
-Also steht seit Schema 1.7.0 in `fg_event_member_tokens` eine Zeile je Token. Die beiden
+Also steht seit Schema 1.7.0 in `ad_event_member_tokens` eine Zeile je Token. Die beiden
 Spalten an der Anmeldung bleiben im Schema stehen — aus demselben Grund wie `alias` in den
 Fahrgemeinschaften: Ein zurückgesetztes WordPress darf nicht an einem Feld scheitern, das es
 nicht kennt —, werden aber weder gelesen noch geschrieben.
@@ -1863,7 +1874,7 @@ nicht kennt —, werden aber weder gelesen noch geschrieben.
 **Die Migration ist der Teil, der eine stille Regression verursachen würde.** Ohne sie wird
 auf jeder Vereinsseite mit dem Update jeder bereits verschickte Link ungültig, und nichts auf
 der Seite sagt das: Diese Mails liegen seit Wochen in Postfächern, und niemand klickt sie
-noch einmal. `FG_Schema::copy_unregister_tokens()` kopiert deshalb jedes Token aus der alten
+noch einmal. `AD_Schema::copy_unregister_tokens()` kopiert deshalb jedes Token aus der alten
 Spalte in die neue Tabelle, **idempotent** — der erste Lauf kann halb abbrechen, und der
 nächste muss die Arbeit fertig machen statt derselben Zeile ein zweites Mal einzufügen. Und
 sie lässt sich **jederzeit** prüfen, was bei einer Migration sonst nicht geht:
@@ -1873,7 +1884,7 @@ migriert ist.
 
 ### Die Zählung steht dort, wo der Versand geklappt hat
 
-`FG_Mailer::send_duty_signup()` erhöht den Zähler **nach** einem erfolgreichen `send()`. Das
+`AD_Mailer::send_duty_signup()` erhöht den Zähler **nach** einem erfolgreichen `send()`. Das
 ist die einzige Stelle, an der eine Anmelde-Mail entsteht — ob das Mitglied selbst klickt, ob
 die Redaktion es einträgt, oder ob dieselbe Mail zum zweiten Mal rausgeht —, und damit auch
 die einzige Stelle, an der gezählt werden muss. Eine Zustellung, die nicht klappt, zählt
@@ -1925,7 +1936,7 @@ Plugin, sondern die Voraussetzung dafür, dass eine Probe das Plugin misst.
 
 | Vorher | Jetzt |
 | --- | --- |
-| `http.sh`: `.fg-event-card` mit `border` | `.fg-event-card` mit `padding: 1.25rem 0` **und** **ohne** `border` — der Zustand wird in beide Richtungen gehalten |
+| `http.sh`: `.ad-event-card` mit `border` | `.ad-event-card` mit `padding: 1.25rem 0` **und** **ohne** `border` — der Zustand wird in beide Richtungen gehalten |
 | `smoke.php`: *the cleanup finds the row*, über die Spalte der Anmeldung | *and the token is still there, only past its date* + *only the token is dropped*, beide über die Tokentabelle |
 | `smoke.php`: `update_event_member( … 'unregister_expires' … )` | `update_event_member_token( … )` — dieselbe Absicht an der Stelle, an der die Spalte jetzt steht |
 | — | **neu** `admin.sh [5g]`, 47 Prüfungen: Block, Suche, Kästchen, Zähler, beide Links, Fehlschlag, über dem Bedarf, ohne Nonce, per GET wirkungslos, Tabelle, Spalten, Migration, drei Löschwege |
@@ -1967,14 +1978,14 @@ linke Spalte soll **über** dem Inhalt stehen.
 
 ### Was vorher schiefging
 
-Die Tabelle `.fg-event-data` ist eine echte Tabelle mit zwei Spalten: links der Name der
+Die Tabelle `.ad-event-data` ist eine echte Tabelle mit zwei Spalten: links der Name der
 Zeile (`th`, `width: 1%`, `white-space: nowrap`), rechts der Wert. Das ist auf einem
 Desktop richtig und auf einem Telefon falsch. `width: 1%` gibt dem Namen genau so viel Platz,
 wie sein Wort braucht, und der Rest bleibt dem Wert — bei einer Beschreibung von zweihundert
 Wörtern bleiben dem Wert auf einem 360-Pixel-Bildschirm etwa neunzig Pixel. Der Wert ist
 genau der Teil, den man lesen will.
 
-Zweiter Fund in derselben Regel: `.fg-rides` stand auf
+Zweiter Fund in derselben Regel: `.ad-rides` stand auf
 `grid-template-columns: repeat(auto-fit, minmax(380px, 1fr))`. Eine feste Mindestbreite von
 380px ist **breiter als ein Telefon**, und ein Raster, dessen Spalte breiter ist als sein
 Behälter, schiebt die ganze Seite zur Seite: Man scrollt waagerecht durch eine Liste, die
@@ -1991,7 +2002,7 @@ die danebenstand, hat die zweite Spalte erzeugt.
 
 ### Die Regel, die weg soll
 
-`.fg-section, .fg-event-card, .fg-ride { padding: 1rem; }` innerhalb von
+`.ad-section, .ad-event-card, .ad-ride { padding: 1rem; }` innerhalb von
 `@media (max-width: 640px)` ist entfernt. Seit 1.22.0 trägt die Karte `padding: 1.25rem 0` —
 oben und unten Luft, an den Seiten keiner. Die Telefonregel hat diesen Zustand wieder
 verdreht: Auf dem Telefon wäre an den Seiten doch wieder Luft entstanden, nur geringere. Der
@@ -2012,11 +2023,11 @@ Innerhalb von `@media (max-width: 640px)`:
   (`tr + tr td { border-top: 0 }`). Eine Linie zwischen Name und Wert würde den Wert von
   seinem Namen abschneiden — das ist der Fehler, den man macht, wenn man die alte Regel
   einfach auf Blöcke umschreibt.
-- Die zwei Felder der Anmeldung stehen **untereinander**: `.fg-member-row .fg-field` bekommt
+- Die zwei Felder der Anmeldung stehen **untereinander**: `.ad-member-row .ad-field` bekommt
   `flex: 1 1 100%`. Bisher standen sie auf einem Telefon nebeneinander, jede so breit wie
   möglich, und ein Feld mit 14rem in einem Telefon von 15rem hat für seine eigene
   Fehlermeldung nichts übrig.
-- Der Knopf des Formulars nimmt die **volle Breite**: `.fg-actions .fg-button`. Zwei Knöpfe
+- Der Knopf des Formulars nimmt die **volle Breite**: `.ad-actions .ad-button`. Zwei Knöpfe
   nebeneinander auf einem Telefon sind jeder ein Streifen, und der, der das Formular
   abschließt, ist der, den ein Daumen finden muss.
 
@@ -2072,10 +2083,10 @@ der Zahl der freien Plätze — und damit an Inhalt statt an Struktur.
 
 Bis hier hatte das Stylesheet zwei Stellen, an denen ein **Wert** gesetzt war:
 
-- `.fg-event-data tr:first-child td { font-weight: 600 }` — der Kommentar daneben sagte
+- `.ad-event-data tr:first-child td { font-weight: 600 }` — der Kommentar daneben sagte
   ausdrücklich: „The date is the one thing a reader looks for first, so it is not a note next
   to the title like it is in the list of rides."
-- `.fg-places { font-weight: 600 }` — mit der Begründung, ein freier Platz sei „in der
+- `.ad-places { font-weight: 600 }` — mit der Begründung, ein freier Platz sei „in der
   Stärke des Bedarfs darüber" gesetzt, und eine Null sei ein Hinweis und keine Warnung.
 
 Beide Regeln sind weg, und mit ihnen ihre Begründungen. Was bleibt, ist die Formulierung,
@@ -2084,8 +2095,8 @@ Stärke seines Namens konkurriert mit dem Namen um den Blick; auf einer Karte mi
 gewinnt er zweimal und verliert fünfmal den Aufbau. Das Datum ist die **erste** Zeile, und
 eine erste Zeile ist ohnehin die, auf die das Auge zuerst fällt.
 
-Bei den freien Plätzen bleibt die **Farbe** als Unterscheidung: `.fg-places-none` ist der
-gedämpfte Ton für die Null. Eine Regel `.fg-places` gibt es danach nicht mehr — der Klassenname
+Bei den freien Plätzen bleibt die **Farbe** als Unterscheidung: `.ad-places-none` ist der
+gedämpfte Ton für die Null. Eine Regel `.ad-places` gibt es danach nicht mehr — der Klassenname
 im Markup bleibt, weil er der Haken ist, an dem die Prüfung des öffentlichen Satzes hängt und
 an dem eine Regel eines Themes ansetzen könnte.
 
@@ -2111,7 +2122,7 @@ nimmt, solange die Zahl der Fälle zwei ist; bei fünf würde sie lästig.
 | Fehlerbild | Erwartete Prüfung | Was tatsächlich rot wurde |
 | --- | --- | --- |
 | `font-weight: 600` wieder am Wert der ersten Zeile | Kein Wert ist fett | 1 Prüfung |
-| `.fg-places { font-weight: 600 }` wiederhergestellt | Dasselbe für die freien Plätze | 1 Prüfung |
+| `.ad-places { font-weight: 600 }` wiederhergestellt | Dasselbe für die freien Plätze | 1 Prüfung |
 | `font-weight: 600` am Namen der Zeile entfernt | Der Name ist fett | 1 Prüfung |
 
 Mail- und Admin-Ebene sind unverändert, weil diese Fassung keinen Formulartext, keine Mail und
@@ -2210,7 +2221,7 @@ Mitgliedsdaten in den Arbeitsdiensten **aus den Daten des Mitglieds** zu zeigen.
 
 ### Nein, es ist nichts kopiert — und es bleibt nichts kopiert
 
-`fg_event_members` führt `event_id`, `member_id`, `registered_at`, `public_ref`,
+`ad_event_members` führt `event_id`, `member_id`, `registered_at`, `public_ref`,
 `source_url`, `notified_count` und `added_by_admin`. Keine Kopie von Name, Adresse oder
 Arbeitsgruppe. Die Teilnehmerliste holt sich das Mitglied über einen `INNER JOIN` dazu, und
 sie zeigt deshalb immer den Stand des Mitglieds. Eine Kopie müsste bei jeder Änderung
@@ -2222,10 +2233,10 @@ der Fehler passiert.
 
 ### Die Ursache: eine Zeile, die fehlte
 
-`FG_Store::query_event_member_rows()` baut das Mitglied der verbundenen Zeile **von Hand**:
+`AD_Store::query_event_member_rows()` baut das Mitglied der verbundenen Zeile **von Hand**:
 
 ```php
-$member = new FG_Member();
+$member = new AD_Member();
 $member->id         = (int) $row['member_id'];
 $member->member_no  = (string) $row['member_no'];
 $member->email      = (string) $row['email'];
@@ -2294,14 +2305,14 @@ Arbeitsgruppe im falschen Feld nicht gestört worden.
 
 ### Was sich sonst geändert hat
 
-Nichts. `fg_event_members` wird nicht angefasst, es gibt keine Migration, und das Schema
+Nichts. `ad_event_members` wird nicht angefasst, es gibt keine Migration, und das Schema
 bleibt 1.8.0. Die Auswahlliste im Block „Mitglied zuweisen" bleibt unverändert; dort steht
 eine Liste von Kandidaten, keine Auskunft über die Eingetragenen.
 
 ### Die Fassungsregel
 
 Ab dieser Fassung nur noch **Bugfix-Versionssprünge**, außer es wird anders gesagt:
-`FG_VERSION` wächst als `X.Y.Z`, und `Z` steigt bei jeder Änderung, auch bei einem neuen
+`AD_VERSION` wächst als `X.Y.Z`, und `Z` steigt bei jeder Änderung, auch bei einem neuen
 Feld. Festgelegt vom Nutzer am 29.09.2026. Das Schema folgt seiner eigenen Regel und steigt
 nur dort, wo sich die Datenhaltung ändert — deshalb steht hier 1.25.1 neben Schema 1.8.0.
 
@@ -2313,10 +2324,10 @@ Arbeitsdienst** angemeldet ist — und gibt es dafür eine passende Meldung?
 
 ### Das Verhalten war richtig, die Meldung war es nicht
 
-`FG_Actions::submit_ride()` löst zuerst das Paar auf und fragt danach mit einem eigenen
+`AD_Actions::submit_ride()` löst zuerst das Paar auf und fragt danach mit einem eigenen
 Aufruf `is_event_participant()`. Fehlt die Anmeldung am Dienst, wird **nichts geschrieben**
 — kein Eintrag, nicht einmal ein vorgemerkt —, es geht keine Mail, und der Besucher
-landet mit `fg_notice=not_created` auf der Seite zurück. Das war gemessen
+landet mit `ad_notice=not_created` auf der Seite zurück. Das war gemessen
 (`http.sh`: *a member who is not in the duty cannot offer a ride*, und die Fahrt steht
 danach nirgends) und bleibt.
 
@@ -2446,7 +2457,7 @@ Zeile, egal bei welcher Breite**. Aktuell werden manchmal zwei nebeneinander ang
 
 ### Die Ursache war eine Absicht von 1.17.0, nicht ein Versehen
 
-`.fg-rides` war ein Raster, das so viele Spalten von mindestens 380px nebeneinander füllte,
+`.ad-rides` war ein Raster, das so viele Spalten von mindestens 380px nebeneinander füllte,
 wie die Seite hergab:
 
 ```css
@@ -2496,9 +2507,9 @@ Diensttabelle und hieß „das Raster ist nie breiter als die Seite". Sie ist du
 Nicht „der Wert ist ein bestimmter", sondern: **Keine Regel irgendwo kann eine zweite Spalte
 erzeugen.** Gelesen wird das ganze Stylesheet, nicht der Media-Block, und geprüft wird:
 
-- jede Regel, die `.fg-rides` nennt und `grid-template-columns` setzt, muss genau **ein**
+- jede Regel, die `.ad-rides` nennt und `grid-template-columns` setzt, muss genau **ein**
   `1fr` nennen — und darf weder `repeat(` noch `auto-fit` noch `auto-fill` enthalten;
-- **keine** Regel, die `.fg-rides` nennt, darf `grid-auto-flow: column` setzen. Ein Raster
+- **keine** Regel, die `.ad-rides` nennt, darf `grid-auto-flow: column` setzen. Ein Raster
   bekommt eine zweite Spalte auch so, ohne eine zu benennen, und die Behauptung gilt dem,
   was der Schirm zeigt, nicht der benutzten Eigenschaft;
 - es muss **überhaupt** eine solche Regel geben. „Gar keine Spalte" ist auch daneben.
@@ -2576,10 +2587,10 @@ Die anderen beiden schreiben keine, und das ist keine Unvollständigkeit: Wird d
 Dienst** gelöscht, gibt es keinen Dienst mehr, dessen Namen man nennen könnte; wird das
 **Mitglied** gelöscht, gibt es kein Mitglied mehr, dem man schreiben könnte.
 
-`FG_Mailer::send_duty_removed()` nimmt deshalb nicht die Anmeldung, sondern **Mitglied und
+`AD_Mailer::send_duty_removed()` nimmt deshalb nicht die Anmeldung, sondern **Mitglied und
 Dienst als Zahlen**: Beide Aufrufer löschen vorher, und die Zeile ist danach weg. Das war beim
 Bau der Entscheidung nicht selbstverständlich — der Mailer hat keinen Zähler und bekommt
-hier keinen; `FG_Mailer` hat nie eine Statistik gehabt, und beide Zähler stehen bei den
+hier keinen; `AD_Mailer` hat nie eine Statistik gehabt, und beide Zähler stehen bei den
 Aufrufern, die auch `mail_send_failed` selbst zählen.
 
 ### Die Prüfungen: eine Ersatzprüfung, zwei neue Abschnitte
@@ -2630,7 +2641,7 @@ HTTP **253**, Mail 124, Admin **663**, 0 Fehler. HTTP ist um 16 höher, Admin um
 Mail-Ebene ist unverändert: Diese Nachricht wird nicht über die eigene Skript geprüft, sondern
 an ihren beiden Wegen entlang — sie aufzunehmen hieße, denselben Weg zweimal zu fahren. Schema
 unverändert bei 1.8.0: Die Tabelle der Vorlagen bekommt ihre Zeile erst, wenn jemand eine
-Nachricht speichert; bis dahin liefert `FG_Mail_Texts::get()` den mitgelieferten Wortlaut.
+Nachricht speichert; bis dahin liefert `AD_Mail_Texts::get()` den mitgelieferten Wortlaut.
 
 ## Fassung 1.25.5: der Treffpunkt eines Arbeitsdienstes (Schema 1.9.0)
 
@@ -2748,7 +2759,7 @@ ein Loch, ein `rel` ohne `target` sagt nichts, was ein Browser befolgt.
 
 ### Die Angabe hängt an der Definition, nicht am Anker
 
-`FG_Mail_Templates::anchor()` baut **jeden** Link des Plugins. Ein `target`, das dort für
+`AD_Mail_Templates::anchor()` baut **jeden** Link des Plugins. Ein `target`, das dort für
 einen einzigen Zweck gesetzt wird, landet auf allen — der Abmeldelink und der Bestätigungslink
 öffneten dann in einem neuen Tab, und das Mitglied fände ein leeres Fenster vor. Die zweite
 Form der Link-Liste bekommt dafür einen dritten Schlüssel (`'tab' => true`), den nur der
@@ -2843,7 +2854,7 @@ Uhrzeit im Antrag hätte zuerst die neue Prüfung geantwortet — und die Behaup
 geblieben, ohne das geprüft zu haben, was sie behauptet. Deshalb tragen diese fünf Speicherungen
 jetzt eine gültige Uhrzeit. Zwei weitere bleiben **ohne** Uhrzeit, und zwar mit Absicht: die
 falsche Prüfsumme und die Anmeldung ohne Berechtigung. Beide werden vorher abgewiesen — am
-Feld `fg_event_nonce` bzw. an der Berechtigung — und dürfen nicht von einem Feld abhängen, das
+Feld `ad_event_nonce` bzw. an der Berechtigung — und dürfen nicht von einem Feld abhängen, das
 sie gar nicht erreichen.
 
 ### Eine Behauptung hat das Gegenteil behauptet
@@ -2857,7 +2868,7 @@ verloren hat.
 
 ### Was absichtlich unverändert bleibt
 
-`FG_Repository` nimmt eine leere Uhrzeit weiterhin an, und `is_event_active()` behandelt sie
+`AD_Repository` nimmt eine leere Uhrzeit weiterhin an, und `is_event_active()` behandelt sie
 als „bis zum Ende des Tages“. Der zweite Zweig ist kein toter Code: Jeder Dienst, der vor
 dieser Fassung ohne Uhrzeit angelegt wurde, verschwände sonst beim ersten Aufruf nach der
 Aktualisierung von der öffentlichen Seite — und mit ihm alle Anmeldungen, die mitgekommen
@@ -2869,7 +2880,7 @@ genau das sagt.
 
 | # | Störung | Behauptung, die rot wird |
 | --- | --- | --- |
-| 11 | das Formular lässt das `required` weg | das Formular hat ein Pflichtfeld `fg_event_time` |
+| 11 | das Formular lässt das `required` weg | das Formular hat ein Pflichtfeld `ad_event_time` |
 | 12 | der Server nimmt eine leere Startzeit wieder hin | ein Dienst ohne Startzeit wird mit Namen abgelehnt |
 
 Zusammen mit den zehn der beiden Fassungen davor: **zwölf von zwölf** rot mit dem gestellten
@@ -2882,7 +2893,7 @@ Der Wiederaufbau eines Werkzeugs, das man nur am Ende eines Laufs braucht, gehö
 zwölf Schritten.
 
 Und eine eigene Falle beim Schreiben: In `tests/admin.sh` entstand die Zeile
-`feld fg_event_time "['type="time"', 'required']"` — die inneren Anführungszeichen schlossen
+`feld ad_event_time "['type="time"', 'required']"` — die inneren Anführungszeichen schlossen
 den äußeren String, bash entfernte sie, und gesucht wurde nach `type=time`. Die Behauptung
 war rot und **sah nach echtem Befund aus**. In einer Datei, die/bash liest, muss ein `"` als
 `\"` geschrieben werden.
@@ -3032,7 +3043,7 @@ Bildschirm ist kein Rückbau einer gespeicherten Datei.
 
 ### Die Prüfung kam aus `save()` heraus
 
-Stufe 1 war vorher ein Teil von `FG_Mail_Texts::save()`. Sie musste **vor** dem Versand laufen, und
+Stufe 1 war vorher ein Teil von `AD_Mail_Texts::save()`. Sie musste **vor** dem Versand laufen, und
 ein zweiter Aufrufer derselben Regel ist Grund genug für eine eigene Methode — `validate()`, mit
 demselben Satz. `compose()`, `preview()` und `test_message()` laufen jetzt über **eine** Schleife mit
 zwei Schaltern: woher der Wortlaut kommt, und ob ein unbekannter Platzhalter vermerkt wird.
@@ -3066,7 +3077,7 @@ keine Validierung ändern, da es nächstes Jahr neue Nummern gibt, und die sind 
 4-stellig, dann brauche ich nur die Beschriftung anpassen."
 
 Drei Stellen, weil drei Formulare nach der Nummer fragen: das Anmeldeformular des Arbeitsdienstes
-und das Kontaktformular in `class-fg-public.php`, das Angebotformular in derselben Datei. Die drei
+und das Kontaktformular in `class-ad-public.php`, das Angebotformular in derselben Datei. Die drei
 stehen nicht auf einer Seite — zwei auf der Fahrgemeinschaften-Seite, das Anmeldeformular auf der
 Dienstliste — und die Behauptung liest deshalb zwei Seiten und sucht jede Form einzeln.
 
@@ -3124,15 +3135,15 @@ eine Grenze.
 
 ### Eine Zahl, fünf Felder, drei Prüfstellen
 
-`FG_Schema::MEMBER_NO_MAX` geht von **40** auf **5**. Die Konstante steht in der `maxlength` aller
+`AD_Schema::MEMBER_NO_MAX` geht von **40** auf **5**. Die Konstante steht in der `maxlength` aller
 fünf Nummernfelder — die vier öffentlichen (Angebot, Kontakt, Anmeldung, Statusseite) und das
 Adminformular — und ist dieselbe Grenze, gegen die der Server misst:
-`FG_Repository::read_member_fields()` beim Speichern eines Mitglieds, `FG_Member_Import::parse()`
-beim Einlesen der CSV und `FG_Admin_Members::invalid_reason()` beim Speichern im Adminformular. Eine
+`AD_Repository::read_member_fields()` beim Speichern eines Mitglieds, `AD_Member_Import::parse()`
+beim Einlesen der CSV und `AD_Admin_Members::invalid_reason()` beim Speichern im Adminformular. Eine
 Zahl an allen drei Prüfstellen; ein Feld, das fünf Zeichen zulässt, und ein Server, der sechs
 annimmt, wären zwei Regeln mit einer Beschriftung.
 
-Die Spalte `fg_members.member_no` bleibt `varchar(40)`. Das ist der Unterschied zur E-Mail-Adresse,
+Die Spalte `ad_members.member_no` bleibt `varchar(40)`. Das ist der Unterschied zur E-Mail-Adresse,
 deren Grenze die Spaltenbreite **ist** (`MEMBER_EMAIL_MAX` = 190): Eine Grenze **unter** der
 Spaltenbreite weist einen Wert nur ab und schneidet ihn nie ab, und nur das Abschneiden kostet Daten.
 Eine Schemaänderung wäre für eine Grenze, die der Verein morgen wieder verschieben kann, der falsche
@@ -3155,9 +3166,9 @@ gewollt.
 
 Sie nimmt die Angabe aus **einem** der drei Formulare, dem Anmeldeformular, und lässt die beiden
 anderen stehen. Die Nadel griff nicht mehr: Der Wortlaut steht seit dieser Fassung **zweimal** in
-`class-fg-public-events.php` — im Anmeldeformular und im Formular der Statusseite —, und die alte
+`class-ad-public-events.php` — im Anmeldeformular und im Formular der Statusseite —, und die alte
 Nadel hätte die Gegenprobe mit „die Stoerung 20 passt nicht (2 Treffer)“ abgebrochen, statt den
-Fehler einzubauen. Sie trägt jetzt das Feld (`fg-member-no-…`) mit und trifft weiterhin genau eine
+Fehler einzubauen. Sie trägt jetzt das Feld (`ad-member-no-…`) mit und trifft weiterhin genau eine
 Stelle. Das ist derselbe Fall, den der Kopf der Datei beschreibt: Eine Stoerung, die an zwei Stellen
 greifen könnte, ist keine.
 
@@ -3181,7 +3192,7 @@ Zeile geändert, und alle vier Suiten laufen mit denselben Zahlen wie zuvor (CLI
 
 `tests/mail-log.php` wird als `wp-content/mu-plugins/fg-mail-log.php` eingespielt. Es
 hängt an `pre_wp_mail`, schreibt Empfänger, Betreff, Header, den effektiven Inhaltstyp,
-den Rumpf und den Rückgabewert in die Tabelle `wp_fg_test_mail_log` und meldet eine
+den Rumpf und den Rückgabewert in die Tabelle `wp_ad_test_mail_log` und meldet eine
 Zustellung als erfolgreich zurück. Damit ist belegt, dass das Plugin `wp_mail()` mit den
 richtigen Werten aufruft, ohne dass ein SMTP-Server nötig ist.
 
@@ -3201,7 +3212,7 @@ die drei Felder der Fassung davor, die beim Lesen zu einem Block verbunden werde
 Sache, dass ein gespeichertes Feld nicht zu einem liegengebliebenen der alten drei addiert
 wird.
 
-Die Option `fg_test_mail_fail=1` lässt die Zustellung fehlschlagen. Damit wird seit
+Die Option `ad_test_mail_fail=1` lässt die Zustellung fehlschlagen. Damit wird seit
 1.15.0 ein einziger Fehlerpfad geprüft, `email_failed`: Die Zeile ist geschrieben,
 der Eintrag steht in der Liste, und die Mail mit dem Löschlink ist nicht
 angekommen. Die Suite prüft getrennt, dass der Zähler `mail_send_failed` steigt,
@@ -3227,7 +3238,7 @@ im Mailausgang der Testumgebung: In Mailpit steht dann keine Zeile.
 
 Deshalb ist der Recorder **standardmäßig aus** und wird nur für den Testlauf eingeschaltet:
 
-- `tests/bootstrap.php` setzt in der Phase `configure` die Option `fg_test_mail_enabled=1`;
+- `tests/bootstrap.php` setzt in der Phase `configure` die Option `ad_test_mail_enabled=1`;
   das ist der Zustand direkt nach dem Einspielen.
 - `tests/mail.sh`, `tests/http.sh` (ab Abschnitt `[9]`) und `tests/admin.sh` (ab
   Abschnitt `[5g]`) schalten sie bei einem eigenständigen Lauf selbst ein. Das sind die
@@ -3282,7 +3293,7 @@ selbstsigniert, der Browser warnt also beim Klick; die Handprüfung ist der einz
 der die Anzeige eines Clients wirklich zeigt.
 
 Der Recorder ist eine Einrichtung der Testumgebung. Am Plugin ist für Mailpit nichts zu
-tun: `class-fg-mailer.php` ruft ausschließlich `wp_mail()` auf. Davor hängt es die Filter
+tun: `class-ad-mailer.php` ruft ausschließlich `wp_mail()` auf. Davor hängt es die Filter
 `wp_mail_from` und `wp_mail_from_name` ein und danach die Aktion `phpmailer_init`, die den
 reinen Text als zweite Fassung setzt; alle drei werden nach dem Aufruf wieder entfernt. Der
 Inhaltstyp steht als **Header** an der Nachricht (`Content-Type: text/html`) und nicht als
@@ -3300,11 +3311,11 @@ Für die Sichtprüfung heißt das: Der Hinweis ist hier nicht zu sehen, und das 
   CSV-Datei mit einer Kopfzeile und den vier Spalten für Mitgliedsnummer, E-Mail-Adresse,
   Vorname und Nachname; die fünfte Spalte für die Arbeitsgruppe ist freiwillig und darf unter
   fünf Namen kommen, von denen `E001: Arbeitsdienst` der des Vereins ist. Welche Überschriften eine Mitgliederverwaltung dafür schreibt,
-  ist eine Vermutung: `class-fg-member-import.php` trägt pro Feld eine Liste von
+  ist eine Vermutung: `class-ad-member-import.php` trägt pro Feld eine Liste von
   Alternativen, und der Test füttert sie mit Namen, die plausibel sind, nicht mit den
   des Vereins. Geprüft ist damit der Importweg, nicht die Erkennung der Spalten des
   Vereins — und die Liste der Alternativen steht an genau einer Stelle im Code,
-  `FG_Member_Import::$header_aliases`.
+  `AD_Member_Import::$header_aliases`.
 - **Keinen echten SMTP-Transport bis in ein fremdes Postfach.** Die Zustellung endet
   bei Mailpit im Compose-Netz; ein Mailserver, der nach außen zustellt, läuft nicht.
   Geprüft wird, was das Plugin an `wp_mail()` übergibt und dass es das tut; die

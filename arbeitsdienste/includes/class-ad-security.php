@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Token, redirect and standalone-page helpers.
  */
-final class FG_Security {
+final class AD_Security {
 	/**
 	 * Create a cryptographically secure URL-safe token.
 	 *
@@ -105,11 +105,11 @@ final class FG_Security {
 		}
 
 		$source_url = self::safe_source_url( $source_url );
-		$target     = remove_query_arg( array( 'fg_notice', 'fg_message' ), $source_url );
+		$target     = remove_query_arg( array( 'ad_notice', 'ad_message' ), $source_url );
 		// Any fragment of the source is taken off, so the one added here is the
 		// only one and cannot end up behind a second '#'.
-		$target     = add_query_arg( 'fg_notice', sanitize_key( $notice ), explode( '#', $target )[0] );
-		$target    .= '#' . FG_NOTICE_ANCHOR;
+		$target     = add_query_arg( 'ad_notice', sanitize_key( $notice ), explode( '#', $target )[0] );
+		$target    .= '#' . AD_NOTICE_ANCHOR;
 
 		wp_safe_redirect( $target, 303 );
 		exit;

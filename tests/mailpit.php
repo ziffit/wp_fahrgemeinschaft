@@ -3,13 +3,13 @@
  * Plugin Name: FG Mailpit (test environment)
  * Description: Routes every wp_mail() call of the site to the Mailpit service of the compose stack, so a manual test can read the message in the Mailpit web UI. Never part of the plugin.
  *
- * @package Fahrgemeinschaften
+ * @package Arbeitsdienste
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FG_MAILPIT_HOST = 'mailpit';
-const FG_MAILPIT_PORT = 1025;
+const AD_MAILPIT_HOST = 'mailpit';
+const AD_MAILPIT_PORT = 1025;
 
 /**
  * Hand every message to Mailpit instead of the (missing) local sendmail.
@@ -21,10 +21,10 @@ const FG_MAILPIT_PORT = 1025;
  * @param PHPMailer\PHPMailer\PHPMailer $phpmailer Mailer of WordPress.
  * @return void
  */
-function fg_mailpit_init( $phpmailer ) {
+function ad_mailpit_init( $phpmailer ) {
 	$phpmailer->isSMTP();
-	$phpmailer->Host       = FG_MAILPIT_HOST;
-	$phpmailer->Port       = FG_MAILPIT_PORT;
+	$phpmailer->Host       = AD_MAILPIT_HOST;
+	$phpmailer->Port       = AD_MAILPIT_PORT;
 	$phpmailer->SMTPAuth   = false;
 	$phpmailer->SMTPSecure = '';
 	// Mailpit bietet kein STARTTLS. Ohne das hier versucht PHPMailer es erst und
@@ -32,4 +32,4 @@ function fg_mailpit_init( $phpmailer ) {
 	$phpmailer->SMTPAutoTLS = false;
 }
 
-add_action( 'phpmailer_init', 'fg_mailpit_init' );
+add_action( 'phpmailer_init', 'ad_mailpit_init' );

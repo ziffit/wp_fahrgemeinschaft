@@ -2,7 +2,7 @@
 
 WordPress-Plugin **„Arbeitsdienste"** (Ordner `arbeitsdienste/`): Vereins-
 Arbeitsdienste planen, Mitglieder tragen sich selbst ein, und je Dienst werden
-Fahrgemeinschaften koordiniert. Fassung **1.25.13**, Schema **1.9.0**.
+Fahrgemeinschaften koordiniert. Fassung **2.0.0**, Schema **2.0.0**.
 
 Sprache: alle sichtbaren Texte und die Dokumentation auf **Deutsch**.
 Kommentare folgen dem Bestand (Plugin-Klassen überwiegend englisch, Prüfskripte
@@ -44,13 +44,13 @@ hier). Dann nur statisch arbeiten (PHP-Lint, Doku) und das offenlegen.
 
 ## Architektur-Regeln
 
-- **Keine** Custom Post Types. Fünf eigene Tabellen: `{prefix}fg_events`,
-  `{prefix}fg_rides`, `{prefix}fg_members`, `{prefix}fg_event_members`,
-  `{prefix}fg_mail_templates`. Schema über `FG_Schema` (Version in
-  `FG_Schema::VERSION`, gespeichert in `FG_Schema::OPTION`); Änderungen laufen
+- **Keine** Custom Post Types. Fünf eigene Tabellen: `{prefix}ad_events`,
+  `{prefix}ad_rides`, `{prefix}ad_members`, `{prefix}ad_event_members`,
+  `{prefix}ad_mail_templates`. Schema über `AD_Schema` (Version in
+  `AD_Schema::VERSION`, gespeichert in `AD_Schema::OPTION`); Änderungen laufen
   ohne Reaktivierung.
 - **Die Fassung steht zweimal** in `arbeitsdienste.php` — als `Version:` im
-  Plugin-Kopf und als `FG_VERSION` — und wird **zusammen** gesetzt.
+  Plugin-Kopf und als `AD_VERSION` — und wird **zusammen** gesetzt.
 - Die **Mitgliedsnummer** ist der Schlüssel einer Fahrgemeinschaft; die
   E-Mail-Adresse ist Kontaktweg, nicht Identität.
 - **Nichts Öffentliches:** E-Mail-Adressen, interne IDs, UUIDs und Lösch-Tokens

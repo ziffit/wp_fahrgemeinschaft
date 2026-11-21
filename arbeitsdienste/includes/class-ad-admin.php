@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * capabilities: `edit_posts` for reading and editing the lists, `delete_posts`
  * for permanent deletion.
  */
-final class FG_Admin {
+final class AD_Admin {
 	/**
 	 * Rows per page in the object lists.
 	 *
@@ -26,69 +26,69 @@ final class FG_Admin {
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Statistics.
 	 *
-	 * @var FG_Stats
+	 * @var AD_Stats
 	 */
 	private $stats;
 
 	/**
 	 * Event screens.
 	 *
-	 * @var FG_Admin_Events
+	 * @var AD_Admin_Events
 	 */
 	private $events;
 
 	/**
 	 * Member screens.
 	 *
-	 * @var FG_Admin_Members
+	 * @var AD_Admin_Members
 	 */
 	private $members;
 
 	/**
 	 * Ride screens.
 	 *
-	 * @var FG_Admin_Rides
+	 * @var AD_Admin_Rides
 	 */
 	private $rides;
 
 	/**
 	 * Settings screen.
 	 *
-	 * @var FG_Admin_Settings
+	 * @var AD_Admin_Settings
 	 */
 	private $settings;
 
 	/**
 	 * Mail texts screen.
 	 *
-	 * @var FG_Admin_Mails
+	 * @var AD_Admin_Mails
 	 */
 	private $mails;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository|null $repository Optional repository.
-	 * @param FG_Stats|null      $stats      Optional statistics.
+	 * @param AD_Repository|null $repository Optional repository.
+	 * @param AD_Stats|null      $stats      Optional statistics.
 	 */
-	public function __construct( FG_Repository $repository = null, FG_Stats $stats = null ) {
-		$this->repository = $repository ? $repository : new FG_Repository();
-		$this->stats      = $stats ? $stats : new FG_Stats();
-		$this->events     = new FG_Admin_Events( $this->repository, $this->stats );
-		$this->members    = new FG_Admin_Members( $this->repository );
-		$this->rides      = new FG_Admin_Rides( $this->repository );
-		$this->settings   = new FG_Admin_Settings();
-		$this->mails      = new FG_Admin_Mails();
+	public function __construct( AD_Repository $repository = null, AD_Stats $stats = null ) {
+		$this->repository = $repository ? $repository : new AD_Repository();
+		$this->stats      = $stats ? $stats : new AD_Stats();
+		$this->events     = new AD_Admin_Events( $this->repository, $this->stats );
+		$this->members    = new AD_Admin_Members( $this->repository );
+		$this->rides      = new AD_Admin_Rides( $this->repository );
+		$this->settings   = new AD_Admin_Settings();
+		$this->mails      = new AD_Admin_Mails();
 
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
-		add_action( 'admin_post_fg_delete_record', array( $this, 'delete_record' ) );
+		add_action( 'admin_post_ad_delete_record', array( $this, 'delete_record' ) );
 		add_action( 'admin_notices', array( $this, 'render_delete_notice' ) );
 		add_action( 'admin_notices', array( $this, 'render_notice' ) );
 		add_action( 'admin_notices', array( $this, 'render_tls_notice' ) );
@@ -109,7 +109,7 @@ final class FG_Admin {
 			__( 'Statistik', 'arbeitsdienste' ),
 			__( 'Arbeitsdienste', 'arbeitsdienste' ),
 			'edit_posts',
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			array( $this, 'render_stats' ),
 			'dashicons-groups',
 			26
@@ -139,50 +139,50 @@ final class FG_Admin {
 		// submenu names the screen. Many plugins do the same, and dropping the
 		// submenu entry would change the address of the work duty list.
 		add_submenu_page(
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			__( 'Statistik', 'arbeitsdienste' ),
 			__( 'Statistik', 'arbeitsdienste' ),
 			'edit_posts',
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			array( $this, 'render_stats' )
 		);
 
 		add_submenu_page(
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			__( 'Arbeitsdienste', 'arbeitsdienste' ),
 			__( 'Arbeitsdienste', 'arbeitsdienste' ),
 			'edit_posts',
-			FG_EVENTS_PAGE_SLUG,
+			AD_EVENTS_PAGE_SLUG,
 			array( $this->events, 'render' ),
 			0
 		);
 
 		add_submenu_page(
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			__( 'Mitglieder', 'arbeitsdienste' ),
 			__( 'Mitglieder', 'arbeitsdienste' ),
 			'edit_posts',
-			FG_MEMBERS_PAGE_SLUG,
+			AD_MEMBERS_PAGE_SLUG,
 			array( $this->members, 'render' ),
 			1
 		);
 
 		add_submenu_page(
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			__( 'Fahrgemeinschaften', 'arbeitsdienste' ),
 			__( 'Fahrgemeinschaften', 'arbeitsdienste' ),
 			'edit_posts',
-			FG_RIDES_PAGE_SLUG,
+			AD_RIDES_PAGE_SLUG,
 			array( $this->rides, 'render' ),
 			2
 		);
 
 		add_submenu_page(
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			__( 'Einstellungen', 'arbeitsdienste' ),
 			__( 'Einstellungen', 'arbeitsdienste' ),
 			'edit_posts',
-			FG_SETTINGS_PAGE_SLUG,
+			AD_SETTINGS_PAGE_SLUG,
 			array( $this->settings, 'render' ),
 			3
 		);
@@ -192,11 +192,11 @@ final class FG_Admin {
 		// settings because the settings decide what goes into every one of the
 		// mails — logo and footer — and a club reads them in that order.
 		add_submenu_page(
-			FG_ADMIN_MENU_SLUG,
+			AD_ADMIN_MENU_SLUG,
 			__( 'E-Mails', 'arbeitsdienste' ),
 			__( 'E-Mails', 'arbeitsdienste' ),
 			'edit_posts',
-			FG_MAILS_PAGE_SLUG,
+			AD_MAILS_PAGE_SLUG,
 			array( $this->mails, 'render' ),
 			4
 		);
@@ -212,7 +212,7 @@ final class FG_Admin {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$labels  = FG_Stats::labels();
+		$labels  = AD_Stats::labels();
 		$periods = array(
 			1  => __( 'Heute', 'arbeitsdienste' ),
 			7  => __( 'Letzte 7 Tage', 'arbeitsdienste' ),
@@ -265,7 +265,7 @@ final class FG_Admin {
 		$type      = self::query_key( 'type' );
 		$record_id = self::query_int( 'record' );
 
-		check_admin_referer( 'fg_delete_record_' . $type . '_' . $record_id );
+		check_admin_referer( 'ad_delete_record_' . $type . '_' . $record_id );
 
 		if ( ! in_array( $type, array( 'event', 'ride', 'member', 'registration' ), true ) || ! $record_id ) {
 			wp_die( esc_html__( 'Die Eintragung konnte nicht gelöscht werden.', 'arbeitsdienste' ) );
@@ -280,10 +280,10 @@ final class FG_Admin {
 		if ( 'event' === $type ) {
 			$result = $this->repository->delete_event( $record_id );
 			$count  = (int) $result['rides'];
-			$target = FG_EVENTS_PAGE_SLUG;
+			$target = AD_EVENTS_PAGE_SLUG;
 		} elseif ( 'member' === $type ) {
 			$result = $this->repository->delete_member( $record_id );
-			$target = FG_MEMBERS_PAGE_SLUG;
+			$target = AD_MEMBERS_PAGE_SLUG;
 		} elseif ( 'registration' === $type ) {
 			// Read before the row is deleted, and for the same reason as on the
 			// public path: the registration is the only thing that still names the
@@ -292,13 +292,13 @@ final class FG_Admin {
 			// a duty that no longer exists would be a lie.
 			$weg = $this->repository->get_registration( $record_id );
 			$result = array( 'deleted' => $this->repository->delete_registration( $record_id ) );
-			$target = FG_EVENTS_PAGE_SLUG;
+			$target = AD_EVENTS_PAGE_SLUG;
 		} else {
 			$result = array(
 				'deleted' => $this->repository->delete_ride( $record_id ),
 				'rides'   => 0,
 			);
-			$target = FG_RIDES_PAGE_SLUG;
+			$target = AD_RIDES_PAGE_SLUG;
 		}
 
 		if ( ! $result['deleted'] ) {
@@ -309,7 +309,7 @@ final class FG_Admin {
 			// The mailer is built here, as it is built in the row button of the
 			// participant list: this class holds no mailer, and a fourth one just
 			// for two lines would be a property that one method uses.
-			$mailer = new FG_Mailer( $this->repository );
+			$mailer = new AD_Mailer( $this->repository );
 
 			if ( ! $mailer->send_duty_removed( $weg->member_id, $weg->event_id ) ) {
 				$this->stats->increment( 'mail_send_failed' );
@@ -319,7 +319,7 @@ final class FG_Admin {
 		}
 
 		set_transient(
-			'fg_delete_notice_' . get_current_user_id(),
+			'ad_delete_notice_' . get_current_user_id(),
 			array( 'count' => $count ),
 			MINUTE_IN_SECONDS
 		);
@@ -327,7 +327,7 @@ final class FG_Admin {
 		$redirect = add_query_arg(
 			array(
 				'page'       => $target,
-				'fg_message' => 'deleted',
+				'ad_message' => 'deleted',
 			),
 			admin_url( 'admin.php' )
 		);
@@ -347,17 +347,17 @@ final class FG_Admin {
 		$url = wp_nonce_url(
 			add_query_arg(
 				array(
-					'action' => 'fg_delete_record',
+					'action' => 'ad_delete_record',
 					'type'   => $type,
 					'record' => (int) $record_id,
 				),
 				admin_url( 'admin-post.php' )
 			),
-			'fg_delete_record_' . $type . '_' . (int) $record_id
+			'ad_delete_record_' . $type . '_' . (int) $record_id
 		);
 
 		return sprintf(
-			'<a href="%1$s" class="submitdelete fg-delete" onclick="%2$s">%3$s</a>',
+			'<a href="%1$s" class="submitdelete ad-delete" onclick="%2$s">%3$s</a>',
 			esc_url( $url ),
 			// Without JSON_UNESCAPED_UNICODE the question reaches the browser as
 			// "Fahrgemeinschaft endg\u00fcltig l\u00f6schen?". The dialog shows it
@@ -400,12 +400,12 @@ final class FG_Admin {
 	 * @return void
 	 */
 	public function render_delete_notice() {
-		$notice = get_transient( 'fg_delete_notice_' . get_current_user_id() );
-		if ( ! is_array( $notice ) || 'deleted' !== self::query_key( 'fg_message' ) ) {
+		$notice = get_transient( 'ad_delete_notice_' . get_current_user_id() );
+		if ( ! is_array( $notice ) || 'deleted' !== self::query_key( 'ad_message' ) ) {
 			return;
 		}
 
-		delete_transient( 'fg_delete_notice_' . get_current_user_id() );
+		delete_transient( 'ad_delete_notice_' . get_current_user_id() );
 		$message = $notice['count'] > 0
 			? sprintf(
 				/* translators: %d: number of cascaded rides. */
@@ -436,7 +436,7 @@ final class FG_Admin {
 	 * @return void
 	 */
 	public static function store_notice( $message, $type = 'success' ) {
-		$key     = 'fg_admin_notice_' . get_current_user_id();
+		$key     = 'ad_admin_notice_' . get_current_user_id();
 		$stored  = get_transient( $key );
 		$notices = is_array( $stored ) ? array_values( $stored ) : array();
 
@@ -458,7 +458,7 @@ final class FG_Admin {
 	 * @return void
 	 */
 	public function render_notice() {
-		$key     = 'fg_admin_notice_' . get_current_user_id();
+		$key     = 'ad_admin_notice_' . get_current_user_id();
 		$notices = get_transient( $key );
 		if ( ! is_array( $notices ) || array() === $notices ) {
 			return;
@@ -497,7 +497,7 @@ final class FG_Admin {
 	 * @param string $parent_slug Slug of the parent menu, empty for the top level.
 	 * @return string
 	 */
-	public static function screen_id( $menu_slug, $parent_slug = FG_ADMIN_MENU_SLUG ) {
+	public static function screen_id( $menu_slug, $parent_slug = AD_ADMIN_MENU_SLUG ) {
 		if ( function_exists( 'get_plugin_page_hookname' ) ) {
 			return get_plugin_page_hookname( $menu_slug, $parent_slug );
 		}
@@ -525,7 +525,7 @@ final class FG_Admin {
 	 * @return void
 	 */
 	public function render_tls_notice() {
-		if ( FG_Security::site_uses_https() || ! current_user_can( 'edit_posts' ) ) {
+		if ( AD_Security::site_uses_https() || ! current_user_can( 'edit_posts' ) ) {
 			return;
 		}
 
@@ -537,12 +537,12 @@ final class FG_Admin {
 		$is_plugin_screen = in_array(
 			$screen->id,
 			array(
-				self::screen_id( FG_ADMIN_MENU_SLUG, '' ),
-				self::screen_id( FG_EVENTS_PAGE_SLUG ),
-				self::screen_id( FG_MEMBERS_PAGE_SLUG ),
-				self::screen_id( FG_RIDES_PAGE_SLUG ),
-				self::screen_id( FG_SETTINGS_PAGE_SLUG ),
-				self::screen_id( FG_MAILS_PAGE_SLUG ),
+				self::screen_id( AD_ADMIN_MENU_SLUG, '' ),
+				self::screen_id( AD_EVENTS_PAGE_SLUG ),
+				self::screen_id( AD_MEMBERS_PAGE_SLUG ),
+				self::screen_id( AD_RIDES_PAGE_SLUG ),
+				self::screen_id( AD_SETTINGS_PAGE_SLUG ),
+				self::screen_id( AD_MAILS_PAGE_SLUG ),
 			),
 			true
 		);
@@ -570,7 +570,7 @@ final class FG_Admin {
 	 */
 	public function render_dropped_rides_notice() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen instanceof WP_Screen || $screen->id !== self::screen_id( FG_RIDES_PAGE_SLUG ) ) {
+		if ( ! $screen instanceof WP_Screen || $screen->id !== self::screen_id( AD_RIDES_PAGE_SLUG ) ) {
 			return;
 		}
 
@@ -580,7 +580,7 @@ final class FG_Admin {
 
 		// Read after the permission check, so that the number is not consumed by
 		// a request that was never allowed to see it.
-		$dropped = FG_Schema::take_dropped_rides_notice();
+		$dropped = AD_Schema::take_dropped_rides_notice();
 		if ( ! $dropped ) {
 			return;
 		}

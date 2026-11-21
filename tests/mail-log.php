@@ -3,12 +3,12 @@
  * Plugin Name: FG Mail Log (test environment)
  * Description: Records every wp_mail() call of the site so the functional suite can inspect recipient, headers, content type and body. Never part of the plugin.
  *
- * @package Fahrgemeinschaften
+ * @package Arbeitsdienste
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FG_TEST_MAIL_TABLE = 'fg_test_mail_log';
+const AD_TEST_MAIL_TABLE = 'ad_test_mail_log';
 
 /**
  * Check if the test mail log is enabled.
@@ -18,14 +18,14 @@ const FG_TEST_MAIL_TABLE = 'fg_test_mail_log';
  *
  * @return bool
  */
-function fg_test_mail_is_enabled() {
+function ad_test_mail_is_enabled() {
 	// Allow constant override.
-	if ( defined( 'FG_TEST_MAIL_ENABLED' ) && FG_TEST_MAIL_ENABLED ) {
+	if ( defined( 'AD_TEST_MAIL_ENABLED' ) && AD_TEST_MAIL_ENABLED ) {
 		return true;
 	}
 
 	// Check option (set by tests/bootstrap).
-	if ( '1' === (string) get_option( 'fg_test_mail_enabled', '0' ) ) {
+	if ( '1' === (string) get_option( 'ad_test_mail_enabled', '0' ) ) {
 		return true;
 	}
 
@@ -37,9 +37,9 @@ function fg_test_mail_is_enabled() {
  *
  * @return string
  */
-function fg_test_mail_table() {
+function ad_test_mail_table() {
 	global $wpdb;
-	return $wpdb->prefix . FG_TEST_MAIL_TABLE;
+	return $wpdb->prefix . AD_TEST_MAIL_TABLE;
 }
 
 /**
@@ -47,10 +47,10 @@ function fg_test_mail_table() {
  *
  * @return void
  */
-function fg_test_mail_install() {
+function ad_test_mail_install() {
 	global $wpdb;
 
-	$table = fg_test_mail_table();
+	$table = ad_test_mail_table();
 	if ( $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) ) {
 		return;
 	}
@@ -74,11 +74,11 @@ function fg_test_mail_install() {
 }
 
 // Disabled state must not touch the database either: no filter, no table.
-if ( ! fg_test_mail_is_enabled() ) {
+if ( ! ad_test_mail_is_enabled() ) {
 	return;
 }
 
-fg_test_mail_install();
+ad_test_mail_install();
 
 /**
  * Read the effective content type of a message.
@@ -87,7 +87,7 @@ fg_test_mail_install();
  * @param string       $type    Content type the mailer asked for.
  * @return string
  */
-function fg_test_mail_content_type( $headers, $type ) {
+function ad_test_mail_content_type( $headers, $type ) {
 	$list = array();
 	if ( is_array( $headers ) ) {
 		$list = $headers;
@@ -115,7 +115,7 @@ function fg_test_mail_content_type( $headers, $type ) {
  * @param array    atts          wp_mail() arguments.
  * @return bool
  */
-function fg_test_mail_filter( $short_circuit, $atts ) {
+function ad_test_mail_filter( $short_circuit, $atts ) {
 	global $wpdb;
 
 	if ( null !== $short_circuit ) {
@@ -123,13 +123,13 @@ function fg_test_mail_filter( $short_circuit, $atts ) {
 	}
 
 	$headers = isset( $atts['headers'] ) ? $atts['headers'] : '';
-	$text    = fg_test_mail_content_type( $headers, 'text/plain' );
-	$fail    = '1' === (string) get_option( 'fg_test_mail_fail', '' );
+	$text    = ad_test_mail_content_type( $headers, 'text/plain' );
+	$fail    = '1' === (string) get_option( 'ad_test_mail_fail', '' );
 	$result  = $fail ? false : true;
 	$to      = isset( $atts['to'] ) ? (array) $atts['to'] : array();
 
 	$wpdb->insert(
-		fg_test_mail_table(),
+		ad_test_mail_table(),
 		array(
 			'mail_to'           => implode( ', ', $to ),
 			'mail_subject'      => (string) ( isset( $atts['subject'] ) ? $atts['subject'] : '' ),
@@ -148,6 +148,6 @@ function fg_test_mail_filter( $short_circuit, $atts ) {
 // Only record if the test mail log is enabled. Disabled means: let the mail
 // travel through to the real transport (the SMTP route to Mailpit, or any other
 // handler).
-if ( fg_test_mail_is_enabled() ) {
-	add_filter( 'pre_wp_mail', 'fg_test_mail_filter', 10, 2 );
+if ( ad_test_mail_is_enabled() ) {
+	add_filter( 'pre_wp_mail', 'ad_test_mail_filter', 10, 2 );
 }

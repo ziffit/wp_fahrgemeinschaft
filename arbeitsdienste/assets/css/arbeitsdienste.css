@@ -1,33 +1,42 @@
-.fg-wrapper {
-	--fg-border: #d7dce2;
-	--fg-muted: #5f6b76;
-	--fg-notice-bar: #1f6f43;
-	--fg-button: #004488;
-	--fg-button-hover: #00366d;
-	--fg-surface: #f7f9fa;
+.ad-wrapper {
+	--ad-border: #d7dce2;
+	--ad-muted: #5f6b76;
+	--ad-notice-bar: #1f6f43;
+	--ad-button: #004488;
+	--ad-button-hover: #00366d;
+	--ad-surface: #f7f9fa;
 	max-width: 980px;
 	color: #1f2933;
 }
 
-.fg-wrapper * {
+.ad-wrapper * {
 	box-sizing: border-box;
+}
+
+/* The version is part of the plugin's output, not of the theme footer, so it
+   stands at the bottom right of every shortcode and stays out of the way. */
+.ad-version {
+	margin: 1rem 0 0;
+	font-size: 0.75em;
+	text-align: right;
+	opacity: 0.65;
 }
 
 /* A target of a jump is only fully visible if nothing that stays in place
    covers it. The height of the WordPress admin bar is known, the height of a
    theme header is not, so the room left above is generous. */
-.fg-jump {
+.ad-jump {
 	scroll-margin-top: 6rem;
 }
 
-.fg-notice {
+.ad-notice {
 	margin: 0 0 1.25rem;
 	padding: 0.9rem 1rem;
-	border-left: 4px solid var(--fg-notice-bar);
+	border-left: 4px solid var(--ad-notice-bar);
 	background: #eef8f2;
 }
 
-.fg-notice-error {
+.ad-notice-error {
 	border-left-color: #a52828;
 	background: #fff1f1;
 }
@@ -36,48 +45,48 @@
    above the list on purpose: it is the answer to the first thing a visitor
    wants and needs no scrolling to be found. The arrow is decoration and comes
    from the stylesheet, so the text of the link stays a plain text. */
-.fg-toplink {
+.ad-toplink {
 	margin: 0 0 1.25rem;
 	text-align: right;
 }
 
-.fg-toplink a {
+.ad-toplink a {
 	font-weight: 600;
 }
 
-.fg-toplink a::after {
+.ad-toplink a::after {
 	content: " \2193";
 }
 
-.fg-section,
-.fg-event-card,
-.fg-ride {
+.ad-section,
+.ad-event-card,
+.ad-ride {
 	margin: 0 0 1.5rem;
 	padding: 1.25rem 0;
 	background: #fff;
 }
 
-.fg-section > h2,
-.fg-section > h3,
-.fg-event-card > h3,
-.fg-ride > h4 {
+.ad-section > h2,
+.ad-section > h3,
+.ad-event-card > h3,
+.ad-ride > h4 {
 	margin-top: 0;
 }
 
-.fg-date,
-.fg-hint {
-	color: var(--fg-muted);
+.ad-date,
+.ad-hint {
+	color: var(--ad-muted);
 }
 
 /* The date stands in the work duty heading and is only a note next to it. It
    may break across lines: a verbose date format on a narrow screen would
    otherwise push the page sideways. */
-.fg-date {
+.ad-date {
 	font-size: 0.9em;
 	font-weight: 400;
 }
 
-.fg-hint {
+.ad-hint {
 	font-size: 0.92rem;
 }
 
@@ -87,37 +96,37 @@
    hangs in a field cell reads as if it belonged to that one field. One class for
    the distance in all three forms: three different margins for one place would
    be three places. */
-.fg-hint-row {
+.ad-hint-row {
 	margin: 0.75rem 0 0;
 }
 
-.fg-form-grid {
+.ad-form-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1rem;
 }
 
-.fg-field {
+.ad-field {
 	display: flex;
 	flex-direction: column;
 	gap: 0.35rem;
 }
 
-.fg-field-full {
+.ad-field-full {
 	grid-column: 1 / -1;
 }
 
-.fg-field label,
-.fg-field legend {
+.ad-field label,
+.ad-field legend {
 	font-weight: 600;
 }
 
-.fg-field input[type="text"],
-.fg-field input[type="email"],
-.fg-field input[type="date"],
-.fg-field input[type="time"],
-.fg-field select,
-.fg-field textarea {
+.ad-field input[type="text"],
+.ad-field input[type="email"],
+.ad-field input[type="date"],
+.ad-field input[type="time"],
+.ad-field select,
+.ad-field textarea {
 	width: 100%;
 	min-height: 2.6rem;
 	padding: 0.55rem 0.65rem;
@@ -127,7 +136,7 @@
 	font: inherit;
 }
 
-.fg-choice {
+.ad-choice {
 	display: flex;
 	gap: 0.4rem;
 	align-items: center;
@@ -136,7 +145,7 @@
 /* The consent is a sentence, not a field label. It keeps the emphasis of the
    other labels off and is set one step smaller, so it does not outweigh the
    three fields above it. */
-.fg-consent {
+.ad-consent {
 	display: flex;
 	gap: 0.6rem;
 	align-items: flex-start;
@@ -145,11 +154,11 @@
 	line-height: 1.4;
 }
 
-.fg-consent input {
+.ad-consent input {
 	margin-top: 0.25rem;
 }
 
-.fg-actions {
+.ad-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
@@ -160,12 +169,12 @@
    the text around it, so the label cannot drift away from the rest of the page
    when a theme sets a larger size. What is left to make a button look big is
    the padding and the weight, and that is what is kept small here. */
-.fg-button {
+.ad-button {
 	display: inline-block;
 	padding: 0.45rem 0.75rem;
-	border: 1px solid var(--fg-button);
+	border: 1px solid var(--ad-button);
 	border-radius: 2px;
-	background: var(--fg-button);
+	background: var(--ad-button);
 	color: #fff;
 	font: inherit;
 	font-weight: 600;
@@ -176,16 +185,16 @@
 
 /* White on #004488 sits at 9.6:1, the hover shade at 12:1. Both are past the
    4.5:1 that small text needs, so the label stays readable in either state. */
-.fg-button:hover,
-.fg-button:focus {
-	border-color: var(--fg-button-hover);
-	background: var(--fg-button-hover);
+.ad-button:hover,
+.ad-button:focus {
+	border-color: var(--ad-button-hover);
+	background: var(--ad-button-hover);
 	color: #fff;
 }
 
 /* --- the list of rides: one entry per line, at every width --- */
 
-.fg-rides {
+.ad-rides {
 	display: grid;
 	/* One column, and no more at any width. This was a grid that fitted as many
 	   columns of at least 380px as the page had room for, so a wide page showed
@@ -203,44 +212,44 @@
 	gap: 0.75rem;
 }
 
-.fg-rides .fg-ride {
+.ad-rides .ad-ride {
 	margin: 0;
 	padding: 0.8rem 0.9rem;
 }
 
 /* Mode, origin and name in one heading. The name keeps the emphasis, the two
    attributes in front of it are notes. */
-.fg-ride-title {
+.ad-ride-title {
 	margin: 0 0 0.15rem;
 	font-size: 1.05rem;
 }
 
-.fg-badge {
+.ad-badge {
 	white-space: nowrap;
 }
 
-.fg-origin {
-	color: var(--fg-muted);
+.ad-origin {
+	color: var(--ad-muted);
 	font-weight: 400;
 }
 
 /* --- the contact form of an entry, closed until it is asked for --- */
 
-.fg-contact-form {
+.ad-contact-form {
 	margin-top: 0.6rem;
 }
 
 /* The summary is the button. The marker of the native element would sit in
    front of the label and is not wanted on a control that looks like a button.
    Appearance and marker are set here instead of being inherited from
-   .fg-button, so a theme rule cannot decide how this control is drawn. */
-details.fg-contact > summary.fg-contact-toggle {
+   .ad-button, so a theme rule cannot decide how this control is drawn. */
+details.ad-contact > summary.ad-contact-toggle {
 	display: inline-block;
 	list-style: none;
 	cursor: pointer;
 }
 
-details.fg-contact > summary.fg-contact-toggle::-webkit-details-marker {
+details.ad-contact > summary.ad-contact-toggle::-webkit-details-marker {
 	display: none;
 }
 
@@ -256,31 +265,31 @@ details.fg-contact > summary.fg-contact-toggle::-webkit-details-marker {
 
    The selectors carry the whole path on purpose, so a theme that styles spans
    or summaries loosely cannot let the control and the latch appear together. */
-details.fg-contact > .fg-contact-latch {
+details.ad-contact > .ad-contact-latch {
 	display: none;
 }
 
-details.fg-contact[open] > summary.fg-contact-toggle {
+details.ad-contact[open] > summary.ad-contact-toggle {
 	display: none;
 }
 
-details.fg-contact[open] > .fg-contact-latch {
+details.ad-contact[open] > .ad-contact-latch {
 	display: block;
 	font-weight: 600;
-	color: var(--fg-button);
+	color: var(--ad-button);
 }
 
-.fg-list-hint {
+.ad-list-hint {
 	margin-top: 0.5rem;
 }
 
-.fg-empty {
+.ad-empty {
 	padding: 1.25rem;
-	border: 1px dashed var(--fg-border);
-	background: var(--fg-surface);
+	border: 1px dashed var(--ad-border);
+	background: var(--ad-surface);
 }
 
-.fg-honeypot {
+.ad-honeypot {
 	position: absolute !important;
 	left: -10000px !important;
 	width: 1px !important;
@@ -290,12 +299,12 @@ details.fg-contact[open] > .fg-contact-latch {
 
 /* --- the list of work duties: one card per duty, a table of its details --- */
 
-.fg-event-title {
+.ad-event-title {
 	margin: 0 0 0.75rem;
 	font-size: 1.15rem;
 }
 
-.fg-event-data {
+.ad-event-data {
 	width: 100%;
 	border-collapse: collapse;
 }
@@ -305,7 +314,7 @@ details.fg-contact[open] > .fg-contact-latch {
    sideways. `width: 1%` is what shrinks the column to its content; the
    alternative, a fixed width in percent, would take space away from the value
    on a narrow screen, and the value is the part that is worth reading. */
-.fg-event-data th {
+.ad-event-data th {
 	width: 1%;
 	white-space: nowrap;
 	text-align: left;
@@ -314,15 +323,15 @@ details.fg-contact[open] > .fg-contact-latch {
 	font-weight: 600;
 }
 
-.fg-event-data td {
+.ad-event-data td {
 	vertical-align: top;
 	padding: 0.35rem 0;
 	overflow-wrap: break-word;
 }
 
-.fg-event-data tr + tr th,
-.fg-event-data tr + tr td {
-	border-top: 1px solid var(--fg-border);
+.ad-event-data tr + tr th,
+.ad-event-data tr + tr td {
+	border-top: 1px solid var(--ad-border);
 }
 
 /* **Only the name of a row is set in the weight; the value never is.** The name
@@ -338,52 +347,52 @@ details.fg-contact[open] > .fg-contact-latch {
    normal state of a duty whose people are all there, and the sentence under the
    table already says why. The class of the cell is what the check in the public
    suite reads, and it is also what a theme rule would find. */
-.fg-places-none {
-	color: var(--fg-muted);
+.ad-places-none {
+	color: var(--ad-muted);
 }
 
 /* --- the registration of a work duty, closed until it is asked for --- */
 
-.fg-signup {
+.ad-signup {
 	margin-top: 1rem;
 }
 
-/* The summary is the button, drawn here and not through .fg-button, because the
+/* The summary is the button, drawn here and not through .ad-button, because the
    native marker of the element would sit in front of the label and a control
    that looks like a button must not carry one. Appearance and marker are set on
    the whole path to the element, so a theme rule on summaries cannot decide how
    this control is drawn. */
-details.fg-signup > summary.fg-signup-toggle {
+details.ad-signup > summary.ad-signup-toggle {
 	display: inline-block;
 	list-style: none;
 	cursor: pointer;
 }
 
-details.fg-signup > summary.fg-signup-toggle::-webkit-details-marker {
+details.ad-signup > summary.ad-signup-toggle::-webkit-details-marker {
 	display: none;
 }
 
 /* One control, one label, exactly as on the contact form of a ride, and for the
    same reason: a form that has been opened stays open, and several of them may
-   stand open at once. See the latch next to .fg-contact-latch above. */
-details.fg-signup > .fg-signup-latch {
+   stand open at once. See the latch next to .ad-contact-latch above. */
+details.ad-signup > .ad-signup-latch {
 	display: none;
 }
 
-details.fg-signup[open] > summary.fg-signup-toggle {
+details.ad-signup[open] > summary.ad-signup-toggle {
 	display: none;
 }
 
-details.fg-signup[open] > .fg-signup-latch {
+details.ad-signup[open] > .ad-signup-latch {
 	display: block;
 	font-weight: 600;
-	color: var(--fg-button);
+	color: var(--ad-button);
 }
 
-.fg-signup-form {
+.ad-signup-form {
 	margin-top: 0.9rem;
 	padding-top: 0.9rem;
-	border-top: 1px solid var(--fg-border);
+	border-top: 1px solid var(--ad-border);
 }
 
 /* The two fields that name a member, side by side; on a narrow column the row
@@ -395,14 +404,14 @@ details.fg-signup[open] > .fg-signup-latch {
    else: since version 1.17.0 the note and the button stand below it in all
    three forms, and a button in this row would have to be a third kind of thing
    in a row that only ever holds the two halves of one question. */
-.fg-member-row {
+.ad-member-row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: flex-end;
 	gap: 0.75rem;
 }
 
-.fg-member-row .fg-field {
+.ad-member-row .ad-field {
 	flex: 1 1 14rem;
 	min-width: 0;
 }
@@ -410,33 +419,33 @@ details.fg-signup[open] > .fg-signup-latch {
 /* The labels are not allowed to break. "E-Mail-Adresse" has hyphens in it, and
    that is a place where a browser may wrap without being asked to, which would
    put "E-" over "Mail-Adresse". */
-.fg-member-row .fg-field label {
+.ad-member-row .ad-field label {
 	white-space: nowrap;
 }
 
-.fg-signup-form .fg-hint {
+.ad-signup-form .ad-hint {
 	margin: 0.6rem 0 0;
 }
 
-.fg-signup-form .fg-actions {
+.ad-signup-form .ad-actions {
 	margin-top: 0.9rem;
 }
 
 /* The sentence under a card that cannot be signed up for. It is a note in the
    muted colour of the other notes of the list, because there is nothing here for
    the reader to do. */
-.fg-signup-closed {
+.ad-signup-closed {
 	margin: 0.9rem 0 0;
-	color: var(--fg-muted);
+	color: var(--ad-muted);
 	font-style: italic;
 }
 
 @media (max-width: 640px) {
-	.fg-form-grid {
+	.ad-form-grid {
 		grid-template-columns: 1fr;
 	}
 
-	.fg-field-full {
+	.ad-field-full {
 		grid-column: auto;
 	}
 
@@ -450,47 +459,47 @@ details.fg-signup[open] > .fg-signup-latch {
 	   The line between two rows moves with it: it stands above the name of the
 	   second row, and not between the name and the value, which would cut the
 	   value off from the name it belongs to. */
-	.fg-event-data,
-	.fg-event-data tbody,
-	.fg-event-data tr,
-	.fg-event-data th,
-	.fg-event-data td {
+	.ad-event-data,
+	.ad-event-data tbody,
+	.ad-event-data tr,
+	.ad-event-data th,
+	.ad-event-data td {
 		display: block;
 		width: auto;
 	}
 
-	.fg-event-data th {
+	.ad-event-data th {
 		padding: 0.55rem 0 0;
 		white-space: normal;
 	}
 
-	.fg-event-data td {
+	.ad-event-data td {
 		padding: 0.1rem 0 0.45rem;
 	}
 
-	.fg-event-data tr + tr th {
-		border-top: 1px solid var(--fg-border);
+	.ad-event-data tr + tr th {
+		border-top: 1px solid var(--ad-border);
 	}
 
-	.fg-event-data tr + tr td {
+	.ad-event-data tr + tr td {
 		border-top: 0;
 	}
 
 	/* One field per row in the signup form: the row already wraps, and a field
 	   that is 14rem wide inside a phone of 15rem has nothing left for its own
 	   error note. */
-	.fg-member-row .fg-field {
+	.ad-member-row .ad-field {
 		flex: 1 1 100%;
 	}
 
 	/* The button takes the whole width. A row of buttons next to each other on a
 	   phone leaves each of them a strip, and the one that ends the form is the
 	   one a thumb has to find. */
-	.fg-actions .fg-button {
+	.ad-actions .ad-button {
 		width: 100%;
 	}
 
-	.fg-rides .fg-ride {
+	.ad-rides .ad-ride {
 		padding: 0.7rem 0.8rem;
 	}
 }

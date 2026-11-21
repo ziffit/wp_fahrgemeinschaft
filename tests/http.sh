@@ -18,6 +18,7 @@ SECOND_NONCE=$(jq second_nonce)
 EVENT_UUID=$(jq event_uuid)
 
 STATE="docker exec wpdev-wordpress-1 php /tmp/fgtests/state.php"
+VERSION_NOTE='<p class="ad-version">Version 2.0.0</p>'
 
 # Read the tables of the plugin instead of guessing from the rendered page.
 s() { $STATE "$@"; }
@@ -45,7 +46,7 @@ print(m.group(1) if m else '')"; }
 hinweis_text() { python3 -c "
 import re,sys,html
 h=sys.stdin.read()
-m=re.search(r'<div id=\"fg-hinweis\"[^>]*>(.*?)</div>', h, re.S)
+m=re.search(r'<div id=\"ad-hinweis\"[^>]*>(.*?)</div>', h, re.S)
 print(html.unescape(re.sub(r'<[^>]+>','',m.group(1))).strip() if m else '')"; }
 
 echo "== HTTP level tests =="
@@ -54,6 +55,7 @@ echo "== HTTP level tests =="
 echo "[1] public page"
 body=$(curl -sk "$BASE/?page_id=$PAGE_ID")
 has "page renders the offer form" "$body" "Fahrgemeinschaft anbieten"
+has "the rides output shows the plugin version" "$body" "$VERSION_NOTE"
 has "page lists the published ride" "$body" "Berta"
 has "page lists the ride by the first name of the member" "$body" "Suedstadt"
 # The member number is looked up, never printed. A nonce value on the same page
@@ -65,8 +67,8 @@ hasnt "page shows no member number" "$ohne_nonce" "00043"
 hasnt "page hides the event address" "$body" "anton@angeln.example.org"
 hasnt "page hides the creator address" "$body" "berta@angeln.example.org"
 hasnt "page hides the event uuid" "$body" "$EVENT_UUID"
-hasnt "page hides internal ids" "$body" "fg_fahrgemeinschaft="
-hasnt "page hides internal meta" "$body" "_fg_"
+hasnt "page hides internal ids" "$body" "ad_arbeitsdienst="
+hasnt "page hides internal meta" "$body" "_ad_"
 hasnt "page hides tokens" "$body" "token="
 has "the list says who sees an address" "$body" "Angezeigt wird nur der Vorname aus der Mitgliederverwaltung"
 
@@ -78,7 +80,7 @@ if [ "$loc" = "https://localhost:8443/?page_id=$PAGE_ID" ]; then
 else
 	bad "http request is redirected to https with the same query" "$loc"
 fi
-loc=$(curl -s -o /dev/null -w '%{redirect_url}' "http://localhost:8080/?fg_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=$FIRST_TOKEN")
+loc=$(curl -s -o /dev/null -w '%{redirect_url}' "http://localhost:8080/?ad_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=$FIRST_TOKEN")
 if printf '%s' "$loc" | grep -q "^https://localhost:8443/"; then
 	ok "token page over http is redirected to https"
 else
@@ -89,7 +91,7 @@ if [ "$code" = "404" ] || [ "$code" = "200" ]; then ok "unrelated pages are unto
 
 # --- 3. token landing page
 echo "[3] token landing page"
-head=$(curl -sk -D - -o "$DIR/confirm.html" "$BASE/?fg_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=$FIRST_TOKEN")
+head=$(curl -sk -D - -o "$DIR/confirm.html" "$BASE/?ad_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=$FIRST_TOKEN")
 html=$(cat "$DIR/confirm.html")
 has "delete page renders" "$html" "Fahrgemeinschaft löschen"
 has "delete page shows the first name of the member" "$html" "Anton"
@@ -108,18 +110,18 @@ has "nosniff header" "$head" "X-Content-Type-Options: nosniff"
 has "referrer policy" "$head" "Referrer-Policy: no-referrer"
 
 echo "[3b] invalid token page"
-html=$(curl -sk "$BASE/?fg_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=falsch")
+html=$(curl -sk "$BASE/?ad_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=falsch")
 has "invalid token is refused" "$html" "Link nicht gültig"
 # The two intents of the state that is gone. A real token of this ride is sent
 # with them, so the refusal cannot come from the token: only the intent is
 # refused, and that is the check.
-html=$(curl -sk "$BASE/?fg_ride_action=view&ride_ref=$FIRST_REF&intent=confirm&token=$FIRST_TOKEN")
+html=$(curl -sk "$BASE/?ad_ride_action=view&ride_ref=$FIRST_REF&intent=confirm&token=$FIRST_TOKEN")
 has "the confirmation intent no longer exists" "$html" "Link nicht gültig"
-html=$(curl -sk "$BASE/?fg_ride_action=view&ride_ref=$FIRST_REF&intent=discard&token=$FIRST_TOKEN")
+html=$(curl -sk "$BASE/?ad_ride_action=view&ride_ref=$FIRST_REF&intent=discard&token=$FIRST_TOKEN")
 has "the discard intent no longer exists" "$html" "Link nicht gültig"
 
 echo "[3c] token page over GET does not change anything"
-code=$(curl -sk -o /dev/null -w '%{http_code}' "$BASE/?fg_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=$FIRST_TOKEN")
+code=$(curl -sk -o /dev/null -w '%{http_code}' "$BASE/?ad_ride_action=view&ride_ref=$FIRST_REF&intent=delete&token=$FIRST_TOKEN")
 vorher_stand=$(s statuses)
 if [ "$vorher_stand" = "published,published," ]; then ok "GET never changes a status ($vorher_stand)"; else bad "GET never changes a status" "$vorher_stand"; fi
 
@@ -133,21 +135,21 @@ echo "[4] deletion over POST"
 # themselves are in section 7, after the submission — a second entry is needed
 # there, and a second entry is also what section 5c counts on.
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_ride_token" \
+	--data-urlencode "action=ad_process_ride_token" \
 	--data-urlencode "ride_ref=$FIRST_REF" \
 	--data-urlencode "intent=delete" \
 	--data-urlencode "token=$FIRST_TOKEN" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID")
-if printf '%s' "$loc" | grep -q "fg_notice=form_expired"; then ok "deletion without the form nonce is refused"; else bad "deletion without the form nonce is refused" "$loc"; fi
+if printf '%s' "$loc" | grep -q "ad_notice=form_expired"; then ok "deletion without the form nonce is refused"; else bad "deletion without the form nonce is refused" "$loc"; fi
 if [ "$(s statuses)" = "published,published," ]; then ok "and deletes nothing"; else bad "and deletes nothing" "$(s statuses)"; fi
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_ride_token" \
+	--data-urlencode "action=ad_process_ride_token" \
 	--data-urlencode "ride_ref=$FIRST_REF" \
 	--data-urlencode "intent=delete" \
 	--data-urlencode "token=$FIRST_TOKEN" \
 	--data-urlencode "token_nonce=falsch" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID")
-if printf '%s' "$loc" | grep -q "fg_notice=form_expired"; then ok "a wrong form nonce is refused too"; else bad "a wrong form nonce is refused too" "$loc"; fi
+if printf '%s' "$loc" | grep -q "ad_notice=form_expired"; then ok "a wrong form nonce is refused too"; else bad "a wrong form nonce is refused too" "$loc"; fi
 if [ "$(s statuses)" = "published,published," ]; then ok "and deletes nothing there either"; else bad "and deletes nothing there either" "$(s statuses)"; fi
 
 echo "[4b] the token of another entry"
@@ -155,17 +157,17 @@ echo "[4b] the token of another entry"
 # and the verifier fits it, so the refusal can only come from the two not
 # belonging together: a link is not a key that opens every entry.
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_ride_token" \
+	--data-urlencode "action=ad_process_ride_token" \
 	--data-urlencode "ride_ref=$FIRST_REF" \
 	--data-urlencode "intent=delete" \
 	--data-urlencode "token=$SECOND_TOKEN" \
 	--data-urlencode "token_nonce=$SECOND_NONCE" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID")
-if printf '%s' "$loc" | grep -q "fg_notice=invalid_token"; then ok "the token of another entry is refused ($loc)"; else bad "the token of another entry is refused" "$loc"; fi
+if printf '%s' "$loc" | grep -q "ad_notice=invalid_token"; then ok "the token of another entry is refused ($loc)"; else bad "the token of another entry is refused" "$loc"; fi
 if [ "$(s statuses)" = "published,published," ]; then ok "and no entry is gone for it"; else bad "and no entry is gone for it" "$(s statuses)"; fi
 
 echo "[4c] mutations are POST only"
-get_head=$(curl -sk -D - -o /dev/null "$BASE/wp-admin/admin-post.php?action=fg_process_ride_token&ride_ref=$PUBLISHED_REF&intent=delete&token=$SECOND_TOKEN")
+get_head=$(curl -sk -D - -o /dev/null "$BASE/wp-admin/admin-post.php?action=ad_process_ride_token&ride_ref=$PUBLISHED_REF&intent=delete&token=$SECOND_TOKEN")
 code=$(printf '%s' "$get_head" | head -1 | grep -o '[0-9]\{3\}')
 if [ "$code" = "405" ]; then ok "GET on admin-post.php answers 405"; else bad "GET on admin-post.php answers 405" "$code"; fi
 if printf '%s' "$get_head" | grep -qi "^allow: POST"; then ok "405 carries an Allow: POST header"; else bad "405 carries an Allow: POST header" "$(printf '%s' "$get_head" | tr -d '\r' | tr '\n' '|')"; fi
@@ -174,8 +176,8 @@ if [ "$still" = "2" ]; then ok "refused requests changed nothing ($still publish
 
 # --- 5. contact form over POST
 echo "[5] contact request"
-submit_nonce=$(curl -sk "$BASE/?page_id=$PAGE_ID" | grep -o 'name="fg_contact_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
-contact_nonce=$(curl -sk "$BASE/?page_id=$PAGE_ID&ride_ref=$PUBLISHED_REF" | grep -o 'name="fg_contact_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+submit_nonce=$(curl -sk "$BASE/?page_id=$PAGE_ID" | grep -o 'name="ad_contact_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+contact_nonce=$(curl -sk "$BASE/?page_id=$PAGE_ID&ride_ref=$PUBLISHED_REF" | grep -o 'name="ad_contact_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 # The answer of the contact form is the same whether the request was forwarded
 # or dropped — that is the point, and it is why the answer alone cannot be used
 # to tell the two apart in a check. What tells them apart is the counter: the
@@ -208,14 +210,14 @@ ungueltig() { s stat contact_invalid_email; }
 gueltig() { s stat contact_valid_email; }
 vorher_u=$(ungueltig); vorher_g=$(gueltig)
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_contact_ride" \
+	--data-urlencode "action=ad_contact_ride" \
 	--data-urlencode "ride_ref=$PUBLISHED_REF" \
-	--data-urlencode "fg_contact_member_no=$FRAGE_NR" \
-	--data-urlencode "fg_contact_email=$FRAGE" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "ad_contact_member_no=$FRAGE_NR" \
+	--data-urlencode "ad_contact_email=$FRAGE" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_contact_nonce=$contact_nonce")
-if printf '%s' "$loc" | grep -q "fg_notice=contact_received"; then ok "a member of the duty is answered neutrally"; else bad "a member of the duty is answered neutrally" "$loc"; fi
+	--data-urlencode "ad_contact_nonce=$contact_nonce")
+if printf '%s' "$loc" | grep -q "ad_notice=contact_received"; then ok "a member of the duty is answered neutrally"; else bad "a member of the duty is answered neutrally" "$loc"; fi
 if [ "$(gueltig)" -gt "$vorher_g" ]; then ok "and that one was forwarded ($vorher_g -> $(gueltig))"; else bad "a contact between two members of the duty is forwarded" "$vorher_g -> $(gueltig)"; fi
 if [ "$(ungueltig)" = "$vorher_u" ]; then ok "and was not refused ($vorher_u)"; else bad "a contact between two members of the duty is not refused" "$vorher_u -> $(ungueltig)"; fi
 # The own entry: answered exactly the same way, and counted nowhere. There is no
@@ -223,35 +225,35 @@ if [ "$(ungueltig)" = "$vorher_u" ]; then ok "and was not refused ($vorher_u)"; 
 # difference in the answer would tell a requester whether the entry is their own.
 vorher_u=$(ungueltig); vorher_g=$(gueltig)
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_contact_ride" \
+	--data-urlencode "action=ad_contact_ride" \
 	--data-urlencode "ride_ref=$PUBLISHED_REF" \
-	--data-urlencode "fg_contact_member_no=$ERSTELLER_NR" \
-	--data-urlencode "fg_contact_email=$ERSTELLER_MAIL" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "ad_contact_member_no=$ERSTELLER_NR" \
+	--data-urlencode "ad_contact_email=$ERSTELLER_MAIL" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_contact_nonce=$contact_nonce")
-if printf '%s' "$loc" | grep -q "fg_notice=contact_received"; then ok "the creator asking about the own entry is answered identically"; else bad "the creator asking about the own entry is answered identically" "$loc"; fi
+	--data-urlencode "ad_contact_nonce=$contact_nonce")
+if printf '%s' "$loc" | grep -q "ad_notice=contact_received"; then ok "the creator asking about the own entry is answered identically"; else bad "the creator asking about the own entry is answered identically" "$loc"; fi
 if [ "$(ungueltig)" = "$vorher_u" ] && [ "$(gueltig)" = "$vorher_g" ]; then ok "and is counted neither way ($vorher_u/$vorher_g)"; else bad "the own entry is counted nowhere" "$vorher_u/$vorher_g -> $(ungueltig)/$(gueltig)"; fi
 vorher_u=$(ungueltig); vorher_g=$(gueltig)
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_contact_ride" \
+	--data-urlencode "action=ad_contact_ride" \
 	--data-urlencode "ride_ref=$PUBLISHED_REF" \
-	--data-urlencode "fg_contact_member_no=$NICHT_ANGEMELDET_NR" \
-	--data-urlencode "fg_contact_email=$NICHT_ANGEMELDET" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "ad_contact_member_no=$NICHT_ANGEMELDET_NR" \
+	--data-urlencode "ad_contact_email=$NICHT_ANGEMELDET" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_contact_nonce=$contact_nonce")
-if printf '%s' "$loc" | grep -q "fg_notice=contact_received"; then ok "a member who did not sign up is answered identically"; else bad "a member who did not sign up is answered identically" "$loc"; fi
+	--data-urlencode "ad_contact_nonce=$contact_nonce")
+if printf '%s' "$loc" | grep -q "ad_notice=contact_received"; then ok "a member who did not sign up is answered identically"; else bad "a member who did not sign up is answered identically" "$loc"; fi
 if [ "$(ungueltig)" -gt "$vorher_u" ]; then ok "and the server counted that one as refused ($vorher_u -> $(ungueltig))"; else bad "a member who did not sign up is refused" "$vorher_u -> $(ungueltig)"; fi
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_contact_ride" \
+	--data-urlencode "action=ad_contact_ride" \
 	--data-urlencode "ride_ref=$PUBLISHED_REF" \
-	--data-urlencode "fg_contact_member_no=" \
-	--data-urlencode "fg_contact_email=fremd@example.com" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "ad_contact_member_no=" \
+	--data-urlencode "ad_contact_email=fremd@example.com" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_contact_nonce=$contact_nonce")
-if printf '%s' "$loc" | grep -q "fg_notice=contact_received"; then ok "an address without a number answered identically too"; else bad "an address without a number answered identically too" "$loc"; fi
+	--data-urlencode "ad_contact_nonce=$contact_nonce")
+if printf '%s' "$loc" | grep -q "ad_notice=contact_received"; then ok "an address without a number answered identically too"; else bad "an address without a number answered identically too" "$loc"; fi
 
 # The form asks two values, and both have to belong to the same member. Three of
 # the four cases above would look the same if only the address were checked, so
@@ -265,14 +267,14 @@ for falsches_paar in "eine richtige Nummer mit fremder Adresse|$FRAGE_NR|fremd@e
 	adresse=${praefix#*|}
 	vorher_u=$(ungueltig)
 	loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-		--data-urlencode "action=fg_contact_ride" \
+		--data-urlencode "action=ad_contact_ride" \
 		--data-urlencode "ride_ref=$PUBLISHED_REF" \
-		--data-urlencode "fg_contact_member_no=$nummer" \
-		--data-urlencode "fg_contact_email=$adresse" \
-		--data-urlencode "fg_website=" \
+		--data-urlencode "ad_contact_member_no=$nummer" \
+		--data-urlencode "ad_contact_email=$adresse" \
+		--data-urlencode "ad_website=" \
 		--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-		--data-urlencode "fg_contact_nonce=$contact_nonce")
-	if printf '%s' "$loc" | grep -q "fg_notice=contact_received"; then ok "$bezeichnung wird neutral beantwortet"; else bad "$bezeichnung wird neutral beantwortet" "$loc"; fi
+		--data-urlencode "ad_contact_nonce=$contact_nonce")
+	if printf '%s' "$loc" | grep -q "ad_notice=contact_received"; then ok "$bezeichnung wird neutral beantwortet"; else bad "$bezeichnung wird neutral beantwortet" "$loc"; fi
 	if [ "$(ungueltig)" -gt "$vorher_u" ]; then ok "und der Server zählt sie als abgewiesen ($vorher_u -> $(ungueltig))"; else bad "und der Server zählt sie als abgewiesen" "$vorher_u -> $(ungueltig)"; fi
 done
 s drop-registration "$(jq event_id)" "$ERSTELLER_NR" > /dev/null 2>&1
@@ -286,19 +288,19 @@ s drop-registration "$(jq event_id)" "$ERSTELLER_NR" > /dev/null 2>&1
 echo "[5a] the return after sending"
 anchor=$(printf '%s' "$loc" | sed -n 's/.*#\([A-Za-z0-9_-]*\)$/\1/p')
 if [ -n "$anchor" ]; then ok "the redirect names a place to jump to (#$anchor)"; else bad "the redirect names a place to jump to" "$loc"; fi
-notice_page=$(curl -sk "$BASE/?page_id=$PAGE_ID&fg_notice=contact_received")
+notice_page=$(curl -sk "$BASE/?page_id=$PAGE_ID&ad_notice=contact_received")
 if [ -n "$anchor" ]; then has "that place exists on the page" "$notice_page" "id=\"$anchor\""; fi
 # the same for the error case, which is the one a visitor reads twice
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_contact_ride" \
+	--data-urlencode "action=ad_contact_ride" \
 	--data-urlencode "ride_ref=$PUBLISHED_REF" \
-	--data-urlencode "fg_contact_member_no=00044" \
-	--data-urlencode "fg_contact_email=cem@angeln.example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "ad_contact_member_no=00044" \
+	--data-urlencode "ad_contact_email=cem@angeln.example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_contact_nonce=abgelaufen")
-if printf '%s' "$loc" | grep -q "fg_notice=form_expired#"; then ok "an expired form jumps to the message as well"; else bad "an expired form jumps to the message as well" "$loc"; fi
-if [ -n "$anchor" ]; then has "the message for the error case carries the same place" "$(curl -sk "$BASE/?page_id=$PAGE_ID&fg_notice=form_expired")" "id=\"$anchor\""; fi
+	--data-urlencode "ad_contact_nonce=abgelaufen")
+if printf '%s' "$loc" | grep -q "ad_notice=form_expired#"; then ok "an expired form jumps to the message as well"; else bad "an expired form jumps to the message as well" "$loc"; fi
+if [ -n "$anchor" ]; then has "the message for the error case carries the same place" "$(curl -sk "$BASE/?page_id=$PAGE_ID&ad_notice=form_expired")" "id=\"$anchor\""; fi
 # a jump that ends under a header which stays in place is no jump
 # The answer to a contact request talks about two values, because the form asks
 # two. An answer that named only the address would send the reader looking for a
@@ -310,12 +312,12 @@ struct "$notice_page" "the place to jump to leaves room above itself" "
 import re, sys
 h = sys.stdin.read()
 m = re.search(r'<div id=\"([a-z0-9-]+)\" class=\"([^\"]*)\"', h)
-sys.exit(0 if m and 'fg-jump' in m.group(2) else 1)
+sys.exit(0 if m and 'ad-jump' in m.group(2) else 1)
 " "the message is not marked as a place to jump to"
 
 # --- 5b. contact form on the page
 body=$(curl -sk "$BASE/?page_id=$PAGE_ID")
-has "contact form is present" "$body" 'class="fg-contact-form"'
+has "contact form is present" "$body" 'class="ad-contact-form"'
 hasnt "contact form has no free text" "$body" "textarea"
 
 # --- 5c. compact list: one line per entry, one note for the whole list
@@ -324,18 +326,18 @@ body=$(curl -sk "$BASE/?page_id=$PAGE_ID")
 # The contact form sits in a details element that is not open, so it only
 # appears once the visitor asks for it. A form that is written into the page
 # every time is the version before the change.
-hasnt "the contact form is not open on arrival" "$body" "<details class=\"fg-contact\" open"
+hasnt "the contact form is not open on arrival" "$body" "<details class=\"ad-contact\" open"
 struct "$body" "every entry opens its contact form behind a toggle" "
 import re, sys
 h = sys.stdin.read()
-blocks = re.findall(r'<details class=\"fg-contact\">.*?</details>', h, re.S)
-ok = blocks and all('<summary' in b and 'fg-contact-form' in b for b in blocks)
+blocks = re.findall(r'<details class=\"ad-contact\">.*?</details>', h, re.S)
+ok = blocks and all('<summary' in b and 'ad-contact-form' in b for b in blocks)
 sys.exit(0 if ok else 1)
 " "an entry has no toggle or no form behind it"
 struct "$body" "every toggle carries one label and a line of text behind it" "
 import re, sys
 h = sys.stdin.read()
-toggles = re.findall(r'<details class=\"fg-contact\">\s*<summary class=\"fg-button fg-contact-toggle\">(.*?)</summary>\s*<span class=\"fg-contact-latch\">(.*?)</span>', h, re.S)
+toggles = re.findall(r'<details class=\"ad-contact\">\s*<summary class=\"ad-button ad-contact-toggle\">(.*?)</summary>\s*<span class=\"ad-contact-latch\">(.*?)</span>', h, re.S)
 ok = toggles and all(t.strip() == 'Kontaktieren' and l.strip() == 'Kontaktieren' for t, l in toggles)
 sys.exit(0 if ok else 1)
 " "a toggle has no latch, or the two do not carry the same word"
@@ -344,10 +346,10 @@ sys.exit(0 if ok else 1)
 # control: nothing on the page folds the form again, neither with the mouse nor
 # with the keyboard.
 hasnt "no toggle offers to close the form again" "$body" "Schließen"
-has "the control that opened the form is the only one" "$body" '<summary class="fg-button fg-contact-toggle">Kontaktieren</summary>'
-has "and the line that stands in for it is plain text" "$body" '<span class="fg-contact-latch">Kontaktieren</span>'
-has "the form is sent with a button of its own" "$body" '<button class="fg-button" type="submit">Absenden</button>'
-has "the contact form asks for the member number too" "$body" 'name="fg_contact_member_no"'
+has "the control that opened the form is the only one" "$body" '<summary class="ad-button ad-contact-toggle">Kontaktieren</summary>'
+has "and the line that stands in for it is plain text" "$body" '<span class="ad-contact-latch">Kontaktieren</span>'
+has "the form is sent with a button of its own" "$body" '<button class="ad-button" type="submit">Absenden</button>'
+has "the contact form asks for the member number too" "$body" 'name="ad_contact_member_no"'
 has "and says the two values have to fit one member" "$body" "Beide Angaben müssen zu einem Mitglied des Vereins passen, das sich für diesen Arbeitsdienst eingetragen hat"
 has "and says that neither of the two is published" "$body" "Deine Mitgliedsnummer und deine E-Mail-Adresse stehen nirgends öffentlich"
 has "and says that a mail follows, and where to look for it" "$body" "Du bekommst eine E-Mail als Bestätigung. Prüfe deinen Spam-Ordner, wenn du keine erhältst"
@@ -393,7 +395,7 @@ def regeln(pfad, offen):
 # Both forms are the same decision, so both are checked: a rule that only ever
 # named one of them would leave the other with a second button and nothing would
 # say so.
-for name in ('fg-contact', 'fg-signup'):
+for name in ('ad-contact', 'ad-signup'):
     schalter, zeile = 'summary.%s-toggle' % name, '.%s-latch' % name
     # The open state is the one that matters. If the summary is not put away
     # there, the form can be folded again by a click, and the second button the
@@ -425,7 +427,7 @@ rules = re.findall(r'([^{}]+)\{([^}]*)\}', css)
 ok = False
 for sel, body in rules:
     s = sel.strip()
-    if 'fg-member-row' in s and s.endswith('label') and 'white-space: nowrap' in body:
+    if 'ad-member-row' in s and s.endswith('label') and 'white-space: nowrap' in body:
         ok = True
 sys.exit(0 if ok else 1)
 " "nothing keeps the label of a member field from wrapping"
@@ -433,20 +435,20 @@ sys.exit(0 if ok else 1)
 import re, sys
 css = re.sub(r'/\*.*?\*/', '', sys.stdin.read(), flags=re.S)
 rules = re.findall(r'([^{}]+)\{([^}]*)\}', css)
-ok = any(s.strip() == '.fg-jump' and 'scroll-margin-top' in b for s, b in rules)
+ok = any(s.strip() == '.ad-jump' and 'scroll-margin-top' in b for s, b in rules)
 sys.exit(0 if ok else 1)
 " "a jump would end under a header that stays in place"
 	# The button must not carry a font size of its own. A size written on the
 	# button detaches its label from the text around it, and a theme is free to
 	# have an opinion about the body size, so only an inherited size is right.
-	# The contact toggle is drawn by .fg-button and, for its shape, by a rule of
+	# The contact toggle is drawn by .ad-button and, for its shape, by a rule of
 	# its own, so every rule that names a button is looked at, not just one.
 	struct "$style" "the button takes its font size from the text" "
 import re, sys
 css = re.sub(r'/\*.*?\*/', '', sys.stdin.read(), flags=re.S)
 rules = re.findall(r'([^{}]+)\{([^}]*)\}', css)
 treffen = [(s, b) for s, b in rules
-           if re.search(r'\.fg-button\b|\.fg-contact-toggle\b', s)]
+           if re.search(r'\.ad-button\b|\.ad-contact-toggle\b', s)]
 if not treffen:
     sys.exit(1)                                   # nothing draws a button
 for _, b in treffen:
@@ -463,7 +465,7 @@ sys.exit(0)
 	struct "$style" "white on the button stays readable" "
 import re, sys
 css = re.sub(r'/\*.*?\*/', '', sys.stdin.read(), flags=re.S)
-farbe = re.search(r'--fg-button\s*:\s*(#[0-9a-fA-F]{3,8})', css)
+farbe = re.search(r'--ad-button\s*:\s*(#[0-9a-fA-F]{3,8})', css)
 if not farbe:
     sys.exit(1)                                   # the colour is not set
 def lum(h):
@@ -484,11 +486,11 @@ sys.exit(0 if (weiss + 0.05) / (lum(farbe.group(1)) + 0.05) >= 4.5 else 1)
 	if [ -s "$DIR/confirm.html" ]; then
 		confirm=$(cat "$DIR/confirm.html")
 		struct "$style
-%%FG_TRENNER%%
+%%AD_TRENNER%%
 $confirm" "the confirm page uses the same button colour" "
 import re, sys
-style, confirm = sys.stdin.read().split('%%FG_TRENNER%%')
-oeffentlich = re.search(r'--fg-button\s*:\s*(#[0-9a-fA-F]{3,8})', style)
+style, confirm = sys.stdin.read().split('%%AD_TRENNER%%')
+oeffentlich = re.search(r'--ad-button\s*:\s*(#[0-9a-fA-F]{3,8})', style)
 if not oeffentlich:
     sys.exit(1)
 # the inline rule is minified, so the background is the only colour that is not
@@ -517,20 +519,20 @@ else
 fi
 # The work duty and its date are one heading. A date in a paragraph of its own
 # is the version before the change and would put them on two lines again.
-hasnt "the date is no line of its own" "$body" '<p class="fg-date">'
+hasnt "the date is no line of its own" "$body" '<p class="ad-date">'
 struct "$body" "the date stands inside the work duty heading" "
 import re, sys
 h = sys.stdin.read()
-dates = re.findall(r'class=\"fg-date\"', h)
-headings = [b for b in re.findall(r'<h3[^>]*>.*?</h3>', h, re.S) if 'fg-date' in b]
+dates = re.findall(r'class=\"ad-date\"', h)
+headings = [b for b in re.findall(r'<h3[^>]*>.*?</h3>', h, re.S) if 'ad-date' in b]
 sys.exit(0 if dates and len(dates) == len(headings) else 1)
 " "a date is outside the heading or the heading is missing"
 struct "$body" "every entry carries mode, origin and name in one heading" "
 import re, sys
 h = sys.stdin.read()
-titles = re.findall(r'<h4 class=\"fg-ride-title\">.*?</h4>', h, re.S)
+titles = re.findall(r'<h4 class=\"ad-ride-title\">.*?</h4>', h, re.S)
 def complete(t):
-    if 'fg-badge' not in t or 'fg-origin' not in t:
+    if 'ad-badge' not in t or 'ad-origin' not in t:
         return False
     parts = [p.strip() for p in re.sub(r'<[^>]+>', '\n', t).split('\u00b7')]
     return len(parts) == 3 and all(parts)
@@ -546,14 +548,14 @@ sys.exit(0 if titles and all(complete(t) for t in titles) else 1)
 struct "$body" "in every contact form the note stands between the fields and the button" "
 import re, sys
 h = sys.stdin.read()
-forms = re.findall(r'<form class=\"fg-contact-form\".*?</form>', h, re.S)
+forms = re.findall(r'<form class=\"ad-contact-form\".*?</form>', h, re.S)
 def stelle(form, muster):
     m = re.search(muster, form)
     return m.start() if m else -1
 def vollstaendig(form):
-    n, h2, k = stelle(form, r'name=\"fg_contact_member_no\"'), stelle(form, r'<p class=\"fg-hint fg-hint-row\">'), stelle(form, r'<button class=\"fg-button\" type=\"submit\">')
-    zeile = stelle(form, r'<div class=\"fg-member-row\">')
-    ende = stelle(form, r'</div>\s*<p class=\"fg-hint')
+    n, h2, k = stelle(form, r'name=\"ad_contact_member_no\"'), stelle(form, r'<p class=\"ad-hint ad-hint-row\">'), stelle(form, r'<button class=\"ad-button\" type=\"submit\">')
+    zeile = stelle(form, r'<div class=\"ad-member-row\">')
+    ende = stelle(form, r'</div>\s*<p class=\"ad-hint')
     return -1 not in (n, h2, k, zeile) and zeile < n < h2 < k and ende > 0
 sys.exit(0 if forms and all(vollstaendig(f) for f in forms) else 1)
 " "a contact form has the note after the button, the button in the row of the fields, or the note without its own line"
@@ -565,13 +567,13 @@ sys.exit(0 if forms and all(vollstaendig(f) for f in forms) else 1)
 struct "$body" "the note of the offer form is a line of its own, between the grid and the button" "
 import re, sys
 h = sys.stdin.read()
-m = re.search(r'name=\"action\" value=\"fg_submit_ride\"', h)
+m = re.search(r'name=\"action\" value=\"ad_submit_ride\"', h)
 form = h[h.rfind('<form', 0, m.start()):h.find('</form>', m.start())] if m else ''
 gitter = form.find('</div>')
-hinweis = re.search(r'<p class=\"fg-hint fg-hint-row\">.*?</p>', form, re.S)
-knopf = form.find('<button class=\"fg-button\" type=\"submit\">')
-zelle = re.search(r'<div class=\"fg-field\">\s*<label for=\"fg-ride-member-email\">.*?</div>', form, re.S)
-ok = bool(hinweis) and -1 not in (gitter, knopf) and gitter < hinweis.start() < knopf and not (zelle and 'fg-hint' in zelle.group(0))
+hinweis = re.search(r'<p class=\"ad-hint ad-hint-row\">.*?</p>', form, re.S)
+knopf = form.find('<button class=\"ad-button\" type=\"submit\">')
+zelle = re.search(r'<div class=\"ad-field\">\s*<label for=\"ad-ride-member-email\">.*?</div>', form, re.S)
+ok = bool(hinweis) and -1 not in (gitter, knopf) and gitter < hinweis.start() < knopf and not (zelle and 'ad-hint' in zelle.group(0))
 sys.exit(0 if ok else 1)
 " "the note of the offer form is not a paragraph between the grid and the button, or it still hangs in the cell of the address field"
 # The note is the same for every entry and is therefore stated once. The count
@@ -580,7 +582,7 @@ sys.exit(0 if ok else 1)
 struct "$body" "the note about the pair is stated once for the whole list" "
 import re, sys
 h = sys.stdin.read()
-entries = len(re.findall(r'<article class=\"fg-ride\">', h))
+entries = len(re.findall(r'<article class=\"ad-ride\">', h))
 # The middle of the sentence, without the verb in front of it: the verb is
 # 'werden' since the note names two values, and a check that carried the whole
 # sentence would have to be rewritten with every wording of it.
@@ -601,13 +603,13 @@ h = sys.stdin.read()
 def at(pattern):
     m = re.search(pattern, h)
     return m.start() if m else -1
-link = at(r'class=\"fg-toplink\"')
+link = at(r'class=\"ad-toplink\"')
 if link == -1:
     sys.exit(1)                                    # the link is always there
-listed = at(r'id=\"fg-list-heading\"')
+listed = at(r'id=\"ad-list-heading\"')
 # the offer form is the one that submits a new entry, not a contact request
-offer = at(r'value=\"fg_submit_ride\"')
-if re.findall(r'<article class=\"fg-ride\">', h):
+offer = at(r'value=\"ad_submit_ride\"')
+if re.findall(r'<article class=\"ad-ride\">', h):
     # a list with entries: link, then list, then form, all three present
     sys.exit(0 if -1 not in (listed, offer) and link < listed < offer else 1)
 # An empty list means no work duty is coming up. The list belongs to the work
@@ -618,7 +620,7 @@ sys.exit(0 if listed == -1 and offer == -1 else 1)
 struct "$body" "the link at the top leads to the form" "
 import re, sys
 h = sys.stdin.read()
-m = re.search(r'class=\"fg-toplink\">\s*<a href=\"#([a-z0-9-]+)\">\s*([^<]+?)\s*</a>', h)
+m = re.search(r'class=\"ad-toplink\">\s*<a href=\"#([a-z0-9-]+)\">\s*([^<]+?)\s*</a>', h)
 if not m:
     sys.exit(1)
 target, label = m.group(1), m.group(2)
@@ -636,9 +638,9 @@ sys.exit(0 if label else 1)
 # answer not_created.
 echo "[5e] the member number is the key"
 body=$(curl -sk "$BASE/?page_id=$PAGE_ID")
-has "the form asks for the member number" "$body" 'name="fg_member_no"'
-has "the form asks for the address" "$body" 'name="fg_member_email"'
-hasnt "the form no longer asks for a name" "$body" 'name="fg_alias"'
+has "the form asks for the member number" "$body" 'name="ad_member_no"'
+has "the form asks for the address" "$body" 'name="ad_member_email"'
+hasnt "the form no longer asks for a name" "$body" 'name="ad_alias"'
 hasnt "the wording about a nickname is gone" "$body" "Vorname oder Spitzname"
 has "the hint names the source of the public name" "$body" "Dein Vorname steht in der Liste öffentlich"
 has "the hint says both values must fit one member" "$body" "Beide Angaben müssen zu einem Mitglied des Vereins passen"
@@ -654,21 +656,21 @@ hasnt "the ambiguous wording in the consent is gone" "$body" "persönlichen Kont
 struct "$body" "the consent stands above the two member fields" "
 import re, sys
 h = sys.stdin.read()
-m = re.search(r'name=\"action\" value=\"fg_submit_ride\"', h)
+m = re.search(r'name=\"action\" value=\"ad_submit_ride\"', h)
 form = h[h.rfind('<form', 0, m.start()):h.find('</form>', m.start())] if m else ''
 def stelle(muster):
     mm = re.search(muster, form)
     return mm.start() if mm else -1
-bereich = stelle(r'name=\"fg_origin\"')
-box = stelle(r'<input id=\"fg-consent\"')
-nummer = stelle(r'name=\"fg_member_no\"')
-adresse = stelle(r'name=\"fg_member_email\"')
+bereich = stelle(r'name=\"ad_origin\"')
+box = stelle(r'<input id=\"ad-consent\"')
+nummer = stelle(r'name=\"ad_member_no\"')
+adresse = stelle(r'name=\"ad_member_email\"')
 sys.exit(0 if -1 not in (bereich, box, nummer, adresse) and bereich < box < nummer < adresse else 1)
 " "the consent is not above the two member fields, or one of the three is missing from the offer form"
 has "the area field carries its examples" "$body" "Abfahrtsort, Stadtteil, z. B. Langwasser, Nürnberg Nord, S-Bahnstation Ostring."
 hasnt "no address field of the form invites more than the column holds" "$body" 'maxlength="254"'
-has "the address of the form stops at the width of the column" "$body" 'name="fg_member_email" maxlength="190"'
-has "the member number of the form stops at five digits" "$body" 'name="fg_member_no" maxlength="5"'
+has "the address of the form stops at the width of the column" "$body" 'name="ad_member_email" maxlength="190"'
+has "the member number of the form stops at five digits" "$body" 'name="ad_member_no" maxlength="5"'
 # --- the label says how many digits the number has (since 1.25.10, five since
 # 1.25.12)
 # The club's numbers begin with a zero (00042), and a member who only knows their
@@ -680,13 +682,14 @@ has "the member number of the form stops at five digits" "$body" 'name="fg_membe
 # from two pages and looked for one by one. The status form stands on a page of
 # its own and is checked there.
 LISTE=$(curl -sk "$BASE/?page_id=$(jq list_page_id)")
+has "the duty list shows the plugin version" "$LISTE" "$VERSION_NOTE"
 struct "$(printf '%s\n%s' "$body" "$LISTE")" "all three forms say how many digits the number has" "
 import re, sys
 h = sys.stdin.read()
 formen = {
-    'dem Anmeldeformular des Arbeitsdienstes': r'for=\"fg-member-no-[^\"]*\"[^>]*>Mitgliedsnummer \(5-stellig\)',
-    'dem Angebotformular': r'for=\"fg-ride-member-no\"[^>]*>Mitgliedsnummer \(5-stellig\)',
-    'dem Kontaktformular': r'for=\"fg-contact-no-[^\"]*\"[^>]*>Mitgliedsnummer \(5-stellig\)',
+    'dem Anmeldeformular des Arbeitsdienstes': r'for=\"ad-member-no-[^\"]*\"[^>]*>Mitgliedsnummer \(5-stellig\)',
+    'dem Angebotformular': r'for=\"ad-ride-member-no\"[^>]*>Mitgliedsnummer \(5-stellig\)',
+    'dem Kontaktformular': r'for=\"ad-contact-no-[^\"]*\"[^>]*>Mitgliedsnummer \(5-stellig\)',
 }
 fehlend = [n for n, m in formen.items() if not re.search(m, h)]
 if fehlend:
@@ -702,13 +705,13 @@ sys.exit(0)
 # member whose old number is shorter is a member. The three claims below pin that.
 hasnt "and no pattern was put on a field of the form" "$body" 'pattern='
 hasnt "and no minimum length was put on one either" "$body" 'minlength='
-has "and the field is as wide as the label says" "$body" 'name="fg_member_no" maxlength="5"'
+has "and the field is as wide as the label says" "$body" 'name="ad_member_no" maxlength="5"'
 # The button has to name what the press does. Until version 1.15.0 it said
 # "Eintragung vormerken" and told the visitor their entry was not in the list
 # yet; since then it is in the list the moment the page comes back, and a button
 # that promises a step in front of it is a wrong word on the only control of the
 # form.
-has "the button names what the press does" "$body" '<button class="fg-button" type="submit">Fahrgemeinschaft eintragen</button>'
+has "the button names what the press does" "$body" '<button class="ad-button" type="submit">Fahrgemeinschaft eintragen</button>'
 hasnt "and no button promises a step in front of the entry" "$body" "vormerken"
 # The layout: the pickup area takes a line of its own, and the two values that
 # name a member share one. Both are read out of the class of the cell, because
@@ -716,14 +719,14 @@ hasnt "and no button promises a step in front of the entry" "$body" "vormerken"
 struct "$body" "the area has a line of its own and the pair shares one" "
 import re, sys
 h = sys.stdin.read()
-start = h.find('<div class=\"fg-form-grid\">')
+start = h.find('<div class=\"ad-form-grid\">')
 g = h[start:h.find('</form>', start)] if start >= 0 else ''
 def zelle(pfad):
-    m = re.search(r'<div class=\"(fg-field[^\"]*)\">\s*' + pfad, g)
+    m = re.search(r'<div class=\"(ad-field[^\"]*)\">\s*' + pfad, g)
     return m.group(1) if m else None
-area   = zelle(r'<label for=\"fg-origin\">') == 'fg-field fg-field-full'
-nummer = zelle(r'<label for=\"fg-ride-member-no\">') == 'fg-field'
-paar   = bool(re.search(r'name=\"fg_member_no\"[^>]*>\s*</div>\s*<div class=\"fg-field\">\s*<label[^>]*>[^<]*</label>\s*<input[^>]*name=\"fg_member_email\"', g))
+area   = zelle(r'<label for=\"ad-origin\">') == 'ad-field ad-field-full'
+nummer = zelle(r'<label for=\"ad-ride-member-no\">') == 'ad-field'
+paar   = bool(re.search(r'name=\"ad_member_no\"[^>]*>\s*</div>\s*<div class=\"ad-field\">\s*<label[^>]*>[^<]*</label>\s*<input[^>]*name=\"ad_member_email\"', g))
 sys.exit(0 if area and nummer and paar else 1)
 " "the area does not span the row, or the two member fields do not share one"
 # The same question in the two forms of this page has to carry the same two
@@ -734,7 +737,7 @@ struct "$body" "both forms of the page ask for the pair in the same words" "
 import re, sys
 h = sys.stdin.read()
 def beschriftungen(pfad):
-    return [re.sub(r'\s+', ' ', w).strip() for w in re.findall(r'<label for=\"fg-' + pfad + r'[^\"]*\">([^<]*)</label>', h)]
+    return [re.sub(r'\s+', ' ', w).strip() for w in re.findall(r'<label for=\"ad-' + pfad + r'[^\"]*\">([^<]*)</label>', h)]
 # A list can carry several entries, and every one of them has the same two
 # words, so the words are read once each. Without that, a page with two entries
 # would hold four labels against two and the check would be red for the number
@@ -751,23 +754,23 @@ sys.exit(0 if angebot and angebot == kontakt else 1)
 " "the two forms do not ask for the same pair in the same words"
 
 event_ref=$(printf '%s' "$body" | grep -o '<option value="[0-9a-f]\{32\}"' | head -1 | sed 's/.*value="//;s/"//')
-offer_nonce=$(printf '%s' "$body" | grep -o 'name="fg_submit_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+offer_nonce=$(printf '%s' "$body" | grep -o 'name="ad_submit_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 # A member number and an address that do not belong together, so the probe is
 # refused and leaves nothing behind. The counter is read before the refusal and
 # raised before it, so the personal-data check still runs: that is the point of
 # the counter, and section 7 is where a pair that does fit is tried.
 probe() {
 	curl -sk -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-		--data-urlencode "action=fg_submit_ride" \
-		--data-urlencode "fg_mode=offer" \
-		--data-urlencode "fg_event_ref=$event_ref" \
-		--data-urlencode "fg_member_no=00042" \
-		--data-urlencode "fg_origin=$1" \
-		--data-urlencode "fg_member_email=fremd@example.com" \
-		--data-urlencode "fg_consent=1" \
-		--data-urlencode "fg_website=" \
+		--data-urlencode "action=ad_submit_ride" \
+		--data-urlencode "ad_mode=offer" \
+		--data-urlencode "ad_event_ref=$event_ref" \
+		--data-urlencode "ad_member_no=00042" \
+		--data-urlencode "ad_origin=$1" \
+		--data-urlencode "ad_member_email=fremd@example.com" \
+		--data-urlencode "ad_consent=1" \
+		--data-urlencode "ad_website=" \
 		--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-		--data-urlencode "fg_submit_nonce=$offer_nonce"
+		--data-urlencode "ad_submit_nonce=$offer_nonce"
 }
 # Reads the counter before and after a list of probes and prints "start end".
 # Every argument is one value for the pickup area, which is the only free text
@@ -804,20 +807,20 @@ fi
 # real form, and the check that the other entry survived is then a check about
 # two different origins rather than about two rows of the same fixture.
 echo "[6] submission with a form nonce from the page"
-submit_nonce=$(curl -sk "$BASE/?page_id=$PAGE_ID" | grep -o 'name="fg_submit_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+submit_nonce=$(curl -sk "$BASE/?page_id=$PAGE_ID" | grep -o 'name="ad_submit_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 event_ref=$(python3 -c "import json;print(json.load(open('$F'))['event_ref'])")
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_submit_ride" \
-	--data-urlencode "fg_event_ref=$event_ref" \
-	--data-urlencode "fg_mode=search" \
-	--data-urlencode "fg_member_no=$(jq member_taken_no)" \
-	--data-urlencode "fg_origin=Weststadt" \
-	--data-urlencode "fg_member_email=$(jq member_taken_mail)" \
-	--data-urlencode "fg_consent=1" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_submit_ride" \
+	--data-urlencode "ad_event_ref=$event_ref" \
+	--data-urlencode "ad_mode=search" \
+	--data-urlencode "ad_member_no=$(jq member_taken_no)" \
+	--data-urlencode "ad_origin=Weststadt" \
+	--data-urlencode "ad_member_email=$(jq member_taken_mail)" \
+	--data-urlencode "ad_consent=1" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_submit_nonce=$submit_nonce")
-if printf '%s' "$loc" | grep -q "fg_notice=published"; then ok "a submission is published at once ($loc)"; else bad "a submission is published at once" "$loc"; fi
+	--data-urlencode "ad_submit_nonce=$submit_nonce")
+if printf '%s' "$loc" | grep -q "ad_notice=published"; then ok "a submission is published at once ($loc)"; else bad "a submission is published at once" "$loc"; fi
 
 # A ride is offered for one duty, and it may only be offered by somebody who is
 # in that duty. The pair of member number and address decides, and the member
@@ -827,17 +830,17 @@ if printf '%s' "$loc" | grep -q "fg_notice=published"; then ok "a submission is 
 # own, because the pickup area is the only free text a submission has and the
 # only thing a check can look for afterwards.
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_submit_ride" \
-	--data-urlencode "fg_event_ref=$event_ref" \
-	--data-urlencode "fg_mode=search" \
-	--data-urlencode "fg_member_no=$(jq member_free_no)" \
-	--data-urlencode "fg_origin=Nichtangemeldet" \
-	--data-urlencode "fg_member_email=$(jq member_free_mail)" \
-	--data-urlencode "fg_consent=1" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_submit_ride" \
+	--data-urlencode "ad_event_ref=$event_ref" \
+	--data-urlencode "ad_mode=search" \
+	--data-urlencode "ad_member_no=$(jq member_free_no)" \
+	--data-urlencode "ad_origin=Nichtangemeldet" \
+	--data-urlencode "ad_member_email=$(jq member_free_mail)" \
+	--data-urlencode "ad_consent=1" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_submit_nonce=$submit_nonce")
-if printf '%s' "$loc" | grep -q "fg_notice=not_created"; then
+	--data-urlencode "ad_submit_nonce=$submit_nonce")
+if printf '%s' "$loc" | grep -q "ad_notice=not_created"; then
 	ok "a member who is not in the duty cannot offer a ride"
 else
 	bad "a member who is not in the duty cannot offer a ride" "$loc"
@@ -847,17 +850,17 @@ fi
 # answer says which of the two was wrong — the page is public, and a hint would
 # tell a passer-by whether a guessed number exists.
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_submit_ride" \
-	--data-urlencode "fg_event_ref=$event_ref" \
-	--data-urlencode "fg_mode=search" \
-	--data-urlencode "fg_member_no=$(jq member_taken_no)" \
-	--data-urlencode "fg_origin=FalschesPaar" \
-	--data-urlencode "fg_member_email=$(jq member_free_mail)" \
-	--data-urlencode "fg_consent=1" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_submit_ride" \
+	--data-urlencode "ad_event_ref=$event_ref" \
+	--data-urlencode "ad_mode=search" \
+	--data-urlencode "ad_member_no=$(jq member_taken_no)" \
+	--data-urlencode "ad_origin=FalschesPaar" \
+	--data-urlencode "ad_member_email=$(jq member_free_mail)" \
+	--data-urlencode "ad_consent=1" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_submit_nonce=$submit_nonce")
-if printf '%s' "$loc" | grep -q "fg_notice=not_created"; then
+	--data-urlencode "ad_submit_nonce=$submit_nonce")
+if printf '%s' "$loc" | grep -q "ad_notice=not_created"; then
 	ok "a number and an address of two different members are refused"
 else
 	bad "a number and an address of two different members are refused" "$loc"
@@ -872,7 +875,7 @@ fi
 # The wording that told the visitor to use the address on file is gone for the
 # same reason: it would send a reader with a correct number and a stale address
 # looking in the wrong field.
-refusal=$(curl -sk "$BASE/?page_id=$PAGE_ID&fg_notice=not_created")
+refusal=$(curl -sk "$BASE/?page_id=$PAGE_ID&ad_notice=not_created")
 refusal_text=$(printf '%s' "$refusal" | hinweis_text)
 has "the refusal names both values of the pair" "$refusal_text" "Mitgliedsnummer und E-Mail-Adresse zu einem Mitglied des Vereins passen"
 has "and it names the second condition as well" "$refusal_text" "das für diesen Arbeitsdienst angemeldet ist"
@@ -906,17 +909,17 @@ hasnt "and neither is the one of the mismatched pair" "$nach_den_refusals" "Fals
 has "the accepted ride is in the list at once" "$nach_den_refusals" "Weststadt"
 hasnt "and the list shows a first name next to the area, not both names" "$nach_den_refusals" "Anton Weststadt"
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_submit_ride" \
-	--data-urlencode "fg_event_ref=$event_ref" \
-	--data-urlencode "fg_mode=search" \
-	--data-urlencode "fg_member_no=00044" \
-	--data-urlencode "fg_origin=Manipuliert" \
-	--data-urlencode "fg_member_email=cem@angeln.example.org" \
-	--data-urlencode "fg_consent=1" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_submit_ride" \
+	--data-urlencode "ad_event_ref=$event_ref" \
+	--data-urlencode "ad_mode=search" \
+	--data-urlencode "ad_member_no=00044" \
+	--data-urlencode "ad_origin=Manipuliert" \
+	--data-urlencode "ad_member_email=cem@angeln.example.org" \
+	--data-urlencode "ad_consent=1" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID" \
-	--data-urlencode "fg_submit_nonce=manipuliert")
-if printf '%s' "$loc" | grep -q "fg_notice=form_expired"; then ok "manipulated nonce gets a reload hint ($loc)"; else bad "manipulated nonce gets a reload hint" "$loc"; fi
+	--data-urlencode "ad_submit_nonce=manipuliert")
+if printf '%s' "$loc" | grep -q "ad_notice=form_expired"; then ok "manipulated nonce gets a reload hint ($loc)"; else bad "manipulated nonce gets a reload hint" "$loc"; fi
 
 # --- 7. deletion over POST
 #
@@ -929,13 +932,13 @@ echo "[7] self service deletion"
 # token and a count of one would say nothing about which one was spent.
 tokens_vorher=$(s count-delete-token)
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_ride_token" \
+	--data-urlencode "action=ad_process_ride_token" \
 	--data-urlencode "ride_ref=$FIRST_REF" \
 	--data-urlencode "intent=delete" \
 	--data-urlencode "token=$FIRST_TOKEN" \
 	--data-urlencode "token_nonce=$FIRST_NONCE" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID")
-if printf '%s' "$loc" | grep -q "fg_notice=deleted"; then ok "deletion succeeds"; else bad "deletion succeeds" "$loc"; fi
+if printf '%s' "$loc" | grep -q "ad_notice=deleted"; then ok "deletion succeeds"; else bad "deletion succeeds" "$loc"; fi
 tokens_nachher=$(s count-delete-token)
 if [ "$tokens_nachher" = "$((tokens_vorher - 1))" ]; then
 	ok "the deletion token is consumed ($tokens_vorher -> $tokens_nachher)"
@@ -949,25 +952,25 @@ has "and the submitted one as well" "$body" "Weststadt"
 
 echo "[7b] replay of the same link"
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_ride_token" \
+	--data-urlencode "action=ad_process_ride_token" \
 	--data-urlencode "ride_ref=$FIRST_REF" \
 	--data-urlencode "intent=delete" \
 	--data-urlencode "token=$FIRST_TOKEN" \
 	--data-urlencode "token_nonce=$FIRST_NONCE" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID")
-if printf '%s' "$loc" | grep -q "fg_notice=invalid_token"; then ok "replay is refused ($loc)"; else bad "replay is refused" "$loc"; fi
+if printf '%s' "$loc" | grep -q "ad_notice=invalid_token"; then ok "replay is refused ($loc)"; else bad "replay is refused" "$loc"; fi
 body=$(curl -sk "$BASE/?page_id=$PAGE_ID")
 has "and the replay leaves the other entry of the fixture alone" "$body" "Suedstadt"
 
 echo "[7c] the second deletion"
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_ride_token" \
+	--data-urlencode "action=ad_process_ride_token" \
 	--data-urlencode "ride_ref=$PUBLISHED_REF" \
 	--data-urlencode "intent=delete" \
 	--data-urlencode "token=$SECOND_TOKEN" \
 	--data-urlencode "token_nonce=$SECOND_NONCE" \
 	--data-urlencode "source_url=$BASE/?page_id=$PAGE_ID")
-if printf '%s' "$loc" | grep -q "fg_notice=deleted"; then ok "the second deletion succeeds too"; else bad "the second deletion succeeds too" "$loc"; fi
+if printf '%s' "$loc" | grep -q "ad_notice=deleted"; then ok "the second deletion succeeds too"; else bad "the second deletion succeeds too" "$loc"; fi
 body=$(curl -sk "$BASE/?page_id=$PAGE_ID")
 hasnt "deleted ride is gone" "$body" "Suedstadt"
 has "the ride that is left is untouched" "$body" "Weststadt"
@@ -1004,7 +1007,7 @@ frei_von() {
 FREI_HAUPT=$(frei_von "$(jq event_id)")
 FREI_VOLL=$(frei_von "$(jq full_event_id)")
 FREI_OHNE=$(frei_von "$(jq no_demand_event_id)")
-export FG_FREIE_PLATZE=$(python3 -c "
+export AD_FREIE_PLATZE=$(python3 -c "
 import json
 d = json.load(open('$F'))
 paare = [
@@ -1014,18 +1017,18 @@ paare = [
 ]
 print(json.dumps(paare, ensure_ascii=False))
 ")
-export FG_TITEL_VOLL=$(jq full_event_title)
-export FG_TITEL_OHNE=$(jq no_demand_title)
+export AD_TITEL_VOLL=$(jq full_event_title)
+export AD_TITEL_OHNE=$(jq no_demand_title)
 list=$(curl -sk "$BASE$LIST_PATH")
 LIST_CODE=$(curl -sk -o /dev/null -w '%{http_code}' "$BASE$LIST_PATH")
 if [ "$LIST_CODE" = "200" ]; then ok "the list page answers ($LIST_CODE)"; else bad "the list page answers" "$LIST_CODE"; fi
 has "the list names itself" "$list" "Kommende Arbeitsdienste"
-has "the list stands in a section with an anchor" "$list" 'aria-labelledby="fg-dienste"'
+has "the list stands in a section with an anchor" "$list" 'aria-labelledby="ad-dienste"'
 # One card per work duty that is ahead and visible, and no other. The number
 # comes from the tables, so a duty that is silently left out of the page, or
 # one that is on the page without being due, makes the two disagree.
 erwartet=$(s count-events)
-karten=$(printf '%s' "$list" | grep -c '<article class="fg-event-card"')
+karten=$(printf '%s' "$list" | grep -c '<article class="ad-event-card"')
 if [ "$erwartet" -gt 0 ] && [ "$karten" = "$erwartet" ]; then
 	ok "every due duty has exactly one card ($karten of $erwartet)"
 else
@@ -1110,11 +1113,11 @@ sys.exit(0)
 struct "$list" "every card holds a table of details" "
 import re, sys
 h = sys.stdin.read()
-karten = re.findall(r'<article class=\"fg-event-card\".*?</article>', h, re.S)
+karten = re.findall(r'<article class=\"ad-event-card\".*?</article>', h, re.S)
 if not karten:
     sys.exit(1)
 for karte in karten:
-    if len(re.findall(r'<table class=\"fg-event-data\">', karte)) != 1:
+    if len(re.findall(r'<table class=\"ad-event-data\">', karte)) != 1:
         sys.exit(1)
     if '<tbody>' not in karte:
         sys.exit(1)
@@ -1129,7 +1132,7 @@ if [ "$erste" -gt 0 ]; then
 	struct "$list" "the first card carries its own date with the weekday" "
 import re, sys
 h = sys.stdin.read()
-karte = re.search(r'<article class=\"fg-event-card\".*?</article>', h, re.S)
+karte = re.search(r'<article class=\"ad-event-card\".*?</article>', h, re.S)
 if not karte:
     sys.exit(1)
 zelle = re.search(r'<th scope=\"row\">Datum</th>\s*<td>(.*?)</td>', karte.group(0), re.S)
@@ -1147,7 +1150,7 @@ fi
 struct "$list" "the first card has a meeting point row, and it is a link" "
 import re, sys
 h = sys.stdin.read()
-karte = re.search(r'<article class=\"fg-event-card\".*?</article>', h, re.S)
+karte = re.search(r'<article class=\"ad-event-card\".*?</article>', h, re.S)
 if not karte:
     sys.exit(1)
 karte = karte.group(0)
@@ -1177,7 +1180,7 @@ sys.exit(0 if anker.group(1) else 1)
 struct "$list" "the address of the meeting point is written out encoded" "
 import re, sys
 h = sys.stdin.read()
-karte = re.search(r'<article class=\"fg-event-card\".*?</article>', h, re.S).group(0)
+karte = re.search(r'<article class=\"ad-event-card\".*?</article>', h, re.S).group(0)
 zelle = re.search(r'<th scope=\"row\">Treffpunkt</th>\s*<td[^>]*>(.*?)</td>', karte, re.S).group(1)
 href = re.search(r'<a href=\"([^\"]*)\"', zelle).group(1)
 fehlt = [t for t in ('mlat=49.4', '&#038;mlon=11.0', 'map=16/49.4/11.0') if t not in href]
@@ -1197,7 +1200,7 @@ sys.exit(0)
 struct "$list" "the pin of the meeting point is a character of the text" "
 import re, sys
 h = sys.stdin.read()
-karte = re.search(r'<article class=\"fg-event-card\".*?</article>', h, re.S).group(0)
+karte = re.search(r'<article class=\"ad-event-card\".*?</article>', h, re.S).group(0)
 zelle = re.search(r'<th scope=\"row\">Treffpunkt</th>\s*<td[^>]*>(.*?)</td>', karte, re.S).group(1)
 if '📍' not in zelle:
     print('no pin in %r' % zelle, file=sys.stderr)
@@ -1211,7 +1214,7 @@ sys.exit(0)
 struct "$list" "the meeting point stands in front of the description" "
 import re, sys
 h = sys.stdin.read()
-karte = re.search(r'<article class=\"fg-event-card\".*?</article>', h, re.S).group(0)
+karte = re.search(r'<article class=\"ad-event-card\".*?</article>', h, re.S).group(0)
 treff = karte.find('<th scope=\"row\">Treffpunkt</th>')
 besch = karte.find('<th scope=\"row\">Beschreibung</th>')
 if besch < 0:
@@ -1232,7 +1235,7 @@ sys.exit(0 if 0 <= treff < besch else 1)
 struct "$list" "the meeting point of the first card opens beside the page" "
 import re, sys
 h = sys.stdin.read()
-karte = re.search(r'<article class=\"fg-event-card\".*?</article>', h, re.S).group(0)
+karte = re.search(r'<article class=\"ad-event-card\".*?</article>', h, re.S).group(0)
 zelle = re.search(r'<th scope=\"row\">Treffpunkt</th>\s*<td[^>]*>(.*?)</td>', karte, re.S).group(1)
 anker = re.search(r'<a\s([^>]*)>', zelle)
 if not anker:
@@ -1254,7 +1257,7 @@ sys.exit(0)
 struct "$list" "the description of the first duty keeps its line break" "
 import re, sys
 h = sys.stdin.read()
-karte = re.search(r'<article class=\"fg-event-card\".*?</article>', h, re.S).group(0)
+karte = re.search(r'<article class=\"ad-event-card\".*?</article>', h, re.S).group(0)
 zelle = re.search(r'<th scope=\"row\">Beschreibung</th>\s*<td[^>]*>(.*?)</td>', karte, re.S)
 if not zelle:
     sys.exit(1)
@@ -1282,7 +1285,7 @@ h = sys.stdin.read()
 # The card is picked out by its id, because the class carries an id beside it
 # and a pattern of 'class then immediately the title' finds nothing on a page
 # where the two are one attribute apart.
-karte = re.search(r'<article class=\"fg-event-card\" id=\"fg-dienst-[0-9a-f]+\">\s*<h3 class=\"fg-event-title\">Arbeitsdienst ohne Bedarf</h3>.*?</article>', h, re.S)
+karte = re.search(r'<article class=\"ad-event-card\" id=\"ad-dienst-[0-9a-f]+\">\s*<h3 class=\"ad-event-title\">Arbeitsdienst ohne Bedarf</h3>.*?</article>', h, re.S)
 if not karte:
     print('the card of the duty without a demand is not on the page', file=sys.stderr)
     sys.exit(1)
@@ -1304,20 +1307,20 @@ sys.exit(0)
 struct "$list" "one signup form per duty that can be signed up for" "
 import json, os, re, sys
 h = sys.stdin.read()
-erwartet = dict(json.loads(os.environ['FG_FREIE_PLATZE']))
-karten = re.findall(r'<article class=\"fg-event-card\".*?</article>', h, re.S)
+erwartet = dict(json.loads(os.environ['AD_FREIE_PLATZE']))
+karten = re.findall(r'<article class=\"ad-event-card\".*?</article>', h, re.S)
 if not karten:
     sys.exit(1)
 if len(karten) != len(erwartet):
     print('%d cards on the page, %d duties in the tables' % (len(karten), len(erwartet)), file=sys.stderr)
     sys.exit(1)
 for karte in karten:
-    titel = re.search(r'<h3 class=\"fg-event-title\">(.*?)</h3>', karte, re.S).group(1).strip()
+    titel = re.search(r'<h3 class=\"ad-event-title\">(.*?)</h3>', karte, re.S).group(1).strip()
     if titel not in erwartet:
         print('a card names a duty that is not in the fixture: %s' % titel, file=sys.stderr)
         sys.exit(1)
-    formen = re.findall(r'<form class=\"fg-signup-form\"', karte)
-    zu = '<p class=\"fg-signup-closed\">' in karte
+    formen = re.findall(r'<form class=\"ad-signup-form\"', karte)
+    zu = '<p class=\"ad-signup-closed\">' in karte
     if erwartet[titel] > 0:
         if len(formen) != 1 or zu:
             print('%s has a place free and carries %d forms, closed note: %s' % (titel, len(formen), zu), file=sys.stderr)
@@ -1336,10 +1339,10 @@ sys.exit(0)
 struct "$list" "the free places row says what the tables say" "
 import json, os, re, sys
 h = sys.stdin.read()
-for titel, erwartet in json.loads(os.environ['FG_FREIE_PLATZE']):
+for titel, erwartet in json.loads(os.environ['AD_FREIE_PLATZE']):
     karte = None
-    for k in re.findall(r'<article class=\"fg-event-card\".*?</article>', h, re.S):
-        if re.search(r'<h3 class=\"fg-event-title\">' + re.escape(titel) + r'</h3>', k):
+    for k in re.findall(r'<article class=\"ad-event-card\".*?</article>', h, re.S):
+        if re.search(r'<h3 class=\"ad-event-title\">' + re.escape(titel) + r'</h3>', k):
             karte = k
             break
     if karte is None:
@@ -1363,19 +1366,19 @@ sys.exit(0)
 struct "$list" "only the card without a free place is marked" "
 import json, os, re, sys
 h = sys.stdin.read()
-paare = dict(json.loads(os.environ['FG_FREIE_PLATZE']))
-for k in re.findall(r'<article class=\"fg-event-card\".*?</article>', h, re.S):
-    titel = re.search(r'<h3 class=\"fg-event-title\">(.*?)</h3>', k, re.S).group(1).strip()
+paare = dict(json.loads(os.environ['AD_FREIE_PLATZE']))
+for k in re.findall(r'<article class=\"ad-event-card\".*?</article>', h, re.S):
+    titel = re.search(r'<h3 class=\"ad-event-title\">(.*?)</h3>', k, re.S).group(1).strip()
     zelle = re.search(r'<th scope=\"row\">Verfügbare freie Plätze</th>\s*<td([^>]*)>', k, re.S)
     if not zelle:
         print('no free places row on ' + titel, file=sys.stderr)
         sys.exit(1)
     attribute = zelle.group(1)
     if paare[titel] > 0:
-        if 'fg-places-none' in attribute:
+        if 'ad-places-none' in attribute:
             print(titel + ' has a place free and is marked as full', file=sys.stderr)
             sys.exit(1)
-    elif 'fg-places-none' not in attribute:
+    elif 'ad-places-none' not in attribute:
         print(titel + ' has no place free and is not marked', file=sys.stderr)
         sys.exit(1)
 sys.exit(0)
@@ -1389,13 +1392,13 @@ struct "$list" "a full duty and a duty without a demand say different things" "
 import json, os, re, sys
 h = sys.stdin.read()
 def geschlossen(titel):
-    for k in re.findall(r'<article class=\"fg-event-card\".*?</article>', h, re.S):
-        if re.search(r'<h3 class=\"fg-event-title\">' + re.escape(titel) + r'</h3>', k):
-            m = re.search(r'<p class=\"fg-signup-closed\">(.*?)</p>', k, re.S)
+    for k in re.findall(r'<article class=\"ad-event-card\".*?</article>', h, re.S):
+        if re.search(r'<h3 class=\"ad-event-title\">' + re.escape(titel) + r'</h3>', k):
+            m = re.search(r'<p class=\"ad-signup-closed\">(.*?)</p>', k, re.S)
             return re.sub(r'<[^>]+>', '', m.group(1)).strip() if m else ''
     return ''
-voll = geschlossen(os.environ['FG_TITEL_VOLL'])
-ohne = geschlossen(os.environ['FG_TITEL_OHNE'])
+voll = geschlossen(os.environ['AD_TITEL_VOLL'])
+ohne = geschlossen(os.environ['AD_TITEL_OHNE'])
 if not voll or not ohne or voll == ohne:
     print('full: %r / ohne Bedarf: %r' % (voll, ohne), file=sys.stderr)
     sys.exit(1)
@@ -1409,17 +1412,17 @@ sys.exit(0)
 # places is, because the club does not publish who is doing what.
 hasnt "the list shows no member name" "$list" "Angeln"
 hasnt "the list shows no member of the fixture" "$list" "Cemu"
-has "the signup form asks for the member number" "$list" 'name="fg_member_no"'
-has "and for the address" "$list" 'name="fg_member_email"'
+has "the signup form asks for the member number" "$list" 'name="ad_member_no"'
+has "and for the address" "$list" 'name="ad_member_email"'
 # Both address fields stop where the column stops. 254 characters are a legal
 # address length, so a field that offers them asks a visitor for something the
 # schema will refuse: the request comes back with a general error and no word
 # about the field that was too long.
 hasnt "no address field of the list invites more than the column holds" "$list" 'maxlength="254"'
-has "the address of the signup stops at the width of the column" "$list" 'name="fg_member_email" maxlength="190"'
+has "the address of the signup stops at the width of the column" "$list" 'name="ad_member_email" maxlength="190"'
 has "the button carries the promised wording" "$list" "verbindlich anmelden"
-has "the control that opens the form says Eintragen" "$list" '<summary class="fg-button fg-signup-toggle">Eintragen</summary>'
-has "and the line that stands in for it is plain text" "$list" '<span class="fg-signup-latch">Eintragen</span>'
+has "the control that opens the form says Eintragen" "$list" '<summary class="ad-button ad-signup-toggle">Eintragen</summary>'
+has "and the line that stands in for it is plain text" "$list" '<span class="ad-signup-latch">Eintragen</span>'
 hasnt "and no toggle offers to close the form again" "$list" "Schließen"
 # The theme and WordPress bring scripts of their own onto every page, so only
 # what the plugin puts into the page is looked at: nothing inside its own block,
@@ -1427,7 +1430,7 @@ hasnt "and no toggle offers to close the form again" "$list" "Schließen"
 struct "$list" "the plugin puts no script into the block it writes" "
 import re, sys
 h = sys.stdin.read()
-block = re.search(r'<section class=\"fg-section\" aria-labelledby=\"fg-dienste\">.*?</section>', h, re.S)
+block = re.search(r'<section class=\"ad-section\" aria-labelledby=\"ad-dienste\">.*?</section>', h, re.S)
 if not block:
     sys.exit(1)
 sys.exit(0 if '<script' not in block.group(0) else 1)
@@ -1441,10 +1444,10 @@ sys.exit(0 if '<script' not in block.group(0) else 1)
 # through a comparison of addresses and be caught only by the count.
 referenz=$(curl -sk "$BASE/?page_id=$PAGE_ID")
 struct "$referenz
-%%FG_TRENNER%%
+%%AD_TRENNER%%
 $list" "the list page loads no script the other plugin page does not" "
 import re, sys
-referenz, liste = sys.stdin.read().split('%%FG_TRENNER%%')
+referenz, liste = sys.stdin.read().split('%%AD_TRENNER%%')
 def skripte(h):
     return set(re.findall(r'<script[^>]*src=[\"\x27]([^\"\x27]+)', h))
 extra = sorted(skripte(liste) - skripte(referenz))
@@ -1461,10 +1464,10 @@ sys.exit(0)
 # by in the form is its public reference, a 32 character name that says which
 # duty is meant and holds nothing else. The record number out of the table is
 # not on the page: with it, anyone could walk the duties that are not visible.
-hasnt "the list hides the record number of a duty" "$list" "fg_event=$erste"
-hasnt "the list hides internal ids" "$list" "fg_event="
-has "the form names the duty by its public reference" "$list" 'name="fg_event_ref" value="'
-gelesene_ref=$(printf '%s' "$list" | grep -o 'name="fg_event_ref" value="[0-9a-f]*"' | head -1 | sed 's/.*value="//;s/"//')
+hasnt "the list hides the record number of a duty" "$list" "ad_event=$erste"
+hasnt "the list hides internal ids" "$list" "ad_event="
+has "the form names the duty by its public reference" "$list" 'name="ad_event_ref" value="'
+gelesene_ref=$(printf '%s' "$list" | grep -o 'name="ad_event_ref" value="[0-9a-f]*"' | head -1 | sed 's/.*value="//;s/"//')
 if [ "$gelesene_ref" = "$(s event "$erste" public_ref)" ]; then
 	ok "and it is the public reference of the first duty"
 else
@@ -1490,19 +1493,19 @@ def hat(klassenname, eigenschaft):
 # box. The check holds that state in both directions — a padding that is not the
 # one that is there and a frame that comes back both turn it red, and the second
 # half is what would have caught the change while it was still unversioned.
-if not hat('.fg-event-card', 'padding: 1.25rem 0'):
+if not hat('.ad-event-card', 'padding: 1.25rem 0'):
     sys.exit(1)
-if hat('.fg-event-card', 'border'):
+if hat('.ad-event-card', 'border'):
     sys.exit(1)
-if not hat('.fg-event-data', 'width'):
+if not hat('.ad-event-data', 'width'):
     sys.exit(1)
-if not hat('details.fg-signup', 'cursor'):
+if not hat('details.ad-signup', 'cursor'):
     sys.exit(1)
-if not hat('.fg-signup-latch', 'display'):
+if not hat('.ad-signup-latch', 'display'):
     sys.exit(1)
-if not hat('.fg-signup-closed', 'color'):
+if not hat('.ad-signup-closed', 'color'):
     sys.exit(1)
-if not hat('.fg-places-none', 'color'):
+if not hat('.ad-places-none', 'color'):
     sys.exit(1)
 sys.exit(0)
 " "the card, the table, the signup block, its latch or the free places note has no rule"
@@ -1522,7 +1525,7 @@ for selektor, koerper in regeln:
         # A rule that is only about the width of a cell may carry both classes in
         # one line; the cell at the end of the selector is the one it draws.
         letzte = teil.split()[-1] if teil.split() else ''
-        if letzte == '.fg-places':
+        if letzte == '.ad-places':
             if 'font-weight' in koerper:
                 sys.exit(1)
             continue
@@ -1530,7 +1533,7 @@ for selektor, koerper in regeln:
             if 'font-weight' in koerper:
                 sys.exit(1)
             continue
-        if letzte.endswith('th') and '.fg-event-data' in teil and 'font-weight' in koerper:
+        if letzte.endswith('th') and '.ad-event-data' in teil and 'font-weight' in koerper:
             name_dick = True
 if not name_dick:
     sys.exit(1)
@@ -1565,25 +1568,25 @@ def hat(klassenname, eigenschaft):
 
 # The name of a row above its value: both cells become blocks, and the name is
 # allowed to wrap. A table that only loses its width keeps two columns.
-if not hat('.fg-event-data th', 'display: block'):
+if not hat('.ad-event-data th', 'display: block'):
     sys.exit(1)
-if not hat('.fg-event-data td', 'display: block'):
+if not hat('.ad-event-data td', 'display: block'):
     sys.exit(1)
-if not hat('.fg-event-data th', 'white-space: normal'):
+if not hat('.ad-event-data th', 'white-space: normal'):
     sys.exit(1)
 # The line between two rows stands above the name of the second row and not
 # between the name and the value, which would cut the value off from its name.
-if not hat('.fg-event-data tr + tr th', 'border-top'):
+if not hat('.ad-event-data tr + tr th', 'border-top'):
     sys.exit(1)
-if not hat('.fg-event-data tr + tr td', 'border-top: 0'):
+if not hat('.ad-event-data tr + tr td', 'border-top: 0'):
     sys.exit(1)
 # The button that ends the form takes the whole width of the phone.
-if not hat('.fg-actions .fg-button', 'width: 100%'):
+if not hat('.ad-actions .ad-button', 'width: 100%'):
     sys.exit(1)
 # What was removed: the cards, the sections and the rides no longer shrink their
 # padding on a phone. A rule that is gone cannot be looked for, so the claim is
 # the absence — and an absence is exactly what a check like this exists for.
-if re.search(r'\.fg-(section|event-card|ride)\b[^{}]*\{[^{}]*padding:\s*1rem', block):
+if re.search(r'\.ad-(section|event-card|ride)\b[^{}]*\{[^{}]*padding:\s*1rem', block):
     sys.exit(1)
 sys.exit(0)
 " "on a narrow screen the name is not above the value, the line is in the wrong place, the button is not full width, or the removed padding rule is back"
@@ -1609,7 +1612,7 @@ css = sys.stdin.read()
 # The rule that decides it has to be looked for in both places, and both are.
 blatt = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 spalten = [(s, b) for s, b in re.findall(r'([^{}]+)\{([^}]*)\}', blatt)
-           if 'grid-template-columns' in b and '.fg-rides' in s]
+           if 'grid-template-columns' in b and '.ad-rides' in s]
 if not spalten:
     sys.exit(1)
 for _, koerper in spalten:
@@ -1623,7 +1626,7 @@ for _, koerper in spalten:
 # of drawing two entries next to each other, and the claim is about what the
 # screen shows, not about which property was used.
 if any('grid-auto-flow' in b and 'column' in b
-       for s, b in re.findall(r'([^{}]+)\{([^}]*)\}', blatt) if '.fg-rides' in s):
+       for s, b in re.findall(r'([^{}]+)\{([^}]*)\}', blatt) if '.ad-rides' in s):
     sys.exit(1)
 " "the list of rides can be drawn in more than one column, or not at all"
 else
@@ -1638,12 +1641,12 @@ echo "[9] signing up for a work duty and leaving it again"
 # run-all.sh switches it off again afterwards.
 docker exec wpdev-wordpress-1 php -r "
 require '/var/www/html/wp-load.php';
-update_option( 'fg_test_mail_enabled', '1' );
+update_option( 'ad_test_mail_enabled', '1' );
 "
 clear_mails() { docker exec wpdev-wordpress-1 php -r "
 require '/var/www/html/wp-load.php';
 global \$wpdb;
-\$table = \$wpdb->prefix . 'fg_test_mail_log';
+\$table = \$wpdb->prefix . 'ad_test_mail_log';
 if ( \$table === \$wpdb->get_var( \$wpdb->prepare( 'SHOW TABLES LIKE %s', \$table ) ) ) {
 	\$wpdb->query( \"DELETE FROM {\$table}\" );
 }
@@ -1652,7 +1655,7 @@ if ( \$table === \$wpdb->get_var( \$wpdb->prepare( 'SHOW TABLES LIKE %s', \$tabl
 mail_body() { docker exec wpdev-wordpress-1 php -r "
 require '/var/www/html/wp-load.php';
 global \$wpdb;
-\$table = \$wpdb->prefix . 'fg_test_mail_log';
+\$table = \$wpdb->prefix . 'ad_test_mail_log';
 \$row = \$wpdb->get_row( \$wpdb->prepare( 'SELECT mail_body FROM ' . \$table . ' ORDER BY id DESC LIMIT %d', 1 ), ARRAY_A );
 if ( ! \$row ) { exit( 1 ); }
 echo \$row['mail_body'];
@@ -1660,7 +1663,7 @@ echo \$row['mail_body'];
 mail_to() { docker exec wpdev-wordpress-1 php -r "
 require '/var/www/html/wp-load.php';
 global \$wpdb;
-\$table = \$wpdb->prefix . 'fg_test_mail_log';
+\$table = \$wpdb->prefix . 'ad_test_mail_log';
 \$row = \$wpdb->get_row( \$wpdb->prepare( 'SELECT mail_to FROM ' . \$table . ' ORDER BY id DESC LIMIT %d', 1 ), ARRAY_A );
 if ( ! \$row ) { exit( 1 ); }
 echo \$row['mail_to'];
@@ -1668,7 +1671,7 @@ echo \$row['mail_to'];
 mail_subject() { docker exec wpdev-wordpress-1 php -r "
 require '/var/www/html/wp-load.php';
 global \$wpdb;
-\$table = \$wpdb->prefix . 'fg_test_mail_log';
+\$table = \$wpdb->prefix . 'ad_test_mail_log';
 \$row = \$wpdb->get_row( \$wpdb->prepare( 'SELECT mail_subject FROM ' . \$table . ' ORDER BY id DESC LIMIT %d', 1 ), ARRAY_A );
 if ( ! \$row ) { exit( 1 ); }
 echo \$row['mail_subject'];
@@ -1683,8 +1686,8 @@ clear_mails
 list=$(curl -sk "$BASE$LIST_PATH")
 # The nonce is read out of the page and not computed: a check that builds the
 # value itself proves only that the value it built is the value it sent.
-SIGN_NONCE=$(printf '%s' "$list" | grep -o 'name="fg_register_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
-SIGN_REF=$(printf '%s' "$list" | grep -o 'name="fg_event_ref" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+SIGN_NONCE=$(printf '%s' "$list" | grep -o 'name="ad_register_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+SIGN_REF=$(printf '%s' "$list" | grep -o 'name="ad_event_ref" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 if [ -n "$SIGN_NONCE" ] && [ -n "$SIGN_REF" ]; then
 	ok "the page hands out a nonce and a reference for the duty"
 else
@@ -1705,7 +1708,7 @@ if len(teile) != 2:
 def worte(teil, praefixe):
     gefunden = []
     for praefix in praefixe:
-        gefunden += re.findall(r'<label for=\"fg-' + praefix + r'[^\"]*\">([^<]*)</label>', teil)
+        gefunden += re.findall(r'<label for=\"ad-' + praefix + r'[^\"]*\">([^<]*)</label>', teil)
     raus = []
     for w in gefunden:
         w = re.sub(r'\s+', ' ', w).strip()
@@ -1725,16 +1728,16 @@ sys.exit(0 if angebot and angebot == anmelde else 1)
 struct "$list" "in the signup form the note stands between the fields and the button" "
 import re, sys
 h = sys.stdin.read()
-form = re.search(r'<form class=\"fg-signup-form\".*?</form>', h, re.S)
+form = re.search(r'<form class=\"ad-signup-form\".*?</form>', h, re.S)
 form = form.group(0) if form else ''
 def stelle(muster):
     m = re.search(muster, form)
     return m.start() if m else -1
-zeile = stelle(r'<div class=\"fg-member-row\">')
-nummer = stelle(r'name=\"fg_member_no\"')
-adresse = stelle(r'name=\"fg_member_email\"')
-hinweis = re.search(r'<p class=\"fg-hint fg-hint-row\">.*?</p>', form, re.S)
-knopf = stelle(r'<button class=\"fg-button\" type=\"submit\">')
+zeile = stelle(r'<div class=\"ad-member-row\">')
+nummer = stelle(r'name=\"ad_member_no\"')
+adresse = stelle(r'name=\"ad_member_email\"')
+hinweis = re.search(r'<p class=\"ad-hint ad-hint-row\">.*?</p>', form, re.S)
+knopf = stelle(r'<button class=\"ad-button\" type=\"submit\">')
 text = re.sub(r'\\s+', ' ', re.sub(r'<[^>]+>', ' ', hinweis.group(0))).strip() if hinweis else ''
 erwartet = 'Beide Angaben müssen zu einem Mitglied des Vereins passen. Du bekommst eine E-Mail als Bestätigung. Prüfe deinen Spam-Ordner, wenn du keine erhältst.'
 sys.exit(0 if hinweis and -1 not in (zeile, nummer, adresse, knopf) and zeile < nummer < adresse < hinweis.start() < knopf and text == erwartet else 1)
@@ -1761,7 +1764,7 @@ for klasse, inhalt in notizen:
     text = re.sub(r'\\s+', ' ', re.sub(r'<[^>]+>', ' ', inhalt)).strip()
     if not text.startswith('Beide Angaben müssen'):
         continue
-    if klasse.strip() != 'fg-hint fg-hint-row':
+    if klasse.strip() != 'ad-hint ad-hint-row':
         sys.exit(1)
     texten.append(text)
 erwartet = {
@@ -1778,15 +1781,15 @@ PLATZE_VORHER=$(s free-places "$DIENST")
 # of this line wrote it to a file, and no check ever read that file: a leftover
 # that could only be mistaken for evidence.
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SIGN_NONCE" \
-	--data-urlencode "fg_event_ref=$SIGN_REF" \
-	--data-urlencode "fg_member_no=$MITGLIED_NR" \
-	--data-urlencode "fg_member_email=$MITGLIED_MAIL" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SIGN_NONCE" \
+	--data-urlencode "ad_event_ref=$SIGN_REF" \
+	--data-urlencode "ad_member_no=$MITGLIED_NR" \
+	--data-urlencode "ad_member_email=$MITGLIED_MAIL" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-has "the registration is answered with the confirmation" "$loc" "fg_notice=registered"
+has "the registration is answered with the confirmation" "$loc" "ad_notice=registered"
 if [ "$(s count-registrations "$DIENST")" = "$((VORHER + 1))" ]; then
 	ok "and the member is in the duty"
 else
@@ -1808,7 +1811,7 @@ else
 fi
 has "the subject names the duty" "$MAIL_SUBJECT" "$DIENST_TITEL"
 has "the body names the duty" "$MAIL_BODY" "$DIENST_TITEL"
-has "the body carries the unregister link" "$MAIL_BODY" "fg_duty_action=view"
+has "the body carries the unregister link" "$MAIL_BODY" "ad_duty_action=view"
 has "and the link is for removing the registration" "$MAIL_BODY" "intent=unregister"
 has "the body says that the deletion has to be confirmed" "$MAIL_BODY" "auf der du das Löschen noch einmal bestätigen musst"
 # The greeting names the member with both names, because every message of this
@@ -1922,7 +1925,7 @@ sys.exit(0 if text == 'Bitte festes Schuhwerk mitbringen.Handschuhe sind vorhand
 # the closing quote, and an ampersand in an address is `&#038;` there. The
 # entity is turned back into the character afterwards, so that the address which
 # is fetched below is the one a member would click.
-ABMELDE_URL=$(printf '%s' "$MAIL_BODY" | grep -o "$BASE/?fg_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
+ABMELDE_URL=$(printf '%s' "$MAIL_BODY" | grep -o "$BASE/?ad_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
 if [ -n "$ABMELDE_URL" ]; then ok "the link out of the mail is extracted"; else bad "the link out of the mail is extracted" "none in the body"; fi
 # The reference out of that link, read once and used for every further request.
 # It is a 32 character name of one registration and not a number of a table: it
@@ -1945,7 +1948,7 @@ has "the form carries the token verifier" "$html" 'name="token_nonce"'
 # arrive on the list they signed up from, and which list that is comes from the
 # registration, not from the page that happens to forward the click.
 has "the page points back at the list the member came from" "$html" "page_id=$(jq list_page_id)"
-hasnt "the page is not the ride page" "$html" "fg_ride_action"
+hasnt "the page is not the ride page" "$html" "ad_ride_action"
 hasnt "the page carries no theme stylesheet" "$html" "wp-content/themes"
 has "x-robots-tag header" "$head" "X-Robots-Tag: noindex"
 has "content security policy" "$head" "Content-Security-Policy"
@@ -1964,10 +1967,10 @@ TOKEN_NONCE=$(printf '%s' "$html" | val token_nonce)
 # same page whether the token was right or wrong, and the check would pass even
 # with the token comparison taken out. The first run of that counter-probe
 # showed exactly that.
-html=$(curl -sk "$BASE/?fg_duty_action=view&signup_ref=$ABMELDE_REF&intent=unregister&token=falsch")
+html=$(curl -sk "$BASE/?ad_duty_action=view&signup_ref=$ABMELDE_REF&intent=unregister&token=falsch")
 has "a wrong token opens nothing" "$html" "Link nicht gültig"
 hasnt "and does not show the form for it" "$html" 'name="token_nonce"'
-html=$(curl -sk "$BASE/?fg_duty_action=view&signup_ref=0000000000000000000000000000&intent=unregister&token=$TOKEN")
+html=$(curl -sk "$BASE/?ad_duty_action=view&signup_ref=0000000000000000000000000000&intent=unregister&token=$TOKEN")
 has "an unknown reference opens nothing" "$html" "Link nicht gültig"
 # The form carries a nonce of its own, and the confirmation is refused without
 # it. Otherwise anybody who saw a link — a member on the phone, a scanner with
@@ -1975,38 +1978,38 @@ has "an unknown reference opens nothing" "$html" "Link nicht gültig"
 # check happens while the registration is still there, so that the refusal
 # cannot come from the row already being gone.
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_duty_token" \
+	--data-urlencode "action=ad_process_duty_token" \
 	--data-urlencode "signup_ref=$ABMELDE_REF" \
 	--data-urlencode "intent=unregister" \
 	--data-urlencode "token=$TOKEN" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-has "the confirmation without the form nonce is refused" "$loc" "fg_notice=form_expired"
+has "the confirmation without the form nonce is refused" "$loc" "ad_notice=form_expired"
 if [ "$(s count-registrations "$DIENST")" = "$((VORHER + 1))" ]; then
 	ok "and deletes nothing"
 else
 	bad "and deletes nothing" "$(s count-registrations "$DIENST")"
 fi
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_duty_token" \
+	--data-urlencode "action=ad_process_duty_token" \
 	--data-urlencode "signup_ref=$ABMELDE_REF" \
 	--data-urlencode "intent=unregister" \
 	--data-urlencode "token=$TOKEN" \
 	--data-urlencode "token_nonce=falsch" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-has "a wrong form nonce is refused too" "$loc" "fg_notice=form_expired"
+has "a wrong form nonce is refused too" "$loc" "ad_notice=form_expired"
 if [ "$(s count-registrations "$DIENST")" = "$((VORHER + 1))" ]; then
 	ok "and deletes nothing there either"
 else
 	bad "and deletes nothing there either" "$(s count-registrations "$DIENST")"
 fi
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_duty_token" \
+	--data-urlencode "action=ad_process_duty_token" \
 	--data-urlencode "signup_ref=$ABMELDE_REF" \
 	--data-urlencode "intent=unregister" \
 	--data-urlencode "token=$TOKEN" \
 	--data-urlencode "token_nonce=$TOKEN_NONCE" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-has "the confirmation removes the registration" "$loc" "fg_notice=unregistered"
+has "the confirmation removes the registration" "$loc" "ad_notice=unregistered"
 has "and the member is put back onto the list" "$loc" "page_id=$(jq list_page_id)"
 if [ "$(s count-registrations "$DIENST")" = "$VORHER" ]; then
 	ok "and the member is out of the duty again"
@@ -2050,7 +2053,7 @@ hasnt "the body does not sign the mail a second time" "$MAIL_BODY" "Die Verwaltu
 # No link. The plugin does not know on which page a club puts the list of duties,
 # and a link to the wrong page is a question in the club's postbox. The sentence
 # stays.
-hasnt "and it carries no link to the list of duties" "$MAIL_BODY" "fg_duty_action=view"
+hasnt "and it carries no link to the list of duties" "$MAIL_BODY" "ad_duty_action=view"
 # The same two things as in the signup mail, because this mail is that one with
 # another sentence in front of it, and a value that appears in one of the two
 # messages and not in the other is a sign of a value that was only carried by one
@@ -2105,13 +2108,13 @@ fi
 # that fetches the link again after the club deleted the row by hand, must not
 # delete a registration that has meanwhile been made by somebody else.
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_duty_token" \
+	--data-urlencode "action=ad_process_duty_token" \
 	--data-urlencode "signup_ref=$ABMELDE_REF" \
 	--data-urlencode "intent=unregister" \
 	--data-urlencode "token=$TOKEN" \
 	--data-urlencode "token_nonce=$TOKEN_NONCE" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-has "the same link a second time is refused" "$loc" "fg_notice=invalid_token"
+has "the same link a second time is refused" "$loc" "ad_notice=invalid_token"
 if [ "$(s count-registrations "$DIENST")" = "$VORHER" ]; then
 	ok "and removes nothing the second time"
 else
@@ -2122,7 +2125,7 @@ fi
 # from the tables, so a card that printed a number of its own making cannot
 # pass this.
 list=$(curl -sk "$BASE$LIST_PATH")
-has "the card offers the place again" "$list" '<summary class="fg-button fg-signup-toggle">Eintragen</summary>'
+has "the card offers the place again" "$list" '<summary class="ad-button ad-signup-toggle">Eintragen</summary>'
 if [ "$(s free-places "$DIENST")" = "$PLATZE_VORHER" ]; then
 	ok "and the tables say the same number again"
 else
@@ -2148,17 +2151,17 @@ s delete-event "$ZWEITER" >/dev/null
 FREMDE_NR=$(jq member_taken_no)
 FREMDE_MAIL=$(jq member_taken_mail)
 loc=$(curl -skL -o "$DIR/falsches-paar.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SIGN_NONCE" \
-	--data-urlencode "fg_event_ref=$SIGN_REF" \
-	--data-urlencode "fg_member_no=$FREMDE_NR" \
-	--data-urlencode "fg_member_email=$MITGLIED_MAIL" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SIGN_NONCE" \
+	--data-urlencode "ad_event_ref=$SIGN_REF" \
+	--data-urlencode "ad_member_no=$FREMDE_NR" \
+	--data-urlencode "ad_member_email=$MITGLIED_MAIL" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 # The address the visitor ends on, not the address of the redirect: the redirect
 # was followed above, and %redirect_url is empty once it has been.
-has "a number with the address of somebody else is refused" "$loc" "fg_notice=not_registered"
+has "a number with the address of somebody else is refused" "$loc" "ad_notice=not_registered"
 if [ "$(s count-registrations "$DIENST")" = "$VORHER" ]; then
 	ok "and writes nothing"
 else
@@ -2184,10 +2187,10 @@ fi
 # every sentence of the message that mentions a field has to mention the other
 # one as well. The wording of the pair is compared further down.
 struct "$hinweis
-%%FG_TRENNER%%
+%%AD_TRENNER%%
 $refusal_text" "no sentence of either refusal names one of the two without the other" "
 import re, sys
-beide = sys.stdin.read().split('%%FG_TRENNER%%')
+beide = sys.stdin.read().split('%%AD_TRENNER%%')
 # Both notices, not just the shorter one: the refusal of the offer form carries
 # three sentences since 1.25.2, and a rule read on the one-sentence notice has
 # nothing to say about the two that were added.
@@ -2213,10 +2216,10 @@ sys.exit(0)
 # continues with the condition of the duty, the signup form ends there, and that
 # difference is the point rather than a drift.
 struct "$refusal_text
-%%FG_TRENNER%%
+%%AD_TRENNER%%
 $hinweis" "both refusals name the pair in the same words" "
 import re, sys
-angebot, anmeldung = sys.stdin.read().split('%%FG_TRENNER%%')
+angebot, anmeldung = sys.stdin.read().split('%%AD_TRENNER%%')
 paar, verein = 'Mitgliedsnummer und E-Mail-Adresse', 'zu einem Mitglied des Vereins'
 def satz(t):
     return re.search(re.escape(paar) + r'[^.]*?\bpassen\b[^.]*', t)
@@ -2239,23 +2242,23 @@ sys.exit(0 if 'Arbeitsdienst' in a.group(0) and 'Arbeitsdienst' not in m.group(0
 # answers "already registered" to somebody who received no message at all.
 mail_fail() { docker exec wpdev-wordpress-1 php -r "
 require '/var/www/html/wp-load.php';
-delete_option( 'fg_test_mail_fail' );
-if ( '1' === '$1' ) { update_option( 'fg_test_mail_fail', '1' ); }
+delete_option( 'ad_test_mail_fail' );
+if ( '1' === '$1' ) { update_option( 'ad_test_mail_fail', '1' ); }
 "; }
 mail_fail 1
 list=$(curl -sk "$BASE$LIST_PATH")
-SIGN_NONCE=$(printf '%s' "$list" | grep -o 'name="fg_register_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/\"//')
-SIGN_REF=$(printf '%s' "$list" | grep -o 'name="fg_event_ref" value="[^"]*"' | head -1 | sed 's/.*value="//;s/\"//')
+SIGN_NONCE=$(printf '%s' "$list" | grep -o 'name="ad_register_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/\"//')
+SIGN_REF=$(printf '%s' "$list" | grep -o 'name="ad_event_ref" value="[^"]*"' | head -1 | sed 's/.*value="//;s/\"//')
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SIGN_NONCE" \
-	--data-urlencode "fg_event_ref=$SIGN_REF" \
-	--data-urlencode "fg_member_no=$MITGLIED_NR" \
-	--data-urlencode "fg_member_email=$MITGLIED_MAIL" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SIGN_NONCE" \
+	--data-urlencode "ad_event_ref=$SIGN_REF" \
+	--data-urlencode "ad_member_no=$MITGLIED_NR" \
+	--data-urlencode "ad_member_email=$MITGLIED_MAIL" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-has "an undelivered mail is reported" "$loc" "fg_notice=email_failed"
+has "an undelivered mail is reported" "$loc" "ad_notice=email_failed"
 if [ "$(s count-registrations "$DIENST")" = "$VORHER" ]; then
 	ok "and the registration is gone again"
 else
@@ -2269,15 +2272,15 @@ fi
 # The failure leaves nothing behind that a second attempt would run into.
 mail_fail 0
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SIGN_NONCE" \
-	--data-urlencode "fg_event_ref=$SIGN_REF" \
-	--data-urlencode "fg_member_no=$MITGLIED_NR" \
-	--data-urlencode "fg_member_email=$MITGLIED_MAIL" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SIGN_NONCE" \
+	--data-urlencode "ad_event_ref=$SIGN_REF" \
+	--data-urlencode "ad_member_no=$MITGLIED_NR" \
+	--data-urlencode "ad_member_email=$MITGLIED_MAIL" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-has "a second attempt after the failure is a plain registration" "$loc" "fg_notice=registered"
+has "a second attempt after the failure is a plain registration" "$loc" "ad_notice=registered"
 if [ "$(s count-registrations "$DIENST")" = "$((VORHER + 1))" ]; then
 	ok "and not a refusal of something that was still there"
 else
@@ -2310,26 +2313,26 @@ echo "[9b] a removal mail that does not arrive"
 # answer this block with "already registered".
 s drop-registration "$DIENST" "$MITGLIED_NR" >/dev/null
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SIGN_NONCE" \
-	--data-urlencode "fg_event_ref=$SIGN_REF" \
-	--data-urlencode "fg_member_no=$MITGLIED_NR" \
-	--data-urlencode "fg_member_email=$MITGLIED_MAIL" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SIGN_NONCE" \
+	--data-urlencode "ad_event_ref=$SIGN_REF" \
+	--data-urlencode "ad_member_no=$MITGLIED_NR" \
+	--data-urlencode "ad_member_email=$MITGLIED_MAIL" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
-# The notice is compared exactly and not with a substring: "fg_notice=registered"
-# stands in "fg_notice=already_registered", and a check that cannot tell the two
+# The notice is compared exactly and not with a substring: "ad_notice=registered"
+# stands in "ad_notice=already_registered", and a check that cannot tell the two
 # apart passes on a registration that never happened. The jump mark behind the
 # notice is cut off first — it is there so the member reads the message, and it
 # is not part of the name of the message.
-hinweis() { printf '%s' "${1%%#*}" | sed -n 's/.*fg_notice=\([a-z_]*\).*/\1/p'; }
+hinweis() { printf '%s' "${1%%#*}" | sed -n 's/.*ad_notice=\([a-z_]*\).*/\1/p'; }
 if [ "$(hinweis "$loc")" = "registered" ]; then
 	ok "the member signs up again"
 else
 	bad "the member signs up again" "$loc"
 fi
-ABMELDE_URL=$(mail_body | grep -o "$BASE/?fg_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
+ABMELDE_URL=$(mail_body | grep -o "$BASE/?ad_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
 ZWEITE_REF=$(printf '%s' "$ABMELDE_URL" | grep -o 'signup_ref=[^&]*' | sed 's/signup_ref=//')
 html=$(curl -sk "$ABMELDE_URL")
 # The token is read out of the form and not out of the address, the way the
@@ -2347,7 +2350,7 @@ ANZAHL_VORHER=$(s count-registrations "$DIENST")
 fehlgeschlagen_vorher=$(s stat mail_send_failed)
 mail_fail 1
 loc=$(curl -sk -o /dev/null -w '%{redirect_url}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_process_duty_token" \
+	--data-urlencode "action=ad_process_duty_token" \
 	--data-urlencode "signup_ref=$ZWEITE_REF" \
 	--data-urlencode "intent=unregister" \
 	--data-urlencode "token=$ZWEITER_TOKEN" \
@@ -2396,19 +2399,20 @@ fi
 echo "[10] the status form of a member"
 STATUS_PATH=$(jq status_page_path)
 STATUS=$(curl -sk "$BASE$STATUS_PATH")
+has "the status output shows the plugin version" "$STATUS" "$VERSION_NOTE"
 has "the status page names what it is for" "$STATUS" "Bin ich angemeldet?"
 has "and says what the member gets" "$STATUS" "Prüfe hier, ob du angemeldet bist und lasse dir deine Bestätigungsmail erneut zusenden."
 has "the status page renders the form" "$STATUS" "Anmeldung prüfen"
-has "the status form asks for the member number" "$STATUS" 'for="fg-status-member-no"'
+has "the status form asks for the member number" "$STATUS" 'for="ad-status-member-no"'
 has "the status form says how many digits the number has" "$STATUS" 'Mitgliedsnummer (5-stellig)'
-has "the status form asks for the address" "$STATUS" 'for="fg-status-member-email"'
+has "the status form asks for the address" "$STATUS" 'for="ad-status-member-email"'
 has "the hint under the pair says what the member gets" "$STATUS" "Bist du zu einem Arbeitsdienst angemeldet, erhältst du erneut deine Bestätigungsmail."
 # One button. It is the answer and the mail in one step, and a second button
 # that only looked would ask the member for a second press for the same answer.
 struct "$STATUS" "the status form carries one button" "
 import re, sys
 h = sys.stdin.read()
-form = re.search(r'<form class=\"fg-status-form\".*?</form>', h, re.S)
+form = re.search(r'<form class=\"ad-status-form\".*?</form>', h, re.S)
 sys.exit(0 if form and len(re.findall(r'<button', form.group(0))) == 1 else 1)
 " "the status form carries no button, or more than one"
 # Nothing of the pair, no token and no internal id leaves the page. The values
@@ -2419,16 +2423,16 @@ STATUS_OHNE_NONCE=$(printf '%s' "$STATUS" | sed -E 's/(name="[^"]*nonce[^"]*"[^>
 hasnt "the status page hides the member number" "$STATUS_OHNE_NONCE" "$MITGLIED_NR"
 hasnt "the status page hides the address" "$STATUS" "$MITGLIED_MAIL"
 hasnt "the status page hides tokens" "$STATUS" "token="
-hasnt "the status page hides internal ids" "$STATUS" "fg_fahrgemeinschaft="
+hasnt "the status page hides internal ids" "$STATUS" "ad_arbeitsdienst="
 # A lookup that travelled in the address would put the pair into the history of
 # the browser that made it, so the form posts and does not get.
 struct "$STATUS" "the status form posts and does not get" "
 import re, sys
 h = sys.stdin.read()
-form = re.search(r'<form class=\"fg-status-form\"[^>]*>', h)
+form = re.search(r'<form class=\"ad-status-form\"[^>]*>', h)
 sys.exit(0 if form and 'method=\"post\"' in form.group(0) else 1)
 " "the status form does not post"
-STATUS_NONCE=$(printf '%s' "$STATUS" | grep -o 'name="fg_resend_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+STATUS_NONCE=$(printf '%s' "$STATUS" | grep -o 'name="ad_resend_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 if [ -n "$STATUS_NONCE" ]; then
 	ok "the status page hands out a nonce"
 else
@@ -2447,7 +2451,7 @@ if len(teile) != 2:
 def worte(teil, praefixe):
     gefunden = []
     for praefix in praefixe:
-        gefunden += re.findall(r'<label for=\"fg-' + praefix + r'[^\"]*\">([^<]*)</label>', teil)
+        gefunden += re.findall(r'<label for=\"ad-' + praefix + r'[^\"]*\">([^<]*)</label>', teil)
     raus = []
     for w in gefunden:
         w = re.sub(r'\s+', ' ', w).strip()
@@ -2461,11 +2465,11 @@ sys.exit(0 if worte(teile[0], ('member-no', 'member-email')) == worte(teile[1], 
 # sentence is read the way the member reads it and not out of a redirect line.
 status_post() {
 	curl -skL -o "$DIR/status.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-		--data-urlencode "action=fg_resend_duty_mails" \
-		--data-urlencode "fg_resend_nonce=$STATUS_NONCE" \
-		--data-urlencode "fg_status_member_no=$1" \
-		--data-urlencode "fg_status_member_email=$2" \
-		--data-urlencode "fg_website=" \
+		--data-urlencode "action=ad_resend_duty_mails" \
+		--data-urlencode "ad_resend_nonce=$STATUS_NONCE" \
+		--data-urlencode "ad_status_member_no=$1" \
+		--data-urlencode "ad_status_member_email=$2" \
+		--data-urlencode "ad_website=" \
 		--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 		--data-urlencode "source_url=$BASE$STATUS_PATH"
 }
@@ -2531,7 +2535,7 @@ fi
 # link is the whole reason the member needs the mail, and a mail without it
 # would be a notification without a way back.
 RESEND_BODY=$(mail_body)
-has "and the mail carries the unregistration link" "$RESEND_BODY" "fg_duty_action=view"
+has "and the mail carries the unregistration link" "$RESEND_BODY" "ad_duty_action=view"
 has "and the mail names the duty" "$RESEND_BODY" "$DIENST_TITEL"
 # A resend is not a second registration, and the counter of delivered mails
 # rises while the tokens rise with them: a token is readable only in the mail it

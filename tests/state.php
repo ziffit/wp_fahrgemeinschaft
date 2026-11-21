@@ -11,7 +11,7 @@
 define( 'WP_USE_THEMES', false );
 require '/var/www/html/wp-load.php';
 
-$repo = new FG_Repository();
+$repo = new AD_Repository();
 
 /**
  * Print a value without any formatting around it.
@@ -40,7 +40,7 @@ $repo = new FG_Repository();
  * @param string $body Recorded message body.
  * @return string
  */
-function fg_state_greeting( $body ) {
+function ad_state_greeting( $body ) {
 	$text = (string) $body;
 
 	if ( false !== stripos( $text, '<html' ) || false !== stripos( $text, '<!doctype' ) ) {
@@ -65,7 +65,7 @@ function fg_state_greeting( $body ) {
 	return '';
 }
 
-function fg_state_out( $value ) {
+function ad_state_out( $value ) {
 	if ( is_bool( $value ) ) {
 		$value = $value ? '1' : '0';
 	}
@@ -87,7 +87,7 @@ function fg_state_out( $value ) {
  * The check belongs to the screen, not to the table: the screen refuses a text
  * that names a placeholder the message does not have, and a test needs the
  * state that a club can reach by going back to an older version. The statement
- * therefore repeats the one in FG_Mail_Texts::save() and skips the refusal on
+ * therefore repeats the one in AD_Mail_Texts::save() and skips the refusal on
  * purpose. Both are one ON DUPLICATE KEY UPDATE, so both produce the same row.
  *
  * @param string $table   Table name.
@@ -96,7 +96,7 @@ function fg_state_out( $value ) {
  * @param string $body    Body with placeholders.
  * @return string
  */
-function fg_mail_text_write( $table, $key, $subject, $body ) {
+function ad_mail_text_write( $table, $key, $subject, $body ) {
 	global $wpdb;
 
 	$wpdb->query(
@@ -123,11 +123,11 @@ switch ( $command ) {
 			$statuses[] = $ride->status;
 		}
 		sort( $statuses );
-		fg_state_out( implode( ',', $statuses ) . ',' );
+		ad_state_out( implode( ',', $statuses ) . ',' );
 		break;
 
 	case 'count':
-		fg_state_out( $repo->count_rides( array( 'status' => isset( $args[0] ) ? $args[0] : '' ) ) );
+		ad_state_out( $repo->count_rides( array( 'status' => isset( $args[0] ) ? $args[0] : '' ) ) );
 		break;
 
 	// How many work duties the public list is allowed to show at all: the ones
@@ -135,7 +135,7 @@ switch ( $command ) {
 	// number with the number of cards on the page, so a duty that silently
 	// disappears from the list cannot pass unnoticed.
 	case 'count-events':
-		fg_state_out( count( $repo->get_active_events() ) );
+		ad_state_out( count( $repo->get_active_events() ) );
 		break;
 
 	// The duty that stands at the top of the list, and the date the list is
@@ -143,11 +143,11 @@ switch ( $command ) {
 	// so the check compares two renderings of one rule and not a guess.
 	case 'first-event':
 		$erste = $repo->get_active_events();
-		fg_state_out( $erste ? $erste[0]->id : 0 );
+		ad_state_out( $erste ? $erste[0]->id : 0 );
 		break;
 
 	case 'format-date':
-		fg_state_out( $repo->format_event_date_long( isset( $args[0] ) ? $args[0] : 0 ) );
+		ad_state_out( $repo->format_event_date_long( isset( $args[0] ) ? $args[0] : 0 ) );
 		break;
 
 	// Sum of a daily counter over all days. The counters are what the server
@@ -155,7 +155,7 @@ switch ( $command ) {
 	// value was treated as a contact detail or as a name.
 	case 'stat':
 		$key    = isset( $args[0] ) ? (string) $args[0] : '';
-		$stats  = get_option( FG_STATS_OPTION, array() );
+		$stats  = get_option( AD_STATS_OPTION, array() );
 		$sum    = 0;
 		if ( is_array( $stats ) ) {
 			foreach ( $stats as $day ) {
@@ -164,7 +164,7 @@ switch ( $command ) {
 				}
 			}
 		}
-		fg_state_out( $sum );
+		ad_state_out( $sum );
 		break;
 
 	// Since 1.15.0 a ride is published when it is written, so there is no token
@@ -178,15 +178,15 @@ switch ( $command ) {
 				++$found;
 			}
 		}
-		fg_state_out( $found );
+		ad_state_out( $found );
 		break;
 
 	case 'count-event-rides':
-		fg_state_out( $repo->count_event_rides( isset( $args[0] ) ? $args[0] : 0 ) );
+		ad_state_out( $repo->count_event_rides( isset( $args[0] ) ? $args[0] : 0 ) );
 		break;
 
 	case 'count-published':
-		fg_state_out( $repo->count_rides( array( 'status' => FG_RIDE_STATUS_PUBLISHED ) ) );
+		ad_state_out( $repo->count_rides( array( 'status' => AD_RIDE_STATUS_PUBLISHED ) ) );
 		break;
 
 	// Rides have no name of their own since schema 1.4.0, so the pickup area is
@@ -200,17 +200,17 @@ switch ( $command ) {
 				++$found;
 			}
 		}
-		fg_state_out( $found );
+		ad_state_out( $found );
 		break;
 
 	case 'count-public-for-event':
-		fg_state_out( count( $repo->get_published_rides( isset( $args[0] ) ? $args[0] : 0 ) ) );
+		ad_state_out( count( $repo->get_published_rides( isset( $args[0] ) ? $args[0] : 0 ) ) );
 		break;
 
 	case 'event':
 		$event = $repo->get_event( isset( $args[0] ) ? $args[0] : 0 );
 		if ( ! $event ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
 
@@ -227,20 +227,20 @@ switch ( $command ) {
 			'demand',
 			'duration_hours',
 			'description',
-			// The same shape as the list in FG_Repository::update_event(): a field
+			// The same shape as the list in AD_Repository::update_event(): a field
 			// that is not named here answers 'unknown-field', and a check that
 			// reads that would be green about a field the tool cannot see at all.
 			'meeting_point',
 			'meeting_point_url',
 		);
 		$name = isset( $args[1] ) ? $args[1] : 'id';
-		fg_state_out( in_array( $name, $fields, true ) ? $event->{$name} : 'unknown-field' );
+		ad_state_out( in_array( $name, $fields, true ) ? $event->{$name} : 'unknown-field' );
 		break;
 
 	case 'ride':
 		$ride = $repo->get_ride( isset( $args[0] ) ? $args[0] : 0 );
 		if ( ! $ride ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
 
@@ -261,15 +261,15 @@ switch ( $command ) {
 			'source_url',
 		);
 		$name = isset( $args[1] ) ? $args[1] : 'id';
-		fg_state_out( in_array( $name, $fields, true ) ? $ride->{$name} : 'unknown-field' );
+		ad_state_out( in_array( $name, $fields, true ) ? $ride->{$name} : 'unknown-field' );
 		break;
 
 	case 'exists-event':
-		fg_state_out( null !== $repo->get_event( isset( $args[0] ) ? $args[0] : 0 ) );
+		ad_state_out( null !== $repo->get_event( isset( $args[0] ) ? $args[0] : 0 ) );
 		break;
 
 	case 'exists-ride':
-		fg_state_out( null !== $repo->get_ride( isset( $args[0] ) ? $args[0] : 0 ) );
+		ad_state_out( null !== $repo->get_ride( isset( $args[0] ) ? $args[0] : 0 ) );
 		break;
 
 	// make-event <title> <date> [time] [active]
@@ -288,7 +288,7 @@ switch ( $command ) {
 				'is_active'  => ! isset( $args[4] ) || '0' !== $args[4],
 			)
 		);
-		fg_state_out( $event_id );
+		ad_state_out( $event_id );
 		break;
 
 	/* ---------------------------------------------------------------- members */
@@ -304,7 +304,7 @@ switch ( $command ) {
 	// set the value in the database behind the repository's back could prove a
 	// list shows a stored value, but not that a stored value arrives there.
 	case 'make-member':
-		fg_state_out(
+		ad_state_out(
 			$repo->insert_member(
 				array(
 					'member_no'   => isset( $args[0] ) ? $args[0] : '',
@@ -321,30 +321,30 @@ switch ( $command ) {
 	case 'member':
 		$member = $repo->get_member( isset( $args[0] ) ? $args[0] : 0 );
 		if ( ! $member ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
 
 		$fields = array( 'id', 'member_no', 'email', 'first_name', 'last_name', 'created_at', 'updated_at' );
 		$name   = isset( $args[1] ) ? $args[1] : 'id';
-		fg_state_out( in_array( $name, $fields, true ) ? $member->{$name} : 'unknown-field' );
+		ad_state_out( in_array( $name, $fields, true ) ? $member->{$name} : 'unknown-field' );
 		break;
 
 	// member-by-no <member_no> [field]
 	case 'member-by-no':
 		$member = $repo->get_member_by_number( isset( $args[0] ) ? $args[0] : '' );
 		if ( ! $member ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
 
 		$fields = array( 'id', 'member_no', 'email', 'first_name', 'last_name', 'work_group' );
 		$name   = isset( $args[1] ) ? $args[1] : 'id';
-		fg_state_out( in_array( $name, $fields, true ) ? $member->{$name} : 'unknown-field' );
+		ad_state_out( in_array( $name, $fields, true ) ? $member->{$name} : 'unknown-field' );
 		break;
 
 	case 'count-members':
-		fg_state_out( count( $repo->get_members_page() ) );
+		ad_state_out( count( $repo->get_members_page() ) );
 		break;
 
 	// members-csv: the whole member list as a CSV file with the header the
@@ -370,7 +370,7 @@ switch ( $command ) {
 
 	case 'delete-member':
 		$result = $repo->delete_member( isset( $args[0] ) ? $args[0] : 0 );
-		fg_state_out( $result['deleted'] ? 'deleted:' . $result['registrations'] : 'missing' );
+		ad_state_out( $result['deleted'] ? 'deleted:' . $result['registrations'] : 'missing' );
 		break;
 
 	// unlinked: every member who is not registered for a work service, one
@@ -384,7 +384,7 @@ switch ( $command ) {
 			$zeilen[] = $member->member_no . '|' . $member->email;
 		}
 
-		fg_state_out( implode( ' ', $zeilen ) );
+		ad_state_out( implode( ' ', $zeilen ) );
 		break;
 
 	/* --------------------------------------------------------- registrations */
@@ -400,7 +400,7 @@ switch ( $command ) {
 			isset( $args[2] ) ? $args[2] : ''
 		);
 		if ( ! $member ) {
-			fg_state_out( 0 );
+			ad_state_out( 0 );
 			break;
 		}
 		$created = $repo->create_registration(
@@ -408,21 +408,21 @@ switch ( $command ) {
 			$member->id,
 			isset( $args[3] ) ? $args[3] : ''
 		);
-		fg_state_out( (int) $created['id'] );
+		ad_state_out( (int) $created['id'] );
 		break;
 
 	case 'count-registrations':
-		fg_state_out( $repo->count_event_registrations( isset( $args[0] ) ? $args[0] : 0 ) );
+		ad_state_out( $repo->count_event_registrations( isset( $args[0] ) ? $args[0] : 0 ) );
 		break;
 
 	// free-places <event_id>: what the public card has to print.
 	case 'free-places':
 		$event = $repo->get_event( isset( $args[0] ) ? $args[0] : 0 );
 		if ( ! $event ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
-		fg_state_out( $repo->free_places( $event, $repo->count_event_registrations( $event->id ) ) );
+		ad_state_out( $repo->free_places( $event, $repo->count_event_registrations( $event->id ) ) );
 		break;
 
 	// registrations <event_id>: one line per registration as
@@ -434,7 +434,7 @@ switch ( $command ) {
 		$event_id = isset( $args[0] ) ? $args[0] : 0;
 		foreach ( $repo->get_event_registrations( $event_id ) as $registration ) {
 			$member = $repo->get_member( $registration->member_id );
-			fg_state_out(
+			ad_state_out(
 				implode(
 					'|',
 					array(
@@ -460,7 +460,7 @@ switch ( $command ) {
 
 		if ( $vorhanden ) {
 			$vorhanden->set_role( $rolle );
-			fg_state_out( (int) $vorhanden->ID );
+			ad_state_out( (int) $vorhanden->ID );
 			break;
 		}
 
@@ -472,7 +472,7 @@ switch ( $command ) {
 				'role'       => $rolle,
 			)
 		);
-		fg_state_out( is_wp_error( $neu ) ? 'error: ' . $neu->get_error_message() : (int) $neu );
+		ad_state_out( is_wp_error( $neu ) ? 'error: ' . $neu->get_error_message() : (int) $neu );
 		break;
 
 	// delete-user <login>: gone again, so a claim that needs an account leaves
@@ -481,12 +481,12 @@ switch ( $command ) {
 		$user = get_user_by( 'login', isset( $args[0] ) ? (string) $args[0] : '' );
 
 		if ( ! $user ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/user.php';
-		fg_state_out( wp_delete_user( (int) $user->ID ) ? 'deleted' : 'refused' );
+		ad_state_out( wp_delete_user( (int) $user->ID ) ? 'deleted' : 'refused' );
 		break;
 
 	// make-ride <event_id> <mode> <origin> <member_no>
@@ -505,12 +505,12 @@ switch ( $command ) {
 		$ride     = $repo->create_ride(
 			array(
 				'event_id'  => isset( $args[0] ) ? $args[0] : 0,
-				'mode'      => isset( $args[1] ) ? $args[1] : FG_RIDE_MODE_OFFER,
+				'mode'      => isset( $args[1] ) ? $args[1] : AD_RIDE_MODE_OFFER,
 				'origin'    => isset( $args[2] ) ? $args[2] : 'Innenstadt',
 				'member_id' => $mitglied ? $mitglied->id : 0,
 			)
 		);
-		fg_state_out( $ride['id'] );
+		ad_state_out( $ride['id'] );
 		break;
 
 	case 'find-event':
@@ -521,12 +521,12 @@ switch ( $command ) {
 				break;
 			}
 		}
-		fg_state_out( $found );
+		ad_state_out( $found );
 		break;
 
 	case 'delete-event':
 		$result = $repo->delete_event( isset( $args[0] ) ? $args[0] : 0 );
-		fg_state_out( $result['deleted'] ? 'deleted:' . $result['rides'] : 'missing' );
+		ad_state_out( $result['deleted'] ? 'deleted:' . $result['rides'] : 'missing' );
 		break;
 
 	// drop-registration <event_id> <member_no>: the one way a shell suite can
@@ -537,14 +537,14 @@ switch ( $command ) {
 		$event_id = isset( $args[0] ) ? $args[0] : 0;
 		$member   = $repo->get_member_by_number( isset( $args[1] ) ? $args[1] : '' );
 		if ( ! $member ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
-		fg_state_out( $repo->delete_registration_by_pair( $event_id, $member->id ) ? 'dropped' : 'missing' );
+		ad_state_out( $repo->delete_registration_by_pair( $event_id, $member->id ) ? 'dropped' : 'missing' );
 		break;
 
 	case 'delete-ride':
-		fg_state_out( $repo->delete_ride( isset( $args[0] ) ? $args[0] : 0 ) );
+		ad_state_out( $repo->delete_ride( isset( $args[0] ) ? $args[0] : 0 ) );
 		break;
 
 	case 'purge':
@@ -554,30 +554,30 @@ switch ( $command ) {
 			$removed += (int) $result['rides'];
 			++$removed;
 		}
-		fg_state_out( $removed );
+		ad_state_out( $removed );
 		break;
 
 	case 'settings':
-		$settings = FG_Mail_Templates::get_settings();
+		$settings = AD_Mail_Templates::get_settings();
 		$name     = isset( $args[0] ) ? (string) $args[0] : '';
-		fg_state_out( array_key_exists( $name, $settings ) ? $settings[ $name ] : 'unknown-field' );
+		ad_state_out( array_key_exists( $name, $settings ) ? $settings[ $name ] : 'unknown-field' );
 		break;
 
 	// The settings suite stores values of its own. It reads the option before
 	// it starts and hands the result back afterwards, so a footer that was
 	// configured by hand survives the run.
 	case 'settings-json':
-		fg_state_out( wp_json_encode( get_option( FG_SETTINGS_OPTION, null ) ) );
+		ad_state_out( wp_json_encode( get_option( AD_SETTINGS_OPTION, null ) ) );
 		break;
 
 	case 'settings-restore':
 		$stored = json_decode( isset( $args[0] ) ? (string) $args[0] : 'null', true );
 		if ( null === $stored ) {
-			delete_option( FG_SETTINGS_OPTION );
+			delete_option( AD_SETTINGS_OPTION );
 		} else {
-			update_option( FG_SETTINGS_OPTION, $stored, false );
+			update_option( AD_SETTINGS_OPTION, $stored, false );
 		}
-		fg_state_out( 'restored' );
+		ad_state_out( 'restored' );
 		break;
 
 
@@ -593,18 +593,18 @@ switch ( $command ) {
 	// current state, so a mistyped call reports instead of doing nothing.
 	case 'recorder':
 		$schalter = isset( $args[0] ) ? (string) $args[0] : '';
-		$an      = '1' === (string) get_option( 'fg_test_mail_enabled', '0' );
+		$an      = '1' === (string) get_option( 'ad_test_mail_enabled', '0' );
 
 		if ( 'on' === $schalter ) {
-			update_option( 'fg_test_mail_enabled', '1', false );
+			update_option( 'ad_test_mail_enabled', '1', false );
 			$an = true;
 		} elseif ( 'off' === $schalter ) {
-			delete_option( 'fg_test_mail_enabled' );
-			delete_option( 'fg_test_mail_fail' );
+			delete_option( 'ad_test_mail_enabled' );
+			delete_option( 'ad_test_mail_fail' );
 			$an = false;
 		}
 
-		fg_state_out( $an ? 'on, wp_mail wird in die Tabelle geschrieben' : 'off, wp_mail erreicht Mailpit' );
+		ad_state_out( $an ? 'on, wp_mail wird in die Tabelle geschrieben' : 'off, wp_mail erreicht Mailpit' );
 		break;
 
 	// mail-recorded-greeting
@@ -616,9 +616,9 @@ switch ( $command ) {
 	case 'mail-recorded-greeting':
 		global $wpdb;
 
-		$zeile = (string) $wpdb->get_var( 'SELECT mail_body FROM ' . $wpdb->prefix . 'fg_test_mail_log ORDER BY id DESC LIMIT 1' );
+		$zeile = (string) $wpdb->get_var( 'SELECT mail_body FROM ' . $wpdb->prefix . 'ad_test_mail_log ORDER BY id DESC LIMIT 1' );
 
-		fg_state_out( '' === $zeile ? 'KEINE-MAIL' : fg_state_greeting( $zeile ) );
+		ad_state_out( '' === $zeile ? 'KEINE-MAIL' : ad_state_greeting( $zeile ) );
 		break;
 
 	// notified <event_id> <member_no>
@@ -636,7 +636,7 @@ switch ( $command ) {
 		// The registration ID comes with it. A check that reads the wrong row
 		// cannot be told apart from a plugin that wrote to the wrong row, and
 		// the number is what tells the two apart.
-		fg_state_out(
+		ad_state_out(
 			$paar
 				? (int) $paar->notified_count . "\t" . $repo->count_registration_tokens( $paar->id ) . "\t" . ( $paar->added_by_admin ? 'redaktion' : 'mitglied' ) . "\t" . (int) $paar->id
 				: "keine\t0\tkeine\t0"
@@ -651,7 +651,7 @@ switch ( $command ) {
 	case 'mail-count':
 		global $wpdb;
 
-		fg_state_out( (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $wpdb->prefix . 'fg_test_mail_log' ) );
+		ad_state_out( (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $wpdb->prefix . 'ad_test_mail_log' ) );
 		break;
 
 	// mail-bodies <n>
@@ -666,7 +666,7 @@ switch ( $command ) {
 		$anzahl = isset( $args[0] ) ? max( 1, (int) $args[0] ) : 1;
 		$zeilen = $wpdb->get_col(
 			$wpdb->prepare(
-				'SELECT mail_body FROM ' . $wpdb->prefix . 'fg_test_mail_log ORDER BY id DESC LIMIT %d',
+				'SELECT mail_body FROM ' . $wpdb->prefix . 'ad_test_mail_log ORDER BY id DESC LIMIT %d',
 				$anzahl
 			)
 		);
@@ -692,7 +692,7 @@ switch ( $command ) {
 		$anzahl = isset( $args[0] ) ? max( 1, (int) $args[0] ) : 1;
 		$zeilen = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT mail_to, mail_subject FROM ' . $wpdb->prefix . 'fg_test_mail_log ORDER BY id DESC LIMIT %d',
+				'SELECT mail_to, mail_subject FROM ' . $wpdb->prefix . 'ad_test_mail_log ORDER BY id DESC LIMIT %d',
 				$anzahl
 			),
 			ARRAY_A
@@ -715,17 +715,17 @@ switch ( $command ) {
 	// show that, because a duty nobody can sign up for is the only duty here that
 	// has no meeting point, and the message needs a member that was on it.
 	case 'duty-removed-mail':
-		$repo  = new FG_Repository();
+		$repo  = new AD_Repository();
 		$mitgl = $repo->get_member_by_number( isset( $args[0] ) ? (string) $args[0] : '' );
 		$dienst = $repo->get_event( isset( $args[1] ) ? (int) $args[1] : 0 );
 
 		if ( ! $mitgl || ! $dienst ) {
-			fg_state_out( 'missing' );
+			ad_state_out( 'missing' );
 			break;
 		}
 
-		$mailer = new FG_Mailer( $repo );
-		fg_state_out( $mailer->send_duty_removed( $mitgl->id, $dienst->id ) ? 'sent' : 'refused' );
+		$mailer = new AD_Mailer( $repo );
+		ad_state_out( $mailer->send_duty_removed( $mitgl->id, $dienst->id ) ? 'sent' : 'refused' );
 		break;
 
 	// mail-fail on|off
@@ -737,12 +737,12 @@ switch ( $command ) {
 		$schalter = isset( $args[0] ) ? (string) $args[0] : '';
 
 		if ( 'on' === $schalter ) {
-			update_option( 'fg_test_mail_fail', '1', false );
+			update_option( 'ad_test_mail_fail', '1', false );
 		} elseif ( 'off' === $schalter ) {
-			delete_option( 'fg_test_mail_fail' );
+			delete_option( 'ad_test_mail_fail' );
 		}
 
-		fg_state_out( '1' === (string) get_option( 'fg_test_mail_fail', '' ) ? 'on, die Zustellung schlägt fehl' : 'off, die Zustellung klappt' );
+		ad_state_out( '1' === (string) get_option( 'ad_test_mail_fail', '' ) ? 'on, die Zustellung schlägt fehl' : 'off, die Zustellung klappt' );
 		break;
 
 	// schema <teil> <name>
@@ -759,7 +759,7 @@ switch ( $command ) {
 
 		if ( 'tabelle' === $teil ) {
 			$vorhanden = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . $name ) );
-			fg_state_out( $vorhanden ? 'da' : 'fehlt' );
+			ad_state_out( $vorhanden ? 'da' : 'fehlt' );
 		} elseif ( 'spalte' === $teil ) {
 			$gefunden = $wpdb->get_var(
 				$wpdb->prepare(
@@ -768,11 +768,11 @@ switch ( $command ) {
 					isset( $args[2] ) ? (string) $args[2] : ''
 				)
 			);
-			fg_state_out( (int) $gefunden ? 'da' : 'fehlt' );
+			ad_state_out( (int) $gefunden ? 'da' : 'fehlt' );
 		} elseif ( 'zeilen' === $teil ) {
-			fg_state_out( (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $wpdb->prefix . $name ) );
+			ad_state_out( (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $wpdb->prefix . $name ) );
 		} else {
-			fg_state_out( 'unbekannt' );
+			ad_state_out( 'unbekannt' );
 		}
 		break;
 
@@ -787,13 +787,13 @@ switch ( $command ) {
 		global $wpdb;
 
 		$event_id  = isset( $args[0] ) ? (int) $args[0] : 0;
-		$tabelle   = $wpdb->prefix . 'fg_event_members';
-		$token     = $wpdb->prefix . 'fg_event_member_tokens';
+		$tabelle   = $wpdb->prefix . 'ad_event_members';
+		$token     = $wpdb->prefix . 'ad_event_member_tokens';
 		$hash      = hash( 'sha256', 'migrationsprobe-' . $event_id );
 		$mitglied  = $repo->get_member_by_number( isset( $args[1] ) ? (string) $args[1] : '00000' );
 
 		if ( ! $event_id || ! $mitglied ) {
-			fg_state_out( 'kein-dienst' );
+			ad_state_out( 'kein-dienst' );
 			break;
 		}
 
@@ -813,24 +813,24 @@ switch ( $command ) {
 		$id    = (int) $wpdb->insert_id;
 		$vorher = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $token WHERE registration_id = %d", $id ) );
 
-		FG_Schema::copy_unregister_tokens();
+		AD_Schema::copy_unregister_tokens();
 
 		$nachher = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $token WHERE registration_id = %d", $id ) );
 
 		// The second call must not add a second row: a migration that can be
 		// repeated has to be able to recognise its own work.
-		FG_Schema::copy_unregister_tokens();
+		AD_Schema::copy_unregister_tokens();
 		$nochmal = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $token WHERE registration_id = %d", $id ) );
 
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $token WHERE registration_id = %d", $id ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $tabelle WHERE id = %d", $id ) );
 
-		fg_state_out( "$vorher\t$nachher\t$nochmal" );
+		ad_state_out( "$vorher\t$nachher\t$nochmal" );
 		break;
 
 	// mail-handler <art> [<name>]
 	//
-	// What FG_Mail_Templates::foreign_mail_handler() answers when a mail handler
+	// What AD_Mail_Templates::foreign_mail_handler() answers when a mail handler
 	// is registered. The three shapes a handler can have are all here, because
 	// only one of them is a plain function name and the other two are where a
 	// reader of the name would be lost.
@@ -841,7 +841,7 @@ switch ( $command ) {
 	case 'mail-handler':
 		switch ( isset( $args[0] ) ? (string) $args[0] : '' ) {
 			case 'funktion':
-				add_filter( 'pre_wp_mail', isset( $args[1] ) && '' !== $args[1] ? (string) $args[1] : 'fg_test_mail_anderer' );
+				add_filter( 'pre_wp_mail', isset( $args[1] ) && '' !== $args[1] ? (string) $args[1] : 'ad_test_mail_anderer' );
 				break;
 
 			case 'closure':
@@ -853,7 +853,7 @@ switch ( $command ) {
 				// writes it. The class of the plugin is used as the scope, because
 				// a class that only exists for this test would have to be defined
 				// first, and the shape is the same either way.
-				add_filter( 'pre_wp_mail', Closure::bind( function () {}, null, 'FG_Mail_Templates' ) );
+				add_filter( 'pre_wp_mail', Closure::bind( function () {}, null, 'AD_Mail_Templates' ) );
 				break;
 
 			case 'objekt':
@@ -864,7 +864,7 @@ switch ( $command ) {
 				break;
 		}
 
-		fg_state_out( FG_Mail_Templates::foreign_mail_handler() );
+		ad_state_out( AD_Mail_Templates::foreign_mail_handler() );
 		break;
 
 	// --- the wording of the five messages
@@ -877,8 +877,8 @@ switch ( $command ) {
 	// says one or none, so a count above one is the finding and not a detail.
 	case 'mail-text-rows':
 		global $wpdb;
-		$mail_table = FG_Schema::mail_templates_table();
-		fg_state_out(
+		$mail_table = AD_Schema::mail_templates_table();
+		ad_state_out(
 			(int) $wpdb->get_var(
 				$wpdb->prepare( "SELECT COUNT(*) FROM $mail_table WHERE mail_key = %s", isset( $args[0] ) ? (string) $args[0] : '' )
 			)
@@ -887,11 +887,11 @@ switch ( $command ) {
 
 	// mail-text-body <key> / mail-text-subject <key>: what is stored, untouched.
 	case 'mail-text-body':
-		fg_state_out( FG_Mail_Texts::stored( isset( $args[0] ) ? (string) $args[0] : '', 'body' ) );
+		ad_state_out( AD_Mail_Texts::stored( isset( $args[0] ) ? (string) $args[0] : '', 'body' ) );
 		break;
 
 	case 'mail-text-subject':
-		fg_state_out( FG_Mail_Texts::stored( isset( $args[0] ) ? (string) $args[0] : '', 'subject' ) );
+		ad_state_out( AD_Mail_Texts::stored( isset( $args[0] ) ? (string) $args[0] : '', 'subject' ) );
 		break;
 
 	// mail-placeholders <key>: the placeholders this version allows in this
@@ -900,13 +900,13 @@ switch ( $command ) {
 	// is correct until the message grows, and then it fails while saying nothing
 	// about which placeholder is missing.
 	case 'mail-placeholders':
-		$mail = FG_Mail_Texts::get( isset( $args[0] ) ? (string) $args[0] : '' );
+		$mail = AD_Mail_Texts::get( isset( $args[0] ) ? (string) $args[0] : '' );
 		$namen = array();
 		foreach ( isset( $mail['placeholders'] ) && is_array( $mail['placeholders'] ) ? $mail['placeholders'] : array() as $platzhalter => $erklaerung ) {
 			$namen[] = trim( (string) $platzhalter, '{}' );
 		}
 		sort( $namen );
-		fg_state_out( implode( "\n", $namen ) );
+		ad_state_out( implode( "\n", $namen ) );
 		break;
 
 	// mail-text-set <key> <subject> <body>: write without the check of the
@@ -914,22 +914,22 @@ switch ( $command ) {
 	// then goes back to an older one leaves a text behind that this version
 	// refuses; no form can build that state, so no form can be used to test it.
 	case 'mail-text-set':
-		$mail_table = FG_Schema::mail_templates_table();
-		fg_state_out( fg_mail_text_write( $mail_table, $args[0], $args[1], $args[2] ) );
+		$mail_table = AD_Schema::mail_templates_table();
+		ad_state_out( ad_mail_text_write( $mail_table, $args[0], $args[1], $args[2] ) );
 		break;
 
 	case 'mail-text-reset':
-		FG_Mail_Texts::reset( isset( $args[0] ) ? (string) $args[0] : '' );
-		fg_state_out( 'reset' );
+		AD_Mail_Texts::reset( isset( $args[0] ) ? (string) $args[0] : '' );
+		ad_state_out( 'reset' );
 		break;
 
 	case 'mail-text-notices':
-		fg_state_out( count( FG_Mail_Texts::notices() ) );
+		ad_state_out( count( AD_Mail_Texts::notices() ) );
 		break;
 
 	case 'mail-text-clear':
-		FG_Mail_Texts::clear_notices();
-		fg_state_out( 'cleared' );
+		AD_Mail_Texts::clear_notices();
+		ad_state_out( 'cleared' );
 		break;
 
 	// mail-holdback <event_id> <member_no>: put a text with a placeholder this
@@ -941,16 +941,16 @@ switch ( $command ) {
 	case 'mail-holdback':
 		global $wpdb;
 
-		$log          = $wpdb->prefix . 'fg_test_mail_log';
-		$option_vor   = (string) get_option( 'fg_test_mail_enabled', '0' );
-		$mail_table   = FG_Schema::mail_templates_table();
+		$log          = $wpdb->prefix . 'ad_test_mail_log';
+		$option_vor   = (string) get_option( 'ad_test_mail_enabled', '0' );
+		$mail_table   = AD_Schema::mail_templates_table();
 
-		update_option( 'fg_test_mail_enabled', '1', false );
-		FG_Mail_Texts::clear_notices();
+		update_option( 'ad_test_mail_enabled', '1', false );
+		AD_Mail_Texts::clear_notices();
 
-		fg_mail_text_write(
+		ad_mail_text_write(
 			$mail_table,
-			FG_Mail_Texts::RIDE_PUBLISHED,
+			AD_Mail_Texts::RIDE_PUBLISHED,
 			'Ein Platzhalter aus der Zukunft',
 			// {{Anrede}} is the greeting as a whole since version 1.15.0, so the
 			// stored text starts with it and does not put a word in front of it.
@@ -964,7 +964,7 @@ switch ( $command ) {
 		$ride = $repo->create_ride(
 			array(
 				'event_id'  => isset( $args[0] ) ? (int) $args[0] : 0,
-				'mode'      => FG_RIDE_MODE_OFFER,
+				'mode'      => AD_RIDE_MODE_OFFER,
 				'origin'    => 'Innenstadt',
 				'member_id' => $mitglied ? $mitglied->id : 0,
 			)
@@ -972,33 +972,33 @@ switch ( $command ) {
 
 		$vorher = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $log" );
 
-		$mailer = new FG_Mailer( $repo );
+		$mailer = new AD_Mailer( $repo );
 		$weg    = $mailer->send_published_confirmation(
 			$ride['id'],
 			'https://example.invalid/loeschen'
 		);
 
 		$nachher = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $log" );
-		$notizen = count( FG_Mail_Texts::notices() );
+		$notizen = count( AD_Mail_Texts::notices() );
 
 		// The wording goes back, because a row that names a placeholder of
 		// another version would stop every message of this one from going out
 		// for as long as it stands there. The notice stays: it is what the club
 		// has to see on the screen, and a command that cleaned it up would
-		// leave the caller nothing to read. FG_Mail_Texts::clear_notices() is
+		// leave the caller nothing to read. AD_Mail_Texts::clear_notices() is
 		// the way out, and the suite checks that it is.
-		FG_Mail_Texts::reset( FG_Mail_Texts::RIDE_PUBLISHED );
+		AD_Mail_Texts::reset( AD_Mail_Texts::RIDE_PUBLISHED );
 		$repo->delete_ride( $ride['id'] );
 
 		if ( '1' === $option_vor ) {
-			update_option( 'fg_test_mail_enabled', '1', false );
+			update_option( 'ad_test_mail_enabled', '1', false );
 		} else {
-			delete_option( 'fg_test_mail_enabled' );
+			delete_option( 'ad_test_mail_enabled' );
 		}
 
 		// Tab, for the same reason as in mail-anrede(): a list is joined with a
 		// comma there, and the caller has to be able to read the parts back.
-		fg_state_out( implode( "\t", array( $weg ? 'sent' : 'held-back', $vorher, $nachher, $notizen ) ) );
+		ad_state_out( implode( "\t", array( $weg ? 'sent' : 'held-back', $vorher, $nachher, $notizen ) ) );
 		break;
 
 	// mail-anrede <event_id> <creator_member_no> <asker_member_no> [geloescht]
@@ -1014,10 +1014,10 @@ switch ( $command ) {
 	case 'mail-anrede':
 		global $wpdb;
 
-		$log        = $wpdb->prefix . 'fg_test_mail_log';
-		$option_vor = (string) get_option( 'fg_test_mail_enabled', '0' );
+		$log        = $wpdb->prefix . 'ad_test_mail_log';
+		$option_vor = (string) get_option( 'ad_test_mail_enabled', '0' );
 
-		update_option( 'fg_test_mail_enabled', '1', false );
+		update_option( 'ad_test_mail_enabled', '1', false );
 
 		$ersteller = $repo->get_member_by_number( isset( $args[1] ) ? (string) $args[1] : '' );
 		$fragend   = $repo->get_member_by_number( isset( $args[2] ) ? (string) $args[2] : '' );
@@ -1026,7 +1026,7 @@ switch ( $command ) {
 		$ride = $repo->create_ride(
 			array(
 				'event_id'  => isset( $args[0] ) ? (int) $args[0] : 0,
-				'mode'      => FG_RIDE_MODE_OFFER,
+				'mode'      => AD_RIDE_MODE_OFFER,
 				'origin'    => 'Innenstadt',
 				'member_id' => $ersteller ? $ersteller->id : 0,
 			)
@@ -1036,12 +1036,12 @@ switch ( $command ) {
 			$repo->delete_member( $ersteller->id );
 		}
 
-		$mailer = new FG_Mailer( $repo );
+		$mailer = new AD_Mailer( $repo );
 		$wege   = $mailer->send_contact_notifications( $ride['id'], $fragend ? $fragend->id : 0 );
 
 		$zeilen = $wpdb->get_col( $wpdb->prepare( "SELECT mail_body FROM $log WHERE id > %d ORDER BY id ASC", $vorher_id ) );
 
-		$anrede = 'fg_state_greeting';
+		$anrede = 'ad_state_greeting';
 
 		// Two messages, creator first: send_contact_notifications() writes the
 		// creator's before the interested person's.
@@ -1057,15 +1057,15 @@ switch ( $command ) {
 		$repo->delete_ride( $ride['id'] );
 
 		if ( '1' === $option_vor ) {
-			update_option( 'fg_test_mail_enabled', '1', false );
+			update_option( 'ad_test_mail_enabled', '1', false );
 		} else {
-			delete_option( 'fg_test_mail_enabled' );
+			delete_option( 'ad_test_mail_enabled' );
 		}
 
-		// Tab, not the comma that fg_state_out() uses for a list: a greeting ends
+		// Tab, not the comma that ad_state_out() uses for a list: a greeting ends
 		// in a comma of its own, and "Hallo Greta,,Hallo Frieda,,1,1" cannot be
 		// read back without knowing in which order the parts were joined.
-		fg_state_out(
+		ad_state_out(
 			implode(
 				"\t",
 				array(
@@ -1087,10 +1087,10 @@ switch ( $command ) {
 	case 'mail-greeting':
 		global $wpdb;
 
-		$log        = $wpdb->prefix . 'fg_test_mail_log';
-		$option_vor = (string) get_option( 'fg_test_mail_enabled', '0' );
+		$log        = $wpdb->prefix . 'ad_test_mail_log';
+		$option_vor = (string) get_option( 'ad_test_mail_enabled', '0' );
 
-		update_option( 'fg_test_mail_enabled', '1', false );
+		update_option( 'ad_test_mail_enabled', '1', false );
 
 		$event_id  = isset( $args[0] ) ? (int) $args[0] : 0;
 		$member_no = isset( $args[1] ) ? (string) $args[1] : '07001';
@@ -1121,7 +1121,7 @@ switch ( $command ) {
 		$member = $repo->get_member_by_number( $member_no );
 		$created = $member ? $repo->create_registration( $event_id, $member->id, '' ) : array( 'id' => 0 );
 
-		$mailer = new FG_Mailer( $repo );
+		$mailer = new AD_Mailer( $repo );
 		$mailer->send_duty_signup( (int) $created['id'], 'https://example.invalid/abmelden' );
 
 		$zeile = (string) $wpdb->get_var( $wpdb->prepare( "SELECT mail_body FROM $log WHERE id > %d ORDER BY id ASC LIMIT 1", $vorher_id ) );
@@ -1132,7 +1132,7 @@ switch ( $command ) {
 			$zeile = "KEINE-MAIL: die Anmeldung ging nicht raus";
 		}
 
-		$greeting = fg_state_greeting( $zeile );
+		$greeting = ad_state_greeting( $zeile );
 
 		// Everything this command built is removed again, including the log row,
 		// so the count other sections read is the count they left behind.
@@ -1143,16 +1143,16 @@ switch ( $command ) {
 		}
 
 		if ( '1' === $option_vor ) {
-			update_option( 'fg_test_mail_enabled', '1', false );
+			update_option( 'ad_test_mail_enabled', '1', false );
 		} else {
-			delete_option( 'fg_test_mail_enabled' );
+			delete_option( 'ad_test_mail_enabled' );
 		}
 
-		fg_state_out( $greeting );
+		ad_state_out( $greeting );
 		break;
 
 	case 'tables':
-		fg_state_out( FG_Schema::tables_exist() ? 'present' : 'missing' );
+		ad_state_out( AD_Schema::tables_exist() ? 'present' : 'missing' );
 		break;
 
 	// list-page-path <shortcode>
@@ -1183,10 +1183,10 @@ switch ( $command ) {
 				break;
 			}
 		}
-		fg_state_out( $path );
+		ad_state_out( $path );
 		break;
 
 	default:
-		fg_state_out( 'unknown-command' );
+		ad_state_out( 'unknown-command' );
 		exit( 1 );
 }

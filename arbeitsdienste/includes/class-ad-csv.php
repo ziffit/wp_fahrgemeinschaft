@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * CSV text of the registration list of a work service.
  */
-final class FG_Csv {
+final class AD_Csv {
 
 	/**
 	 * Separator. A semicolon, because that is what a German Excel opens on a
@@ -65,11 +65,11 @@ final class FG_Csv {
 	/**
 	 * The registration list of one work service as CSV text, mark at the front.
 	 *
-	 * @param FG_Event $event         Work service the rows belong to.
-	 * @param array    $registrations Rows from FG_Repository::get_event_registrations().
+	 * @param AD_Event $event         Work service the rows belong to.
+	 * @param array    $registrations Rows from AD_Repository::get_event_registrations().
 	 * @return string
 	 */
-	public static function registrations( FG_Event $event, array $registrations ) {
+	public static function registrations( AD_Event $event, array $registrations ) {
 		// The header goes through the same writer as the rows. Writing it as the
 		// array it is would put a nested array into the list, and implode() would
 		// then write the word "Array" into the file where a column name belongs.
@@ -118,10 +118,10 @@ final class FG_Csv {
 	 *   take every person in it out of every duty they are in. These two columns
 	 *   stay in the table and do not go into a file.
 	 *
-	 * @param FG_Event $event Work service.
+	 * @param AD_Event $event Work service.
 	 * @return array<string>
 	 */
-	private static function kopf( FG_Event $event ) {
+	private static function kopf( AD_Event $event ) {
 		return array(
 			__( 'Arbeitsdienst', 'arbeitsdienste' ),
 			__( 'Datum', 'arbeitsdienste' ),

@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  * hundred and ninety-nine in the table, so a file that is refused has changed
  * nothing at all.
  */
-final class FG_Member_Import {
+final class AD_Member_Import {
 	/**
 	 * The file holds no usable row.
 	 */
@@ -125,16 +125,16 @@ final class FG_Member_Import {
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository $repository Repository.
+	 * @param AD_Repository $repository Repository.
 	 */
-	public function __construct( FG_Repository $repository ) {
+	public function __construct( AD_Repository $repository ) {
 		$this->repository = $repository;
 	}
 
@@ -269,12 +269,12 @@ final class FG_Member_Import {
 			);
 		}
 
-		if ( count( $lines ) > FG_Schema::MEMBER_IMPORT_MAX ) {
+		if ( count( $lines ) > AD_Schema::MEMBER_IMPORT_MAX ) {
 			return $this->failure(
 				self::ERROR_TOO_MANY_ROWS,
 				array(
 					'zeilen' => count( $lines ),
-					'limit'  => FG_Schema::MEMBER_IMPORT_MAX,
+					'limit'  => AD_Schema::MEMBER_IMPORT_MAX,
 				)
 			);
 		}
@@ -365,13 +365,13 @@ final class FG_Member_Import {
 			// above.
 
 			$grenzen = array(
-				'member_no'  => FG_Schema::MEMBER_NO_MAX,
-				'first_name' => FG_Schema::MEMBER_NAME_MAX,
-				'last_name'  => FG_Schema::MEMBER_NAME_MAX,
+				'member_no'  => AD_Schema::MEMBER_NO_MAX,
+				'first_name' => AD_Schema::MEMBER_NAME_MAX,
+				'last_name'  => AD_Schema::MEMBER_NAME_MAX,
 			);
 
 			if ( isset( $row['work_group'] ) ) {
-				$grenzen['work_group'] = FG_Schema::MEMBER_WORK_GROUP_MAX;
+				$grenzen['work_group'] = AD_Schema::MEMBER_WORK_GROUP_MAX;
 			}
 
 			foreach ( $grenzen as $field => $limit ) {

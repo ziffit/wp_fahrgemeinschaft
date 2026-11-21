@@ -10,11 +10,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * A work-service event.
  *
- * Replaces the former WP_Post of the `fg_arbeitsdienst` type. Only fields the
+ * Replaces the former WP_Post of the `ad_arbeitsdienst` type. Only fields the
  * plugin actually reads are exposed, so no WordPress post API can be used by
  * accident on these rows.
  */
-final class FG_Event {
+final class AD_Event {
 	/**
 	 * Row ID.
 	 *
@@ -126,7 +126,7 @@ final class FG_Event {
 /**
  * A ride, offered or searched for one event.
  */
-final class FG_Ride {
+final class AD_Ride {
 	/**
 	 * Row ID.
 	 *
@@ -150,7 +150,7 @@ final class FG_Ride {
 	 *
 	 * @var string
 	 */
-	public $status = FG_RIDE_STATUS_PUBLISHED;
+	public $status = AD_RIDE_STATUS_PUBLISHED;
 
 	/**
 	 * `offer` or `search`.
@@ -250,7 +250,7 @@ final class FG_Ride {
  * back with a changed name is the same row. The row ID is never shown to anyone
  * outside the backend.
  */
-final class FG_Member {
+final class AD_Member {
 	/**
 	 * Row ID.
 	 *
@@ -323,7 +323,7 @@ final class FG_Member {
  * database holds a unique key on both columns, so a second registration is
  * refused by the storage layer even if two visitors arrive at the same moment.
  */
-final class FG_Event_Member {
+final class AD_Event_Member {
 	/**
 	 * Row ID.
 	 *

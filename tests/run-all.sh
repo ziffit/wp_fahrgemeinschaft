@@ -64,10 +64,10 @@ if [ "${KEEP_RECORDER:-0}" = "1" ]; then
 else
 	docker exec wpdev-wordpress-1 php -r '
 	require "/var/www/html/wp-load.php";
-	delete_option( "fg_test_mail_enabled" );
-	delete_option( "fg_test_mail_fail" );
+	delete_option( "ad_test_mail_enabled" );
+	delete_option( "ad_test_mail_fail" );
 	printf(
 		"mail recorder: %s\n",
-		"1" === (string) get_option( "fg_test_mail_enabled", "0" ) ? "still active" : "off, wp_mail reaches Mailpit"
+		"1" === (string) get_option( "ad_test_mail_enabled", "0" ) ? "still active" : "off, wp_mail reaches Mailpit"
 	);'
 fi

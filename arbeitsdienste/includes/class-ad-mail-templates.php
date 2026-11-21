@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * file the one place where markup is written, and it means no arbitrary HTML
  * can be pushed into every outgoing message.
  */
-final class FG_Mail_Templates {
+final class AD_Mail_Templates {
 	/**
 	 * Read the stored settings and fill in defaults for what is not set yet.
 	 *
@@ -37,7 +37,7 @@ final class FG_Mail_Templates {
 	 * @return array{logo_attachment_id:int,footer:string}
 	 */
 	public static function get_settings() {
-		$stored = get_option( FG_SETTINGS_OPTION, array() );
+		$stored = get_option( AD_SETTINGS_OPTION, array() );
 		$stored = is_array( $stored ) ? $stored : array();
 
 		$text = static function ( $value ) {
@@ -125,7 +125,7 @@ final class FG_Mail_Templates {
 				// not a mail plugin, and it is named exactly. A prefix would also
 				// silence a real plugin whose name happens to start the same way,
 				// and a diagnostic that can be silenced by a name is not one.
-				if ( 'fg_test_mail_filter' === $funktion ) {
+				if ( 'ad_test_mail_filter' === $funktion ) {
 					continue;
 				}
 
@@ -581,7 +581,7 @@ final class FG_Mail_Templates {
 	 *
 	 * The tokens are replaced in render().
 	 */
-	const LAYOUT = <<<'FG_MAIL_LAYOUT'
+	const LAYOUT = <<<'AD_MAIL_LAYOUT'
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -792,5 +792,5 @@ final class FG_Mail_Templates {
 
 </body>
 </html>
-FG_MAIL_LAYOUT;
+AD_MAIL_LAYOUT;
 }

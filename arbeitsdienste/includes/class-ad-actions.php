@@ -17,63 +17,63 @@ defined( 'ABSPATH' ) || exit;
  * club's member administration, so it has nothing to confirm and only one way
  * back out. They share the helpers below and nothing else.
  */
-final class FG_Actions {
+final class AD_Actions {
 	/**
 	 * Transient prefix of the resend throttle, one entry per member.
 	 *
 	 * @var string
 	 */
-	const RESEND_THROTTLE = 'fg_duty_resend_';
+	const RESEND_THROTTLE = 'ad_duty_resend_';
 
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Statistics.
 	 *
-	 * @var FG_Stats
+	 * @var AD_Stats
 	 */
 	private $stats;
 
 	/**
 	 * Mailer.
 	 *
-	 * @var FG_Mailer
+	 * @var AD_Mailer
 	 */
 	private $mailer;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository|null $repository Optional repository.
-	 * @param FG_Stats|null      $stats      Optional statistics.
-	 * @param FG_Mailer|null     $mailer     Optional mailer.
+	 * @param AD_Repository|null $repository Optional repository.
+	 * @param AD_Stats|null      $stats      Optional statistics.
+	 * @param AD_Mailer|null     $mailer     Optional mailer.
 	 */
-	public function __construct( FG_Repository $repository = null, FG_Stats $stats = null, FG_Mailer $mailer = null ) {
-		$this->repository = $repository ? $repository : new FG_Repository();
-		$this->stats      = $stats ? $stats : new FG_Stats();
-		$this->mailer     = $mailer ? $mailer : new FG_Mailer( $this->repository );
+	public function __construct( AD_Repository $repository = null, AD_Stats $stats = null, AD_Mailer $mailer = null ) {
+		$this->repository = $repository ? $repository : new AD_Repository();
+		$this->stats      = $stats ? $stats : new AD_Stats();
+		$this->mailer     = $mailer ? $mailer : new AD_Mailer( $this->repository );
 
-		add_action( 'admin_post_nopriv_fg_submit_ride', array( $this, 'submit_ride' ) );
-		add_action( 'admin_post_fg_submit_ride', array( $this, 'submit_ride' ) );
-		add_action( 'admin_post_nopriv_fg_contact_ride', array( $this, 'contact_ride' ) );
-		add_action( 'admin_post_fg_contact_ride', array( $this, 'contact_ride' ) );
-		add_action( 'admin_post_nopriv_fg_process_ride_token', array( $this, 'process_ride_token' ) );
-		add_action( 'admin_post_fg_process_ride_token', array( $this, 'process_ride_token' ) );
-		add_action( 'admin_post_nopriv_fg_register_member', array( $this, 'register_member' ) );
-		add_action( 'admin_post_fg_register_member', array( $this, 'register_member' ) );
-		add_action( 'admin_post_nopriv_fg_process_duty_token', array( $this, 'process_duty_token' ) );
-		add_action( 'admin_post_fg_process_duty_token', array( $this, 'process_duty_token' ) );
-		add_action( 'admin_post_nopriv_fg_resend_duty_mails', array( $this, 'resend_duty_mails' ) );
-		add_action( 'admin_post_fg_resend_duty_mails', array( $this, 'resend_duty_mails' ) );
+		add_action( 'admin_post_nopriv_ad_submit_ride', array( $this, 'submit_ride' ) );
+		add_action( 'admin_post_ad_submit_ride', array( $this, 'submit_ride' ) );
+		add_action( 'admin_post_nopriv_ad_contact_ride', array( $this, 'contact_ride' ) );
+		add_action( 'admin_post_ad_contact_ride', array( $this, 'contact_ride' ) );
+		add_action( 'admin_post_nopriv_ad_process_ride_token', array( $this, 'process_ride_token' ) );
+		add_action( 'admin_post_ad_process_ride_token', array( $this, 'process_ride_token' ) );
+		add_action( 'admin_post_nopriv_ad_register_member', array( $this, 'register_member' ) );
+		add_action( 'admin_post_ad_register_member', array( $this, 'register_member' ) );
+		add_action( 'admin_post_nopriv_ad_process_duty_token', array( $this, 'process_duty_token' ) );
+		add_action( 'admin_post_ad_process_duty_token', array( $this, 'process_duty_token' ) );
+		add_action( 'admin_post_nopriv_ad_resend_duty_mails', array( $this, 'resend_duty_mails' ) );
+		add_action( 'admin_post_ad_resend_duty_mails', array( $this, 'resend_duty_mails' ) );
 		add_action( 'template_redirect', array( $this, 'maybe_require_https' ), -1 );
 		add_action( 'template_redirect', array( $this, 'maybe_render_action_page' ), 0 );
 		add_action( 'template_redirect', array( $this, 'maybe_render_duty_action_page' ), 0 );
-		add_action( 'fg_daily_cleanup', array( $this, 'daily_cleanup' ) );
+		add_action( 'ad_daily_cleanup', array( $this, 'daily_cleanup' ) );
 	}
 
 	/**
@@ -84,20 +84,20 @@ final class FG_Actions {
 	public function submit_ride() {
 		$this->require_post_method();
 		$this->require_https_post( 'not_created' );
-		$this->verify_nonce( 'fg_submit_nonce', 'fg_submit_ride' );
+		$this->verify_nonce( 'ad_submit_nonce', 'ad_submit_ride' );
 
-		$source = FG_Security::safe_source_url( $this->post_value( 'source_url' ) );
+		$source = AD_Security::safe_source_url( $this->post_value( 'source_url' ) );
 		$this->record_speed_signal( absint( $this->post_value( 'form_started_at' ) ) );
 		$this->stats->increment( 'publish_form_total' );
 
-		if ( ! empty( $_POST['fg_website'] ) ) {
+		if ( ! empty( $_POST['ad_website'] ) ) {
 			$this->stats->increment( 'bot_honeypot' );
-			FG_Security::redirect_with_notice( 'not_created', $source );
+			AD_Security::redirect_with_notice( 'not_created', $source );
 		}
 
-		$mode   = sanitize_key( $this->post_value( 'fg_mode' ) );
-		$ref    = sanitize_key( $this->post_value( 'fg_event_ref' ) );
-		$origin = sanitize_text_field( $this->post_value( 'fg_origin' ) );
+		$mode   = sanitize_key( $this->post_value( 'ad_mode' ) );
+		$ref    = sanitize_key( $this->post_value( 'ad_event_ref' ) );
+		$origin = sanitize_text_field( $this->post_value( 'ad_origin' ) );
 		$event  = $this->repository->get_event_by_reference( $ref );
 
 		// The form asks for the member number and the address, and both have to
@@ -106,8 +106,8 @@ final class FG_Actions {
 		// page is public, and a hint would tell a passer-by whether a guessed
 		// member number exists.
 		$member = $this->repository->find_member_for_registration(
-			$this->post_value( 'fg_member_no' ),
-			$this->post_value( 'fg_member_email' )
+			$this->post_value( 'ad_member_no' ),
+			$this->post_value( 'ad_member_email' )
 		);
 
 		if ( ! $member ) {
@@ -123,21 +123,21 @@ final class FG_Actions {
 		}
 
 		if (
-			! in_array( $mode, array( FG_RIDE_MODE_OFFER, FG_RIDE_MODE_SEARCH ), true )
+			! in_array( $mode, array( AD_RIDE_MODE_OFFER, AD_RIDE_MODE_SEARCH ), true )
 			|| ! $event
 			|| ! $this->repository->is_event_active( $event->id )
 			|| ! $member
 			|| '' === $origin
 			|| $this->string_length( $origin ) > 100
 			|| $personal_data
-			|| '1' !== $this->post_value( 'fg_consent' )
+			|| '1' !== $this->post_value( 'ad_consent' )
 		) {
-			FG_Security::redirect_with_notice( 'not_created', $source );
+			AD_Security::redirect_with_notice( 'not_created', $source );
 		}
 
 		if ( ! $this->repository->is_event_participant( $event->id, $member->id ) ) {
 			$this->stats->increment( 'publish_invalid_email' );
-			FG_Security::redirect_with_notice( 'not_created', $source );
+			AD_Security::redirect_with_notice( 'not_created', $source );
 		}
 
 		$this->stats->increment( 'publish_valid_email' );
@@ -153,7 +153,7 @@ final class FG_Actions {
 		);
 
 		if ( ! $ride['id'] ) {
-			FG_Security::redirect_with_notice( 'not_created', $source );
+			AD_Security::redirect_with_notice( 'not_created', $source );
 		}
 
 		$ride_id    = $ride['id'];
@@ -170,11 +170,11 @@ final class FG_Actions {
 		if ( ! $this->mailer->send_published_confirmation( $ride_id, $delete_url ) ) {
 			$this->repository->delete_ride( $ride_id );
 			$this->stats->increment( 'mail_send_failed' );
-			FG_Security::redirect_with_notice( 'email_failed', $source );
+			AD_Security::redirect_with_notice( 'email_failed', $source );
 		}
 
 		$this->stats->increment( 'publish_published' );
-		FG_Security::redirect_with_notice( 'published', $source );
+		AD_Security::redirect_with_notice( 'published', $source );
 	}
 
 	/**
@@ -185,15 +185,15 @@ final class FG_Actions {
 	public function contact_ride() {
 		$this->require_post_method();
 		$this->require_https_post( 'contact_received' );
-		$this->verify_nonce( 'fg_contact_nonce', 'fg_contact_ride' );
+		$this->verify_nonce( 'ad_contact_nonce', 'ad_contact_ride' );
 
-		$source = FG_Security::safe_source_url( $this->post_value( 'source_url' ) );
+		$source = AD_Security::safe_source_url( $this->post_value( 'source_url' ) );
 		$this->record_speed_signal( absint( $this->post_value( 'form_started_at' ) ) );
 		$this->stats->increment( 'contact_total' );
 
-		if ( ! empty( $_POST['fg_website'] ) ) {
+		if ( ! empty( $_POST['ad_website'] ) ) {
 			$this->stats->increment( 'bot_honeypot' );
-			FG_Security::redirect_with_notice( 'contact_received', $source );
+			AD_Security::redirect_with_notice( 'contact_received', $source );
 		}
 
 		$ref   = sanitize_key( $this->post_value( 'ride_ref' ) );
@@ -217,13 +217,13 @@ final class FG_Actions {
 		// from the member list, and that a member writing to their own entry is
 		// caught by comparing two row IDs rather than two strings.
 		$asker = $this->repository->find_member_for_registration(
-			$this->post_value( 'fg_contact_member_no' ),
-			$this->post_value( 'fg_contact_email' )
+			$this->post_value( 'ad_contact_member_no' ),
+			$this->post_value( 'ad_contact_email' )
 		);
 
 		if ( ! $ride_visible || ! $asker || ! $this->repository->is_event_participant( $ride->event_id, $asker->id ) ) {
 			$this->stats->increment( 'contact_invalid_email' );
-			FG_Security::redirect_with_notice( 'contact_received', $source );
+			AD_Security::redirect_with_notice( 'contact_received', $source );
 		}
 
 		$creator_email = $this->repository->get_ride_contact_email( $ride, $owner );
@@ -232,7 +232,7 @@ final class FG_Actions {
 			|| $asker->id === $ride->member_id
 			|| ! $this->repository->is_event_participant( $ride->event_id, $ride->member_id )
 		) {
-			FG_Security::redirect_with_notice( 'contact_received', $source );
+			AD_Security::redirect_with_notice( 'contact_received', $source );
 		}
 
 		$this->stats->increment( 'contact_valid_email' );
@@ -249,7 +249,7 @@ final class FG_Actions {
 			$this->stats->increment( 'mail_send_failed' );
 		}
 
-		FG_Security::redirect_with_notice( 'contact_received', $source );
+		AD_Security::redirect_with_notice( 'contact_received', $source );
 	}
 
 	/**
@@ -267,11 +267,11 @@ final class FG_Actions {
 			return;
 		}
 
-		if ( ! FG_Security::site_uses_https() ) {
+		if ( ! AD_Security::site_uses_https() ) {
 			return;
 		}
 
-		$is_action_page = 'view' === $this->query_value( 'fg_ride_action' );
+		$is_action_page = 'view' === $this->query_value( 'ad_ride_action' );
 		$post           = get_post();
 		// Only the ride list and the status form are upgraded. The duty list is a
 		// list first: a member reads it on a phone, and the club runs its site
@@ -319,7 +319,7 @@ final class FG_Actions {
 	 * @return void
 	 */
 	public function maybe_render_action_page() {
-		if ( 'view' !== $this->query_value( 'fg_ride_action' ) ) {
+		if ( 'view' !== $this->query_value( 'ad_ride_action' ) ) {
 			return;
 		}
 
@@ -329,7 +329,7 @@ final class FG_Actions {
 		$ride      = $this->repository->get_ride_by_reference( $reference );
 
 		if ( ! $ride || ! $this->valid_token_action( $ride, $intent, $token ) ) {
-			FG_Security::render_standalone_page(
+			AD_Security::render_standalone_page(
 				__( 'Link nicht gültig', 'arbeitsdienste' ),
 				'<h1>' . esc_html__( 'Link nicht gültig', 'arbeitsdienste' ) . '</h1>'
 				. '<p>' . esc_html__( 'Dieser Link ist abgelaufen, wurde bereits verwendet oder ist nicht korrekt.', 'arbeitsdienste' ) . '</p>'
@@ -365,7 +365,7 @@ final class FG_Actions {
 		$body .= '</dl>';
 		$body .= '<p><strong>' . esc_html__( 'Die E-Mail-Adresse des Mitglieds steht nicht auf dieser Seite.', 'arbeitsdienste' ) . '</strong></p>';
 		$body .= '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">';
-		$body .= '<input type="hidden" name="action" value="fg_process_ride_token">';
+		$body .= '<input type="hidden" name="action" value="ad_process_ride_token">';
 		$body .= '<input type="hidden" name="ride_ref" value="' . esc_attr( $data['public_ref'] ) . '">';
 		$body .= '<input type="hidden" name="intent" value="' . esc_attr( $intent ) . '">';
 		$body .= '<input type="hidden" name="token" value="' . esc_attr( $token ) . '">';
@@ -373,7 +373,7 @@ final class FG_Actions {
 		$body .= '<div class="actions"><button type="submit" class="secondary">' . esc_html__( 'Endgültig löschen', 'arbeitsdienste' ) . '</button></div>';
 		$body .= '</form>';
 
-		FG_Security::render_standalone_page( __( 'Fahrgemeinschaft löschen', 'arbeitsdienste' ), $body );
+		AD_Security::render_standalone_page( __( 'Fahrgemeinschaft löschen', 'arbeitsdienste' ), $body );
 	}
 
 	/**
@@ -397,11 +397,11 @@ final class FG_Actions {
 		// brings a new one, and telling the visitor to contact the club for that
 		// would be advice that is wrong and expensive.
 		if ( ! $ride || ! $this->valid_token_action( $ride, $intent, $token ) ) {
-			FG_Security::redirect_with_notice( 'invalid_token', $source );
+			AD_Security::redirect_with_notice( 'invalid_token', $source );
 		}
 
 		if ( ! $this->valid_token_form_nonce( $intent, $token, $this->post_value( 'token_nonce' ) ) ) {
-			FG_Security::redirect_with_notice( 'form_expired', $source );
+			AD_Security::redirect_with_notice( 'form_expired', $source );
 		}
 
 		// The token is claimed before the row is touched, so two parallel clicks
@@ -409,12 +409,12 @@ final class FG_Actions {
 		// request that lost the race finds the ride gone and is refused, which is
 		// the same answer as an invalid link.
 		if ( ! $this->claim_delete_token( $ride, $token ) ) {
-			FG_Security::redirect_with_notice( 'invalid_token', $source );
+			AD_Security::redirect_with_notice( 'invalid_token', $source );
 		}
 
 		$this->stats->increment( 'publish_deleted' );
 		$this->repository->delete_ride( $ride->id );
-		FG_Security::redirect_with_notice( 'deleted', $source );
+		AD_Security::redirect_with_notice( 'deleted', $source );
 	}
 
 	/**
@@ -437,27 +437,27 @@ final class FG_Actions {
 	public function register_member() {
 		$this->require_post_method();
 		$this->require_https_post( 'not_registered' );
-		$this->verify_nonce( 'fg_register_nonce', 'fg_register_member' );
+		$this->verify_nonce( 'ad_register_nonce', 'ad_register_member' );
 
-		$source = FG_Security::safe_source_url( $this->post_value( 'source_url' ) );
+		$source = AD_Security::safe_source_url( $this->post_value( 'source_url' ) );
 		$this->record_speed_signal( absint( $this->post_value( 'form_started_at' ) ) );
 		$this->stats->increment( 'signup_total' );
 
-		if ( ! empty( $_POST['fg_website'] ) ) {
+		if ( ! empty( $_POST['ad_website'] ) ) {
 			$this->stats->increment( 'bot_honeypot' );
-			FG_Security::redirect_with_notice( 'not_registered', $source );
+			AD_Security::redirect_with_notice( 'not_registered', $source );
 		}
 
-		$ref    = sanitize_key( $this->post_value( 'fg_event_ref' ) );
+		$ref    = sanitize_key( $this->post_value( 'ad_event_ref' ) );
 		$event  = $this->repository->get_event_by_reference( $ref );
 		$member = $this->repository->find_member_for_registration(
-			$this->post_value( 'fg_member_no' ),
-			$this->post_value( 'fg_member_email' )
+			$this->post_value( 'ad_member_no' ),
+			$this->post_value( 'ad_member_email' )
 		);
 
 		if ( ! $event || ! $this->repository->is_event_active( $event->id ) || ! $member ) {
 			$this->stats->increment( 'signup_invalid' );
-			FG_Security::redirect_with_notice( 'not_registered', $source );
+			AD_Security::redirect_with_notice( 'not_registered', $source );
 		}
 
 		// A member who is already in the list is told so and nothing is written.
@@ -465,7 +465,7 @@ final class FG_Actions {
 		// unregistration links in one inbox, and only the newer link would work.
 		if ( $this->repository->has_registration( $event->id, $member->id ) ) {
 			$this->stats->increment( 'signup_repeat' );
-			FG_Security::redirect_with_notice( 'already_registered', $source );
+			AD_Security::redirect_with_notice( 'already_registered', $source );
 		}
 
 		// The places are counted again here and not only on the page. Two members
@@ -477,7 +477,7 @@ final class FG_Actions {
 			// about the duty. The card on the page draws that distinction too, and a
 			// refusal that contradicted the card would leave the member reading
 			// "vollständig belegt" about a duty nobody ever asked anybody for.
-			FG_Security::redirect_with_notice(
+			AD_Security::redirect_with_notice(
 				$event->demand > 0 ? 'duty_full' : 'no_demand',
 				$source
 			);
@@ -491,7 +491,7 @@ final class FG_Actions {
 			// button twice, or the storage refused it. Both mean the same thing to
 			// the visitor, and neither has to be explained on a public page.
 			$this->stats->increment( 'signup_repeat' );
-			FG_Security::redirect_with_notice( 'already_registered', $source );
+			AD_Security::redirect_with_notice( 'already_registered', $source );
 		}
 
 		$unregister_url = $this->duty_action_url( $registration['public_ref'], $registration['unregister_token'] );
@@ -504,11 +504,11 @@ final class FG_Actions {
 			// registered" to somebody who never got a message.
 			$this->repository->delete_registration_by_pair( $event->id, $member->id );
 			$this->stats->increment( 'mail_send_failed' );
-			FG_Security::redirect_with_notice( 'email_failed', $source );
+			AD_Security::redirect_with_notice( 'email_failed', $source );
 		}
 
 		$this->stats->increment( 'signup_created' );
-		FG_Security::redirect_with_notice( 'registered', $source );
+		AD_Security::redirect_with_notice( 'registered', $source );
 	}
 
 	/**
@@ -522,7 +522,7 @@ final class FG_Actions {
 	 * @return void
 	 */
 	public function maybe_render_duty_action_page() {
-		if ( 'view' !== $this->query_value( 'fg_duty_action' ) ) {
+		if ( 'view' !== $this->query_value( 'ad_duty_action' ) ) {
 			return;
 		}
 
@@ -541,7 +541,7 @@ final class FG_Actions {
 			|| ! $event
 			|| ! $this->repository->valid_unregister_token( $registration, $token )
 		) {
-			FG_Security::render_standalone_page(
+			AD_Security::render_standalone_page(
 				__( 'Link nicht gültig', 'arbeitsdienste' ),
 				'<h1>' . esc_html__( 'Link nicht gültig', 'arbeitsdienste' ) . '</h1>'
 				. '<p>' . esc_html__( 'Dieser Link ist abgelaufen, wurde bereits verwendet oder ist nicht korrekt.', 'arbeitsdienste' ) . '</p>'
@@ -558,7 +558,7 @@ final class FG_Actions {
 		$body  .= '<dt>' . esc_html__( 'Mitgliedsnummer', 'arbeitsdienste' ) . '</dt><dd>' . esc_html( $member->member_no ) . '</dd>';
 		$body  .= '</dl>';
 		$body  .= '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">';
-		$body  .= '<input type="hidden" name="action" value="fg_process_duty_token">';
+		$body  .= '<input type="hidden" name="action" value="ad_process_duty_token">';
 		$body  .= '<input type="hidden" name="source_url" value="' . esc_attr( $this->repository->get_registration_source_url( $registration ) ) . '">';
 		$body  .= '<input type="hidden" name="signup_ref" value="' . esc_attr( $reference ) . '">';
 		$body  .= '<input type="hidden" name="intent" value="' . esc_attr( $intent ) . '">';
@@ -567,7 +567,7 @@ final class FG_Actions {
 		$body  .= '<div class="actions"><button type="submit" class="secondary">' . esc_html__( 'Anmeldung löschen', 'arbeitsdienste' ) . '</button></div>';
 		$body  .= '</form>';
 
-		FG_Security::render_standalone_page( $heading, $body );
+		AD_Security::render_standalone_page( $heading, $body );
 	}
 
 	/**
@@ -583,7 +583,7 @@ final class FG_Actions {
 		$this->require_post_method();
 		$this->require_https_post( 'invalid_token' );
 
-		$source       = FG_Security::safe_source_url( $this->post_value( 'source_url' ) );
+		$source       = AD_Security::safe_source_url( $this->post_value( 'source_url' ) );
 		$reference    = sanitize_key( $this->post_value( 'signup_ref' ) );
 		$intent       = sanitize_key( $this->post_value( 'intent' ) );
 		$token        = sanitize_text_field( $this->post_value( 'token' ) );
@@ -597,11 +597,11 @@ final class FG_Actions {
 			|| ! $registration
 			|| ! $this->repository->valid_unregister_token( $registration, $token )
 		) {
-			FG_Security::redirect_with_notice( 'invalid_token', $source );
+			AD_Security::redirect_with_notice( 'invalid_token', $source );
 		}
 
 		if ( ! $this->valid_token_form_nonce( $intent, $token, $this->post_value( 'token_nonce' ) ) ) {
-			FG_Security::redirect_with_notice( 'form_expired', $source );
+			AD_Security::redirect_with_notice( 'form_expired', $source );
 		}
 
 		// Member and duty are read before the row goes, because the row is the
@@ -611,7 +611,7 @@ final class FG_Actions {
 		$event  = $this->repository->get_event( $registration->event_id );
 
 		if ( ! $this->repository->delete_registration_with_token( $registration->id, $token ) ) {
-			FG_Security::redirect_with_notice( 'invalid_token', $source );
+			AD_Security::redirect_with_notice( 'invalid_token', $source );
 		}
 
 		$this->stats->increment( 'signup_unregistered' );
@@ -628,7 +628,7 @@ final class FG_Actions {
 			$this->stats->increment( 'duty_removed_mail' );
 		}
 
-		FG_Security::redirect_with_notice( 'unregistered', $source );
+		AD_Security::redirect_with_notice( 'unregistered', $source );
 	}
 
 	/**
@@ -665,24 +665,24 @@ final class FG_Actions {
 	public function resend_duty_mails() {
 		$this->require_post_method();
 		$this->require_https_post( 'form_expired' );
-		$this->verify_nonce( 'fg_resend_nonce', 'fg_resend_duty_mails' );
+		$this->verify_nonce( 'ad_resend_nonce', 'ad_resend_duty_mails' );
 
-		$source = FG_Security::safe_source_url( $this->post_value( 'source_url' ) );
+		$source = AD_Security::safe_source_url( $this->post_value( 'source_url' ) );
 		$this->record_speed_signal( absint( $this->post_value( 'form_started_at' ) ) );
 		$this->stats->increment( 'status_total' );
 
-		if ( ! empty( $_POST['fg_website'] ) ) {
+		if ( ! empty( $_POST['ad_website'] ) ) {
 			$this->stats->increment( 'bot_honeypot' );
-			FG_Security::redirect_with_notice( 'duty_none', $source );
+			AD_Security::redirect_with_notice( 'duty_none', $source );
 		}
 
 		$member = $this->repository->find_member_for_registration(
-			$this->post_value( 'fg_status_member_no' ),
-			$this->post_value( 'fg_status_member_email' )
+			$this->post_value( 'ad_status_member_no' ),
+			$this->post_value( 'ad_status_member_email' )
 		);
 
 		if ( ! $member ) {
-			FG_Security::redirect_with_notice( 'duty_none', $source );
+			AD_Security::redirect_with_notice( 'duty_none', $source );
 		}
 
 		// The throttle stands after the lookup and before the first send, so a
@@ -690,7 +690,7 @@ final class FG_Actions {
 		// the table of transients either.
 		if ( get_transient( self::RESEND_THROTTLE . $member->id ) ) {
 			$this->stats->increment( 'status_throttled' );
-			FG_Security::redirect_with_notice( 'duty_mail_wait', $source );
+			AD_Security::redirect_with_notice( 'duty_mail_wait', $source );
 		}
 
 		// The upcoming duties are the ones the public list shows, and the rule
@@ -728,20 +728,20 @@ final class FG_Actions {
 		}
 
 		if ( 0 === $found ) {
-			FG_Security::redirect_with_notice( 'duty_none', $source );
+			AD_Security::redirect_with_notice( 'duty_none', $source );
 		}
 
 		// A mail that could not be handed over is said, and it is the one case
 		// where the answer may not be the friendly one: the member would
 		// otherwise wait for a message that is not coming.
 		if ( 0 === $sent ) {
-			FG_Security::redirect_with_notice( 'duty_mail_failed', $source );
+			AD_Security::redirect_with_notice( 'duty_mail_failed', $source );
 		}
 
 		set_transient( self::RESEND_THROTTLE . $member->id, 1, MINUTE_IN_SECONDS );
 		$this->stats->increment( 'status_mails_resent', $sent );
 
-		FG_Security::redirect_with_notice( 1 === $sent ? 'duty_mail_resent' : 'duty_mails_resent', $source );
+		AD_Security::redirect_with_notice( 1 === $sent ? 'duty_mail_resent' : 'duty_mails_resent', $source );
 	}
 
 	/**
@@ -771,7 +771,7 @@ final class FG_Actions {
 
 		$this->stats->cleanup();
 
-		update_option( FG_CLEANUP_OPTION, (string) time(), false );
+		update_option( AD_CLEANUP_OPTION, (string) time(), false );
 	}
 
 	/**
@@ -788,7 +788,7 @@ final class FG_Actions {
 	private function verify_nonce( $field, $action ) {
 		$nonce = $this->post_value( $field );
 		if ( '' === $nonce || ! wp_verify_nonce( $nonce, $action ) ) {
-			FG_Security::redirect_with_notice( 'form_expired', $this->post_value( 'source_url' ) );
+			AD_Security::redirect_with_notice( 'form_expired', $this->post_value( 'source_url' ) );
 		}
 	}
 
@@ -836,15 +836,15 @@ final class FG_Actions {
 			return;
 		}
 
-		if ( ! FG_Security::site_uses_https() ) {
+		if ( ! AD_Security::site_uses_https() ) {
 			return;
 		}
 
-		$source = FG_Security::safe_source_url( $this->post_value( 'source_url' ) );
+		$source = AD_Security::safe_source_url( $this->post_value( 'source_url' ) );
 		$target = set_url_scheme( $source, 'https' );
-		$target = remove_query_arg( array( 'fg_notice', 'fg_message' ), $target );
-		$target = add_query_arg( 'fg_notice', sanitize_key( $notice ), explode( '#', $target )[0] );
-		$target .= '#' . FG_NOTICE_ANCHOR;
+		$target = remove_query_arg( array( 'ad_notice', 'ad_message' ), $target );
+		$target = add_query_arg( 'ad_notice', sanitize_key( $notice ), explode( '#', $target )[0] );
+		$target .= '#' . AD_NOTICE_ANCHOR;
 		wp_safe_redirect( $target, 301 );
 		exit;
 	}
@@ -912,7 +912,7 @@ final class FG_Actions {
 	 */
 	private function token_definition( $intent ) {
 		$map = array(
-			'delete' => array( FG_RIDE_STATUS_PUBLISHED, 'delete_hash', 'delete_expires' ),
+			'delete' => array( AD_RIDE_STATUS_PUBLISHED, 'delete_hash', 'delete_expires' ),
 		);
 
 		return isset( $map[ $intent ] ) ? $map[ $intent ] : null;
@@ -921,7 +921,7 @@ final class FG_Actions {
 	/**
 	 * Validate a token and ensure it matches the current ride state.
 	 *
-	 * @param FG_Ride $ride   Ride record.
+	 * @param AD_Ride $ride   Ride record.
 	 * @param string  $intent Action intent.
 	 * @param string  $token  Raw token.
 	 * @return bool
@@ -929,12 +929,12 @@ final class FG_Actions {
 	private function valid_token_action( $ride, $intent, $token ) {
 		$definition = $this->token_definition( $intent );
 
-		if ( ! $definition || ! $ride instanceof FG_Ride || $ride->status !== $definition[0] ) {
+		if ( ! $definition || ! $ride instanceof AD_Ride || $ride->status !== $definition[0] ) {
 			return false;
 		}
 
 		return $definition[2] >= time()
-			&& FG_Security::token_valid( $ride->{$definition[1]}, $token );
+			&& AD_Security::token_valid( $ride->{$definition[1]}, $token );
 	}
 
 	/**
@@ -950,12 +950,12 @@ final class FG_Actions {
 	 * undone, and a competing deletion needs no repair — the row is gone either
 	 * way.
 	 *
-	 * @param FG_Ride $ride  Ride record.
+	 * @param AD_Ride $ride  Ride record.
 	 * @param string  $token Raw token.
 	 * @return bool
 	 */
 	private function claim_delete_token( $ride, $token ) {
-		if ( ! $ride instanceof FG_Ride ) {
+		if ( ! $ride instanceof AD_Ride ) {
 			return false;
 		}
 
@@ -963,7 +963,7 @@ final class FG_Actions {
 			$ride->id,
 			'delete_hash',
 			'delete_expires',
-			FG_Security::hash_token( $token )
+			AD_Security::hash_token( $token )
 		);
 
 		return $claimed && null !== $this->repository->get_ride( $ride->id );
@@ -980,7 +980,7 @@ final class FG_Actions {
 	private function action_url( $reference, $intent, $token ) {
 		return add_query_arg(
 			array(
-				'fg_ride_action' => 'view',
+				'ad_ride_action' => 'view',
 				'ride_ref'       => $reference,
 				'intent'         => $intent,
 				'token'          => $token,
@@ -1003,7 +1003,7 @@ final class FG_Actions {
 	private function duty_action_url( $reference, $token ) {
 		return add_query_arg(
 			array(
-				'fg_duty_action' => 'view',
+				'ad_duty_action' => 'view',
 				'signup_ref'     => $reference,
 				'intent'         => 'unregister',
 				'token'          => $token,

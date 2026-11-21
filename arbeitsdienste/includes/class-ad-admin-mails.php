@@ -15,20 +15,20 @@ defined( 'ABSPATH' ) || exit;
  * club asks first is "which of these five mails am I looking at", and a column
  * of five long textareas answers a different question.
  *
- * The wording is stored per message in `fg_mail_templates`; the defaults live
- * in FG_Mail_Texts and come back when a row is deleted. That is why the
+ * The wording is stored per message in `ad_mail_templates`; the defaults live
+ * in AD_Mail_Texts and come back when a row is deleted. That is why the
  * "back to the default" button deletes a row instead of writing the default
  * text into it: a club that changes a message twice wants the wording of the
  * version it runs, not the wording of the version it edited with.
  */
-final class FG_Admin_Mails {
+final class AD_Admin_Mails {
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		add_action( 'admin_post_fg_save_mail', array( $this, 'save' ) );
-		add_action( 'admin_post_fg_reset_mail', array( $this, 'reset' ) );
-		add_action( 'admin_post_fg_mail_text_preview', array( $this, 'preview' ) );
+		add_action( 'admin_post_ad_save_mail', array( $this, 'save' ) );
+		add_action( 'admin_post_ad_reset_mail', array( $this, 'reset' ) );
+		add_action( 'admin_post_ad_mail_text_preview', array( $this, 'preview' ) );
 	}
 
 	/**
@@ -41,9 +41,9 @@ final class FG_Admin_Mails {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$keys    = FG_Mail_Texts::keys();
+		$keys    = AD_Mail_Texts::keys();
 		$gewaehlt = $this->requested_mail( $keys );
-		$mail    = $gewaehlt ? FG_Mail_Texts::get( $gewaehlt ) : null;
+		$mail    = $gewaehlt ? AD_Mail_Texts::get( $gewaehlt ) : null;
 		$getippt = $gewaehlt ? $this->typed( $gewaehlt ) : array(
 			'subject' => '',
 			'body'    => '',
@@ -55,7 +55,7 @@ final class FG_Admin_Mails {
 			<?php // The same note as on the settings screen, and on the screen that
 			// holds the previews: this is where a club looks at what it sends, and a
 			// mail plugin in charge is not something a preview can show. ?>
-			<?php $handler = FG_Mail_Templates::foreign_mail_handler(); ?>
+			<?php $handler = AD_Mail_Templates::foreign_mail_handler(); ?>
 			<?php if ( '' !== $handler ) : ?>
 				<div class="notice notice-warning">
 					<p>
@@ -86,10 +86,10 @@ final class FG_Admin_Mails {
 				<tbody>
 					<?php foreach ( $keys as $key ) : ?>
 						<?php
-						$eintrag = FG_Mail_Texts::get( $key );
+						$eintrag = AD_Mail_Texts::get( $key );
 						$url     = add_query_arg(
 							array(
-								'page' => FG_MAILS_PAGE_SLUG,
+								'page' => AD_MAILS_PAGE_SLUG,
 								'mail' => $key,
 							),
 							admin_url( 'admin.php' )
@@ -115,7 +115,7 @@ final class FG_Admin_Mails {
 								<?php endif; ?>
 							</td>
 							<td>
-								<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=fg_mail_text_preview&mail=' . $key ), 'fg_mail_text_preview_' . $key ) ); ?>" target="_blank" rel="noopener">
+								<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ad_mail_text_preview&mail=' . $key ), 'ad_mail_text_preview_' . $key ) ); ?>" target="_blank" rel="noopener">
 									<?php esc_html_e( 'ansehen', 'arbeitsdienste' ); ?>
 								</a>
 							</td>
@@ -130,22 +130,22 @@ final class FG_Admin_Mails {
 				<h2><?php echo esc_html( $mail['label'] ); ?></h2>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="fg_save_mail">
+					<input type="hidden" name="action" value="ad_save_mail">
 					<input type="hidden" name="mail" value="<?php echo esc_attr( $gewaehlt ); ?>">
-					<?php wp_nonce_field( 'fg_save_mail', 'fg_mail_nonce' ); ?>
+					<?php wp_nonce_field( 'ad_save_mail', 'ad_mail_nonce' ); ?>
 
 					<table class="form-table" role="presentation">
 						<tr>
-							<th scope="row"><label for="fg-mail-subject"><?php esc_html_e( 'Betreff', 'arbeitsdienste' ); ?></label></th>
+							<th scope="row"><label for="ad-mail-subject"><?php esc_html_e( 'Betreff', 'arbeitsdienste' ); ?></label></th>
 							<td>
-								<input type="text" id="fg-mail-subject" name="fg_mail_subject" class="large-text" value="<?php echo esc_attr( '' !== $getippt['subject'] ? $getippt['subject'] : $mail['subject'] ); ?>" maxlength="200" required>
+								<input type="text" id="ad-mail-subject" name="ad_mail_subject" class="large-text" value="<?php echo esc_attr( '' !== $getippt['subject'] ? $getippt['subject'] : $mail['subject'] ); ?>" maxlength="200" required>
 								<span class="description"><?php esc_html_e( 'Erscheint im Postfach des Empfängers. Ein Betreff mit Platzhalter wird vor dem Versand eingesetzt.', 'arbeitsdienste' ); ?></span>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="fg-mail-body"><?php esc_html_e( 'Text', 'arbeitsdienste' ); ?></label></th>
+							<th scope="row"><label for="ad-mail-body"><?php esc_html_e( 'Text', 'arbeitsdienste' ); ?></label></th>
 							<td>
-								<textarea id="fg-mail-body" name="fg_mail_body" rows="18" class="large-text" required><?php echo esc_textarea( '' !== $getippt['body'] ? $getippt['body'] : $mail['body'] ); ?></textarea>
+								<textarea id="ad-mail-body" name="ad_mail_body" rows="18" class="large-text" required><?php echo esc_textarea( '' !== $getippt['body'] ? $getippt['body'] : $mail['body'] ); ?></textarea>
 								<p class="description">
 									<?php esc_html_e( 'Der Text steht unverändert als reiner Text in der ersten Alternative der Nachricht; das Layout mit Logo und Fußzeile kommt als zweite dazu. Zeilenumbrüche bleiben Zeilenumbrüche, eine Leerzeile trennt die Abschnitte.', 'arbeitsdienste' ); ?>
 								</p>
@@ -154,7 +154,7 @@ final class FG_Admin_Mails {
 								<p class="description"><?php esc_html_e( 'Ein Klick setzt den Platzhalter an die Stelle, an der der Cursor im Textfeld steht. Ohne JavaScript lässt er sich von Hand eintippen; die Liste unten steht auch dann da.', 'arbeitsdienste' ); ?></p>
 								<p>
 									<?php foreach ( $mail['placeholders'] as $platzhalter => $beschreibung ) : ?>
-										<button type="button" class="button fg-mail-insert" data-placeholder="<?php echo esc_attr( $platzhalter ); ?>" data-target="fg-mail-body"><?php echo esc_html( $platzhalter ); ?></button>
+										<button type="button" class="button ad-mail-insert" data-placeholder="<?php echo esc_attr( $platzhalter ); ?>" data-target="ad-mail-body"><?php echo esc_html( $platzhalter ); ?></button>
 									<?php endforeach; ?>
 								</p>
 								<table class="widefat striped">
@@ -197,9 +197,9 @@ final class FG_Admin_Mails {
 
 				<?php if ( $mail['changed'] ) : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm(<?php echo esc_js( __( 'Den Text wirklich auf den Standard zurücksetzen? Die eigene Fassung geht verloren.', 'arbeitsdienste' ) ); ?>);">
-						<input type="hidden" name="action" value="fg_reset_mail">
+						<input type="hidden" name="action" value="ad_reset_mail">
 						<input type="hidden" name="mail" value="<?php echo esc_attr( $gewaehlt ); ?>">
-						<?php wp_nonce_field( 'fg_reset_mail', 'fg_mail_reset_nonce' ); ?>
+						<?php wp_nonce_field( 'ad_reset_mail', 'ad_mail_reset_nonce' ); ?>
 						<?php submit_button( __( 'Auf Standard zurücksetzen', 'arbeitsdienste' ), 'secondary', 'submit', false ); ?>
 					</form>
 				<?php endif; ?>
@@ -218,13 +218,13 @@ final class FG_Admin_Mails {
 	 * @return void
 	 */
 	private function render_hold_back() {
-		$notizen = FG_Mail_Texts::notices();
+		$notizen = AD_Mail_Texts::notices();
 
 		if ( ! $notizen ) {
 			return;
 		}
 
-		echo '<div class="notice notice-error fg-mail-meldung"><p><strong>';
+		echo '<div class="notice notice-error ad-mail-meldung"><p><strong>';
 		esc_html_e( 'Mindestens eine E-Mail ist nicht angekommen:', 'arbeitsdienste' );
 		echo '</strong></p><ul style="list-style:disc;margin-left:2em">';
 
@@ -295,7 +295,7 @@ final class FG_Admin_Mails {
 	 * @return string
 	 */
 	private function typed_key( $key ) {
-		return 'fg_mail_typed_' . get_current_user_id() . '_' . $key;
+		return 'ad_mail_typed_' . get_current_user_id() . '_' . $key;
 	}
 
 	/**
@@ -327,26 +327,26 @@ final class FG_Admin_Mails {
 			wp_die( esc_html__( 'Du hast keine Berechtigung, die E-Mails zu ändern.', 'arbeitsdienste' ) );
 		}
 
-		check_admin_referer( 'fg_save_mail', 'fg_mail_nonce' );
+		check_admin_referer( 'ad_save_mail', 'ad_mail_nonce' );
 
 		$key     = isset( $_POST['mail'] ) ? sanitize_key( wp_unslash( $_POST['mail'] ) ) : '';
-		$erlaubt = FG_Mail_Texts::keys();
+		$erlaubt = AD_Mail_Texts::keys();
 
 		if ( ! in_array( $key, $erlaubt, true ) ) {
-			FG_Admin::store_notice( __( 'Diese E-Mail gibt es nicht. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Diese E-Mail gibt es nicht. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back();
 		}
 
-		$subject = $this->post_text( 'fg_mail_subject' );
-		$body    = $this->post_text( 'fg_mail_body' );
+		$subject = $this->post_text( 'ad_mail_subject' );
+		$body    = $this->post_text( 'ad_mail_body' );
 
 		// 1) The wording, checked. The sentence of the check says "not saved", and
 		//    that is still what happens — it is now also true that nothing was sent.
-		$ungueltig = FG_Mail_Texts::validate( $key, $subject, $body );
+		$ungueltig = AD_Mail_Texts::validate( $key, $subject, $body );
 
 		if ( true !== $ungueltig ) {
 			$this->keep_typed( $key, $subject, $body );
-			FG_Admin::store_notice( $ungueltig, 'error' );
+			AD_Admin::store_notice( $ungueltig, 'error' );
 			$this->redirect_back( $key );
 		}
 
@@ -357,7 +357,7 @@ final class FG_Admin_Mails {
 
 		if ( '' === trim( $empfaenger ) ) {
 			$this->keep_typed( $key, $subject, $body );
-			FG_Admin::store_notice(
+			AD_Admin::store_notice(
 				__( 'Dein WordPress-Konto hat keine E-Mail-Adresse, und an wen der Testversand gehen sollte, weiß niemand. Es wurde nichts gespeichert.', 'arbeitsdienste' ),
 				'error'
 			);
@@ -367,19 +367,19 @@ final class FG_Admin_Mails {
 		// 3) The send, out of the wording that is on the screen and not out of the
 		//    stored one, with the values of the preview. A test send out of the stored
 		//    wording would show the club the letter it already has.
-		$nachricht = FG_Mail_Texts::test_message( $key, $subject, $body );
+		$nachricht = AD_Mail_Texts::test_message( $key, $subject, $body );
 
 		if ( false === $nachricht ) {
 			$this->keep_typed( $key, $subject, $body );
-			FG_Admin::store_notice( __( 'Der Text nennt einen Platzhalter, den diese E-Mail nicht kennt. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Der Text nennt einen Platzhalter, den diese E-Mail nicht kennt. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $key );
 		}
 
-		$mailer = new FG_Mailer( new FG_Repository() );
+		$mailer = new AD_Mailer( new AD_Repository() );
 
 		if ( ! $mailer->send_test( $empfaenger, $nachricht ) ) {
 			$this->keep_typed( $key, $subject, $body );
-			FG_Admin::store_notice(
+			AD_Admin::store_notice(
 				sprintf(
 					/* translators: %s: address of the account that is logged in. */
 					__( 'Die Testnachricht an %s ist nicht zugestellt worden, und deshalb wurde nichts gespeichert. Der eingetippte Text steht noch auf diesem Bildschirm. Prüfe den Versand auf der Website und versuche es dann noch einmal.', 'arbeitsdienste' ),
@@ -391,11 +391,11 @@ final class FG_Admin_Mails {
 		}
 
 		// 4) The write, and only now.
-		$ergebnis = FG_Mail_Texts::save( $key, $subject, $body );
+		$ergebnis = AD_Mail_Texts::save( $key, $subject, $body );
 
 		if ( true !== $ergebnis ) {
 			$this->keep_typed( $key, $subject, $body );
-			FG_Admin::store_notice( $ergebnis, 'error' );
+			AD_Admin::store_notice( $ergebnis, 'error' );
 			$this->redirect_back( $key );
 		}
 
@@ -403,9 +403,9 @@ final class FG_Admin_Mails {
 
 		// The wording behind a held-back message is gone now, so the notice is
 		// history and would otherwise keep saying that something is broken.
-		FG_Mail_Texts::clear_notices();
+		AD_Mail_Texts::clear_notices();
 
-		FG_Admin::store_notice(
+		AD_Admin::store_notice(
 			sprintf(
 				/* translators: %s: address of the account that is logged in. */
 				__( 'Die Testnachricht ist an %s gegangen, und der Text wurde gespeichert.', 'arbeitsdienste' ),
@@ -425,20 +425,20 @@ final class FG_Admin_Mails {
 			wp_die( esc_html__( 'Du hast keine Berechtigung, die E-Mails zu ändern.', 'arbeitsdienste' ) );
 		}
 
-		check_admin_referer( 'fg_reset_mail', 'fg_mail_reset_nonce' );
+		check_admin_referer( 'ad_reset_mail', 'ad_mail_reset_nonce' );
 
 		$key     = isset( $_POST['mail'] ) ? sanitize_key( wp_unslash( $_POST['mail'] ) ) : '';
-		$erlaubt = FG_Mail_Texts::keys();
+		$erlaubt = AD_Mail_Texts::keys();
 
 		if ( ! in_array( $key, $erlaubt, true ) ) {
-			FG_Admin::store_notice( __( 'Diese E-Mail gibt es nicht. Es wurde nichts zurückgesetzt.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Diese E-Mail gibt es nicht. Es wurde nichts zurückgesetzt.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back();
 		}
 
-		FG_Mail_Texts::reset( $key );
+		AD_Mail_Texts::reset( $key );
 		delete_transient( $this->typed_key( $key ) );
 
-		FG_Admin::store_notice( __( 'Die E-Mail steht wieder auf dem Standard des Plugins.', 'arbeitsdienste' ) );
+		AD_Admin::store_notice( __( 'Die E-Mail steht wieder auf dem Standard des Plugins.', 'arbeitsdienste' ) );
 		$this->redirect_back( $key );
 	}
 
@@ -457,28 +457,28 @@ final class FG_Admin_Mails {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$keys    = FG_Mail_Texts::keys();
+		$keys    = AD_Mail_Texts::keys();
 		$key     = isset( $_GET['mail'] ) ? sanitize_key( wp_unslash( $_GET['mail'] ) ) : '';
 
 		if ( ! in_array( $key, $keys, true ) ) {
 			wp_die( esc_html__( 'Diese E-Mail gibt es nicht.', 'arbeitsdienste' ) );
 		}
 
-		check_admin_referer( 'fg_mail_text_preview_' . $key );
+		check_admin_referer( 'ad_mail_text_preview_' . $key );
 
-		$mail = FG_Mail_Texts::preview( $key );
+		$mail = AD_Mail_Texts::preview( $key );
 
 		if ( ! $mail ) {
 			wp_die( esc_html__( 'Der Text dieser E-Mail nennt einen Platzhalter, den sie nicht kennt. Bitte korrigiere ihn, dann lässt sie sich ansehen.', 'arbeitsdienste' ) );
 		}
 
-		$settings = FG_Mail_Templates::get_settings();
+		$settings = AD_Mail_Templates::get_settings();
 		$logo_url = $settings['logo_attachment_id'] && wp_attachment_is_image( $settings['logo_attachment_id'] )
 			? (string) wp_get_attachment_image_url( $settings['logo_attachment_id'], 'full' )
 			: '';
 
 		$links = isset( $mail['links'] ) ? (array) $mail['links'] : array();
-		$text  = FG_Mail_Templates::plain_text( $mail['body'], $links );
+		$text  = AD_Mail_Templates::plain_text( $mail['body'], $links );
 
 		if ( ! headers_sent() ) {
 			header( 'Content-Type: text/html; charset=' . get_bloginfo( 'charset' ) );
@@ -490,7 +490,7 @@ final class FG_Admin_Mails {
 		// both once showed the raw subject with its placeholders in it, which is
 		// the one line of this screen whose whole job is to show the finished
 		// wording.
-		$liste = FG_Mail_Texts::get( $key );
+		$liste = AD_Mail_Texts::get( $key );
 		?>
 		<!DOCTYPE html>
 		<html <?php language_attributes(); ?>>
@@ -514,7 +514,7 @@ final class FG_Admin_Mails {
 				<?php
 				// The same render path a real message takes, with the stored logo
 				// linked by its address because a browser cannot resolve a cid:.
-				echo FG_Mail_Templates::render( $mail['subject'], $mail['body'], $logo_url, $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Layout with escaped values, see FG_Mail_Templates::render().
+				echo AD_Mail_Templates::render( $mail['subject'], $mail['body'], $logo_url, $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Layout with escaped values, see AD_Mail_Templates::render().
 				?>
 			</div>
 
@@ -577,7 +577,7 @@ final class FG_Admin_Mails {
 		?>
 		<script>
 		( function () {
-			var knoepfe = document.querySelectorAll( '.fg-mail-insert' );
+			var knoepfe = document.querySelectorAll( '.ad-mail-insert' );
 			if ( ! knoepfe.length ) {
 				return;
 			}
@@ -609,7 +609,7 @@ final class FG_Admin_Mails {
 	 * @return void
 	 */
 	private function redirect_back( $key = '' ) {
-		$args = array( 'page' => FG_MAILS_PAGE_SLUG );
+		$args = array( 'page' => AD_MAILS_PAGE_SLUG );
 
 		if ( $key ) {
 			$args['mail'] = $key;

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Arbeitsdienste
  * Description:       Arbeitsdienste eines Vereins planen, Mitglieder eintragen und öffentlich anbieten, mit Anmeldung zum Dienst und zu den Fahrgemeinschaften je Dienst.
- * Version:           1.25.13
+ * Version:           2.0.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Verein
@@ -31,8 +31,8 @@ defined( 'ABSPATH' ) || exit;
  * Verein eine neue Version, die es nicht gibt, und liefert beim Update die alte
  * Optik zur neuen. Beide Zahlen werden deshalb zusammen gesetzt.
  */
-define( 'FG_VERSION', '1.25.13' );
-define( 'FG_ADMIN_MENU_SLUG', 'fahrgemeinschaften' );
+define( 'AD_VERSION', '2.0.0' );
+define( 'AD_ADMIN_MENU_SLUG', 'arbeitsdienste' );
 /**
  * Name of the element that carries a message after a form was sent.
  *
@@ -41,17 +41,17 @@ define( 'FG_ADMIN_MENU_SLUG', 'fahrgemeinschaften' );
  * visitor where they pressed the button. The form stands at the bottom of the
  * page, so without the fragment the message would sit above the fold.
  */
-define( 'FG_NOTICE_ANCHOR', 'fg-hinweis' );
-define( 'FG_EVENTS_PAGE_SLUG', 'fahrgemeinschaften-events' );
-define( 'FG_MEMBERS_PAGE_SLUG', 'fahrgemeinschaften-members' );
-define( 'FG_RIDES_PAGE_SLUG', 'fahrgemeinschaften-rides' );
-define( 'FG_SETTINGS_PAGE_SLUG', 'fahrgemeinschaften-settings' );
-define( 'FG_MAILS_PAGE_SLUG', 'fahrgemeinschaften-mails' );
-define( 'FG_SETTINGS_OPTION', 'fg_settings' );
-define( 'FG_STATS_OPTION', 'fg_daily_statistics' );
-define( 'FG_CLEANUP_OPTION', 'fg_last_cleanup' );
-define( 'FG_PUBLISHED_DELETE_TOKEN_TTL', 30 * DAY_IN_SECONDS );
-define( 'FG_STATISTICS_RETENTION_DAYS', 90 );
+define( 'AD_NOTICE_ANCHOR', 'ad-hinweis' );
+define( 'AD_EVENTS_PAGE_SLUG', 'arbeitsdienste-events' );
+define( 'AD_MEMBERS_PAGE_SLUG', 'arbeitsdienste-members' );
+define( 'AD_RIDES_PAGE_SLUG', 'arbeitsdienste-rides' );
+define( 'AD_SETTINGS_PAGE_SLUG', 'arbeitsdienste-settings' );
+define( 'AD_MAILS_PAGE_SLUG', 'arbeitsdienste-mails' );
+define( 'AD_SETTINGS_OPTION', 'ad_settings' );
+define( 'AD_STATS_OPTION', 'ad_daily_statistics' );
+define( 'AD_CLEANUP_OPTION', 'ad_last_cleanup' );
+define( 'AD_PUBLISHED_DELETE_TOKEN_TTL', 30 * DAY_IN_SECONDS );
+define( 'AD_STATISTICS_RETENTION_DAYS', 90 );
 /**
  * Version of the consent text.
  *
@@ -72,37 +72,37 @@ define( 'FG_STATISTICS_RETENTION_DAYS', 90 );
  * note: they were consented to for exactly the fields that were shown then, and
  * the only field that disappeared is the one the visitor used to choose.
  */
-define( 'FG_CONSENT_VERSION', '1.2' );
-define( 'FG_RIDE_STATUS_PUBLISHED', 'published' );
-define( 'FG_RIDE_MODE_OFFER', 'offer' );
-define( 'FG_RIDE_MODE_SEARCH', 'search' );
+define( 'AD_CONSENT_VERSION', '1.2' );
+define( 'AD_RIDE_STATUS_PUBLISHED', 'published' );
+define( 'AD_RIDE_MODE_OFFER', 'offer' );
+define( 'AD_RIDE_MODE_SEARCH', 'search' );
 
-require_once __DIR__ . '/includes/class-fg-security.php';
-require_once __DIR__ . '/includes/class-fg-records.php';
-require_once __DIR__ . '/includes/class-fg-schema.php';
-require_once __DIR__ . '/includes/class-fg-store.php';
-require_once __DIR__ . '/includes/class-fg-repository.php';
-require_once __DIR__ . '/includes/class-fg-member-import.php';
-require_once __DIR__ . '/includes/class-fg-stats.php';
-require_once __DIR__ . '/includes/class-fg-mail-templates.php';
-require_once __DIR__ . '/includes/class-fg-mail-texts.php';
-require_once __DIR__ . '/includes/class-fg-mailer.php';
-require_once __DIR__ . '/includes/class-fg-public.php';
-require_once __DIR__ . '/includes/class-fg-public-events.php';
-require_once __DIR__ . '/includes/class-fg-actions.php';
-require_once __DIR__ . '/includes/class-fg-csv.php';
-require_once __DIR__ . '/includes/class-fg-admin.php';
-require_once __DIR__ . '/includes/class-fg-admin-events.php';
-require_once __DIR__ . '/includes/class-fg-admin-members.php';
-require_once __DIR__ . '/includes/class-fg-admin-rides.php';
-require_once __DIR__ . '/includes/class-fg-admin-settings.php';
-require_once __DIR__ . '/includes/class-fg-admin-mails.php';
-require_once __DIR__ . '/includes/class-fg-privacy.php';
+require_once __DIR__ . '/includes/class-ad-security.php';
+require_once __DIR__ . '/includes/class-ad-records.php';
+require_once __DIR__ . '/includes/class-ad-schema.php';
+require_once __DIR__ . '/includes/class-ad-store.php';
+require_once __DIR__ . '/includes/class-ad-repository.php';
+require_once __DIR__ . '/includes/class-ad-member-import.php';
+require_once __DIR__ . '/includes/class-ad-stats.php';
+require_once __DIR__ . '/includes/class-ad-mail-templates.php';
+require_once __DIR__ . '/includes/class-ad-mail-texts.php';
+require_once __DIR__ . '/includes/class-ad-mailer.php';
+require_once __DIR__ . '/includes/class-ad-public.php';
+require_once __DIR__ . '/includes/class-ad-public-events.php';
+require_once __DIR__ . '/includes/class-ad-actions.php';
+require_once __DIR__ . '/includes/class-ad-csv.php';
+require_once __DIR__ . '/includes/class-ad-admin.php';
+require_once __DIR__ . '/includes/class-ad-admin-events.php';
+require_once __DIR__ . '/includes/class-ad-admin-members.php';
+require_once __DIR__ . '/includes/class-ad-admin-rides.php';
+require_once __DIR__ . '/includes/class-ad-admin-settings.php';
+require_once __DIR__ . '/includes/class-ad-admin-mails.php';
+require_once __DIR__ . '/includes/class-ad-privacy.php';
 
 /**
  * Main plugin coordinator.
  */
-final class FG_Plugin {
+final class AD_Plugin {
 	/**
 	 * Registered service objects.
 	 *
@@ -116,11 +116,11 @@ final class FG_Plugin {
 	 * @return void
 	 */
 	public function register() {
-		$this->services['public']  = new FG_Public();
-		$this->services['public_events'] = new FG_Public_Events();
-		$this->services['actions'] = new FG_Actions();
-		$this->services['admin']   = new FG_Admin();
-		$this->services['privacy'] = new FG_Privacy();
+		$this->services['public']  = new AD_Public();
+		$this->services['public_events'] = new AD_Public_Events();
+		$this->services['actions'] = new AD_Actions();
+		$this->services['admin']   = new AD_Admin();
+		$this->services['privacy'] = new AD_Privacy();
 
 		// A schema change has to be applied without asking the site owner to
 		// deactivate the plugin again, so it runs on every load and does
@@ -136,7 +136,7 @@ final class FG_Plugin {
 	 * @return void
 	 */
 	public static function maybe_install_schema() {
-		FG_Schema::maybe_install();
+		AD_Schema::maybe_install();
 	}
 
 	/**
@@ -145,8 +145,8 @@ final class FG_Plugin {
 	 * @return void
 	 */
 	public function ensure_cleanup_scheduled() {
-		if ( ! wp_next_scheduled( 'fg_daily_cleanup' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'fg_daily_cleanup' );
+		if ( ! wp_next_scheduled( 'ad_daily_cleanup' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'ad_daily_cleanup' );
 		}
 	}
 
@@ -160,7 +160,7 @@ final class FG_Plugin {
 	 * @return void
 	 */
 	public function maybe_run_cleanup_fallback() {
-		$last = (int) get_option( FG_CLEANUP_OPTION, 0 );
+		$last = (int) get_option( AD_CLEANUP_OPTION, 0 );
 
 		if ( $last > time() - DAY_IN_SECONDS ) {
 			return;
@@ -175,10 +175,10 @@ final class FG_Plugin {
 	 * @return void
 	 */
 	public static function activate() {
-		FG_Schema::install();
+		AD_Schema::install();
 
-		if ( ! wp_next_scheduled( 'fg_daily_cleanup' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'fg_daily_cleanup' );
+		if ( ! wp_next_scheduled( 'ad_daily_cleanup' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'ad_daily_cleanup' );
 		}
 	}
 
@@ -188,25 +188,25 @@ final class FG_Plugin {
 	 * @return void
 	 */
 	public static function deactivate() {
-		wp_clear_scheduled_hook( 'fg_daily_cleanup' );
+		wp_clear_scheduled_hook( 'ad_daily_cleanup' );
 	}
 }
 
-register_activation_hook( __FILE__, array( 'FG_Plugin', 'activate' ) );
-register_deactivation_hook( __FILE__, array( 'FG_Plugin', 'deactivate' ) );
+register_activation_hook( __FILE__, array( 'AD_Plugin', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'AD_Plugin', 'deactivate' ) );
 
 /**
  * Boot the plugin.
  *
  * @return void
  */
-function fg_bootstrap_plugin() {
+function ad_bootstrap_plugin() {
 	static $plugin = null;
 
 	if ( null === $plugin ) {
-		$plugin = new FG_Plugin();
+		$plugin = new AD_Plugin();
 		$plugin->register();
 	}
 }
 
-fg_bootstrap_plugin();
+ad_bootstrap_plugin();

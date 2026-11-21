@@ -15,7 +15,7 @@
 set -u
 WERKZEUG=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PROJEKT=$(cd "$WERKZEUG/../.." && pwd)
-MOUNT=${FG_MOUNT:-/home/felix/Projekte/WPDEV/my-plugin}
+MOUNT=${AD_MOUNT:-/home/felix/Projekte/WPDEV/my-plugin}
 ARBEIT=$WERKZEUG/.lauf
 SOLL="$ARBEIT/soll"
 LOG="$ARBEIT/ergebnis.tsv"
@@ -117,108 +117,108 @@ probe() {
 
 # --- 1.25.5: der Treffpunkt
 probe 1 "Positivliste ohne meeting_point" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-repository.php" \
-	"$SOLL/includes/class-fg-repository.php" admin.sh gg1 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-repository.php" \
+	"$SOLL/includes/class-ad-repository.php" admin.sh gg1 \
 	"and a duty can be given a meeting point again"
 
 probe 2 "das Formular schickt die Felder immer mit" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-events.php" \
-	"$SOLL/includes/class-fg-admin-events.php" admin.sh gg2 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-events.php" \
+	"$SOLL/includes/class-ad-admin-events.php" admin.sh gg2 \
 	"and a save that does not carry the field does not throw the meeting point away"
 
 probe 3 "{{Treffpunkt}} als Zeile hinter dem Beginn" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-mail-texts.php" \
-	"$SOLL/includes/class-fg-mail-texts.php" admin.sh gg3 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-mail-texts.php" \
+	"$SOLL/includes/class-ad-mail-texts.php" admin.sh gg3 \
 	"and it names no meeting point"
 
 probe 4 "die Karte zeichnet die Adresse ohne Text" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-public-events.php" \
-	"$SOLL/includes/class-fg-public-events.php" http.sh gg4 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-public-events.php" \
+	"$SOLL/includes/class-ad-public-events.php" http.sh gg4 \
 	"no card shows a meeting point of a duty that has none"
 
 probe 5 "fester Wortlaut statt des Textes vom Dienst" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-mailer.php" \
-	"$SOLL/includes/class-fg-mailer.php" http.sh gg5 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-mailer.php" \
+	"$SOLL/includes/class-ad-mailer.php" http.sh gg5 \
 	"the mail carries the meeting point as a link with the text of the duty"
 
 probe 6 "links_of() kennt die zweite Form nicht" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-mail-texts.php" \
-	"$SOLL/includes/class-fg-mail-texts.php" http.sh gg6 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-mail-texts.php" \
+	"$SOLL/includes/class-ad-mail-texts.php" http.sh gg6 \
 	"the mail carries the meeting point as a link with the text of the duty"
 
 probe 7 "keine Laengengrenze fuer den Treffpunkt" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-events.php" \
-	"$SOLL/includes/class-fg-admin-events.php" admin.sh gg7 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-events.php" \
+	"$SOLL/includes/class-ad-admin-events.php" admin.sh gg7 \
 	"a meeting point that is too long is refused"
 
 # --- 1.25.6: der neue Tab
 probe 8 "die Seite oeffnet den Treffpunkt nicht im neuen Tab" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-public-events.php" \
-	"$SOLL/includes/class-fg-public-events.php" http.sh gg8 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-public-events.php" \
+	"$SOLL/includes/class-ad-public-events.php" http.sh gg8 \
 	"the meeting point of the first card opens beside the page"
 
 probe 9 "die Mails oeffnen den Treffpunkt nicht im neuen Tab" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-mail-templates.php" \
-	"$SOLL/includes/class-fg-mail-templates.php" http.sh gg9 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-mail-templates.php" \
+	"$SOLL/includes/class-ad-mail-templates.php" http.sh gg9 \
 	"the meeting point in the mail opens in a new tab"
 
 probe 10 "der Anker setzt den neuen Tab bei jedem Link" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-mail-templates.php" \
-	"$SOLL/includes/class-fg-mail-templates.php" http.sh gg10 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-mail-templates.php" \
+	"$SOLL/includes/class-ad-mail-templates.php" http.sh gg10 \
 	"the unregister link in the same mail stays in the same tab"
 
 # --- 1.25.7: die Startzeit als Pflichtfeld
 probe 11 "das Formular laesst das Pflichtfeld weg" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-events.php" \
-	"$SOLL/includes/class-fg-admin-events.php" admin.sh gg11 \
-	"the form has a required time field fg_event_time"
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-events.php" \
+	"$SOLL/includes/class-ad-admin-events.php" admin.sh gg11 \
+	"the form has a required time field ad_event_time"
 
 probe 12 "der Server nimmt eine leere Startzeit hin" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-events.php" \
-	"$SOLL/includes/class-fg-admin-events.php" admin.sh gg12 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-events.php" \
+	"$SOLL/includes/class-ad-admin-events.php" admin.sh gg12 \
 	"a duty without a start time is refused by name"
 
 # --- 1.25.8: die Teilnehmerliste als Datei
 probe 13 "die Datei maskiert ihre Felder nicht" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-csv.php" \
-	"$SOLL/includes/class-fg-csv.php" admin.sh gg13 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-csv.php" \
+	"$SOLL/includes/class-ad-csv.php" admin.sh gg13 \
 	"every row of the list comes back out of the file unchanged"
 
 probe 14 "das Zeichen fuer einen Formelwert fehlt" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-csv.php" \
-	"$SOLL/includes/class-fg-csv.php" admin.sh gg14 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-csv.php" \
+	"$SOLL/includes/class-ad-csv.php" admin.sh gg14 \
 	"a value that a spreadsheet would take for a formula is marked as text"
 
 probe 15 "die Datei holt sich den Abbruch-Token dazu" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-csv.php" \
-	"$SOLL/includes/class-fg-csv.php" admin.sh gg15 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-csv.php" \
+	"$SOLL/includes/class-ad-csv.php" admin.sh gg15 \
 	"the file carries no token that could cancel a registration"
 
 probe 16 "die Berechtigung wird nicht geprueft" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-events.php" \
-	"$SOLL/includes/class-fg-admin-events.php" admin.sh gg16 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-events.php" \
+	"$SOLL/includes/class-ad-admin-events.php" admin.sh gg16 \
 	"and it is the sentence of the plugin"
 
 # --- 1.25.9: der Testversand vor dem Speichern
 probe 17 "erst speichern, dann schicken" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-mails.php" \
-	"$SOLL/includes/class-fg-admin-mails.php" admin.sh gg17 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-mails.php" \
+	"$SOLL/includes/class-ad-admin-mails.php" admin.sh gg17 \
 	"and the stored wording is the one from before"
 
 probe 18 "der Testversand geht aus dem gespeicherten Wortlaut" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-mails.php" \
-	"$SOLL/includes/class-fg-admin-mails.php" admin.sh gg18 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-mails.php" \
+	"$SOLL/includes/class-ad-admin-mails.php" admin.sh gg18 \
 	"the sentence that was typed is in the message that went out"
 
 probe 19 "der Testversand geht an eine fremde Adresse" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-admin-mails.php" \
-	"$SOLL/includes/class-fg-admin-mails.php" admin.sh gg19 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-admin-mails.php" \
+	"$SOLL/includes/class-ad-admin-mails.php" admin.sh gg19 \
 	"the test message went to the address of the logged-in account"
 
 # --- 1.25.10: die Beschriftung nennt die Stellenzahl
 probe 20 "die Angabe fehlt in einem der drei Formulare" \
-	"$PROJEKT/arbeitsdienste/includes/class-fg-public-events.php" \
-	"$SOLL/includes/class-fg-public-events.php" http.sh gg20 \
+	"$PROJEKT/arbeitsdienste/includes/class-ad-public-events.php" \
+	"$SOLL/includes/class-ad-public-events.php" http.sh gg20 \
 	"all three forms say how many digits the number has"
 
 zurueck

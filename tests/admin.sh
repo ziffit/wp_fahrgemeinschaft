@@ -38,7 +38,7 @@ print(m.group(1) if m else '')"; }
 notice() { python3 -c "
 import re,sys,html
 h=sys.stdin.read()
-m=re.search(r'<div id=\"fg-hinweis\"[^>]*>(.*?)</div>', h, re.S)
+m=re.search(r'<div id=\"ad-hinweis\"[^>]*>(.*?)</div>', h, re.S)
 print(html.unescape(re.sub(r'<[^>]+>','',m.group(1))).strip() if m else '')"; }
 # The text of a frame of the screen, without the rest of the document. The
 # argument is the class of the frame. A screen that prints two things at once
@@ -80,7 +80,7 @@ else:
 # that fits one class attribute only would either not find them or, once the
 # words are dropped to make it fit, would find a box that is a different one. The
 # word is matched on a word border, so "notice-error" does not match
-# "notice-error fg-mail-meldung" by accident but "mel" does not match the first.
+# "notice-error ad-mail-meldung" by accident but "mel" does not match the first.
 kasten() { python3 -c "
 import re,sys,html
 h=sys.stdin.read()
@@ -102,7 +102,7 @@ else:
             tiefe += 1
         i = naechste.end()
     print(html.unescape(re.sub(r'<[^>]+>',' ', h[m.end():i])).replace('  ',' '))"; }
-report() { rahmen 'fg-import-report'; }
+report() { rahmen 'ad-import-report'; }
 # The block of the import screen that names the accepted header columns, in a
 # form a caller can work with: one line "text<TAB>..." with the sentences, and
 # one line "names<TAB>label<TAB>name" for every single name, not one line for a
@@ -182,7 +182,7 @@ h=sys.stdin.read()
 # and taking the first one found would click the wrong button: the first is a
 # registration as soon as anybody has signed up, and the count of rides and
 # registrations after it would then answer for a registration.
-m=re.search(r'href=\"([^\"]*action=fg_delete_record[^\"]*type=$1[^\"]*)\"',h)
+m=re.search(r'href=\"([^\"]*action=ad_delete_record[^\"]*type=$1[^\"]*)\"',h)
 print(m.group(1).replace('&#038;','&').replace('&amp;','&') if m else '')"; }
 # Reads one cell of the work duty overview for a given record. The record is
 # named, because the numbers of the other columns are numbers too and a search
@@ -304,16 +304,16 @@ sys.stdout.write(html.unescape(m.group(1)) if m else 'kein-feld')"; }
 karte() { python3 -c "
 import html,re,sys
 h=sys.stdin.read()
-m=re.search(r'<article class=\"fg-event-card\" id=\"fg-dienst-$1\">.*?</article>', h, re.S)
+m=re.search(r'<article class=\"ad-event-card\" id=\"ad-dienst-$1\">.*?</article>', h, re.S)
 print(re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',m.group(0)))).strip() if m else 'no-card')"; }
 # The same card, cut at its signup form. A duty that cannot be signed up for has
 # no form and therefore no reference, and the reason for it has to stay readable.
 formular() { python3 -c "
 import html,re,sys
 h=sys.stdin.read()
-m=re.search(r'<article class=\"fg-event-card\" id=\"fg-dienst-$1\">.*?</article>', h, re.S)
+m=re.search(r'<article class=\"ad-event-card\" id=\"ad-dienst-$1\">.*?</article>', h, re.S)
 a=m.group(0) if m else ''
-f=re.search(r'<form class=\"fg-signup-form\".*?</form>', a, re.S)
+f=re.search(r'<form class=\"ad-signup-form\".*?</form>', a, re.S)
 print(re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',f.group(0)))).strip() if f else 'kein-formular')"; }
 
 # One claim about a rendered document, decided on the document itself. The
@@ -349,12 +349,12 @@ else
 fi
 
 # --- login
-login=$(curl -sk -c "$JAR" -d "log=fg_admin&pwd=Test1234!&wp-submit=Anmelden&redirect_to=$BASE/wp-admin/&testcookie=1" "$BASE/wp-login.php")
+login=$(curl -sk -c "$JAR" -d "log=ad_admin&pwd=Test1234!&wp-submit=Anmelden&redirect_to=$BASE/wp-admin/&testcookie=1" "$BASE/wp-login.php")
 if grep -q "wordpress_logged_in" "$JAR"; then ok "login works"; else bad "login works" "$(printf '%s' "$login" | grep -oE 'id="login_error"[^<]*<[^<]*' | head -1)"; exit 1; fi
 
 # --- statistics page
 echo "[1] statistics screen"
-stats=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften")
+stats=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste")
 has "menu page renders" "$stats" "Statistik"
 # The top level entry carries the name of the tool and links to whatever the
 # first submenu is, so a click on it lands on the work duty list. The name
@@ -366,7 +366,7 @@ import re, sys
 html = sys.stdin.read()
 # The search is anchored on the list item id, because the slug also occurs in
 # inline scripts.
-m = re.search(r'id=\"toplevel_page_fahrgemeinschaften\">(.*?)</ul>', html, re.S)
+m = re.search(r'id=\"toplevel_page_arbeitsdienste\">(.*?)</ul>', html, re.S)
 if not m:
     print('')
 else:
@@ -381,7 +381,7 @@ else
 	bad "top level entry keeps the plugin name" "found: ${nav:-<no menu block>}"
 fi
 # The label promises the work duty list, so the entry has to lead there.
-if [ "$(printf '%s' "$nav" | cut -d'|' -f3)" = "admin.php?page=fahrgemeinschaften-events" ]; then
+if [ "$(printf '%s' "$nav" | cut -d'|' -f3)" = "admin.php?page=arbeitsdienste-events" ]; then
 	ok "top level entry leads to the work duties"
 else
 	bad "top level entry leads to the work duties" "found: $(printf '%s' "$nav" | cut -d'|' -f3)"
@@ -394,7 +394,7 @@ has "page heading matches" "$stats" "<h1>Statistik</h1>"
 order=$(printf '%s' "$stats" | python3 -c "
 import re, sys
 html = sys.stdin.read()
-m = re.search(r'id=\"toplevel_page_fahrgemeinschaften\">(.*?)</ul>', html, re.S)
+m = re.search(r'id=\"toplevel_page_arbeitsdienste\">(.*?)</ul>', html, re.S)
 if not m:
     print('')
 else:
@@ -402,7 +402,7 @@ else:
     # carries the same href and would be counted twice.
     block = m.group(1)
     block = block[block.find(\"<ul class='wp-submenu\"):]
-    print(' > '.join(label.strip() for _, label in re.findall(r\"admin\.php\?page=(fahrgemeinschaften[a-z\-]*)'[^>]*>([^<]*)<\", block)))")
+    print(' > '.join(label.strip() for _, label in re.findall(r\"admin\.php\?page=(arbeitsdienste[a-z\-]*)'[^>]*>([^<]*)<\", block)))")
 if [ "$order" = "Arbeitsdienste > Mitglieder > Fahrgemeinschaften > Einstellungen > E-Mails > Statistik" ]; then
 	ok "submenu shows the screens in the intended order"
 else
@@ -424,22 +424,22 @@ has "the refused counter names the number too" "$stats" "Abgewiesene Kontaktanfr
 hasnt "and no label claims that an address alone decides" "$stats" "Gültige Kontaktadressen"
 hasnt "nor that an address alone is missing" "$stats" "Ungültige, abweichende oder nicht hinterlegte E-Mail-Adresse"
 hasnt "statistics show no address" "$stats" "@example"
-has "work duty screen is linked" "$stats" "page=fahrgemeinschaften-events"
-has "member screen is linked" "$stats" "page=fahrgemeinschaften-members"
-has "ride screen is linked" "$stats" "page=fahrgemeinschaften-rides"
-has "settings screen is linked" "$stats" "page=fahrgemeinschaften-settings"
+has "work duty screen is linked" "$stats" "page=arbeitsdienste-events"
+has "member screen is linked" "$stats" "page=arbeitsdienste-members"
+has "ride screen is linked" "$stats" "page=arbeitsdienste-rides"
+has "settings screen is linked" "$stats" "page=arbeitsdienste-settings"
 clean "$stats" "statistics screen"
 
 # The same order has to be visible from every screen of the plugin, and the
 # entry of the screen that is open has to be the marked one.
-for pair in "fahrgemeinschaften-events:Arbeitsdienste" "fahrgemeinschaften-members:Mitglieder" "fahrgemeinschaften-rides:Fahrgemeinschaften" "fahrgemeinschaften-settings:Einstellungen" "fahrgemeinschaften-mails:E-Mails"; do
+for pair in "arbeitsdienste-events:Arbeitsdienste" "arbeitsdienste-members:Mitglieder" "arbeitsdienste-rides:Fahrgemeinschaften" "arbeitsdienste-settings:Einstellungen" "arbeitsdienste-mails:E-Mails"; do
 	page="${pair%%:*}"
 	label="${pair##*:}"
 	body=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=$page")
 	IFS='|' read -r here there <<<"$(printf '%s' "$body" | python3 -c "
 import re, sys
 html = sys.stdin.read()
-m = re.search(r'id=\"toplevel_page_fahrgemeinschaften\">(.*?)</ul>', html, re.S)
+m = re.search(r'id=\"toplevel_page_arbeitsdienste\">(.*?)</ul>', html, re.S)
 if not m:
     print('|')
 else:
@@ -449,7 +449,7 @@ else:
     # and the a element, and an li without attributes is written as well.
     items = []
     for chunk in re.findall(r\"<li.*?</li>\", block, re.S):
-        m = re.search(r\"href='admin\.php\?page=(fahrgemeinschaften[a-z\-]*)'[^>]*>([^<]*)<\", chunk)
+        m = re.search(r\"href='admin\.php\?page=(arbeitsdienste[a-z\-]*)'[^>]*>([^<]*)<\", chunk)
         if m:
             items.append((m.group(1), m.group(2).strip(), 'current' in chunk))
     current = [label for _slug, label, is_current in items if is_current]
@@ -469,7 +469,7 @@ done
 
 # --- event list
 echo "[2] work duty list"
-events=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events")
+events=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events")
 has "event is listed" "$events" "$EVENT_TITEL"
 has "date column exists" "$events" ">Datum<"
 has "group column exists" "$events" ">Gruppe<"
@@ -488,24 +488,24 @@ clean "$events" "event list"
 
 # --- event form
 echo "[3] work duty form"
-screen=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$EVENT_ID")
-has "date field present" "$screen" 'name="fg_event_date"'
-has "time field present" "$screen" 'name="fg_event_time"'
+screen=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$EVENT_ID")
+has "date field present" "$screen" 'name="ad_event_date"'
+has "time field present" "$screen" 'name="ad_event_time"'
 # The list of addresses the club used to type in by hand is gone. What stands
 # in its place is a read-only list of the members who registered themselves, so
 # the form must not offer a field to write into any more.
-hasnt "no field writes the participants by hand" "$screen" 'name="fg_event_participants"'
+hasnt "no field writes the participants by hand" "$screen" 'name="ad_event_participants"'
 has "the registered members are listed" "$screen" "Angemeldete Mitglieder"
 # Both of these read the duty of this run, which carries the member of this
 # run. Reading only the heading would hold for every duty, including one
 # nobody has signed up for.
 has "and the member of this run is named in it" "$screen" "Verwalter"
 has "it says how many of the places are taken" "$screen" "1 von höchstens 4 Plätzen belegt"
-has "visibility checkbox present" "$screen" 'name="fg_event_active"'
-has "group field present" "$screen" 'name="fg_group_name"'
-has "demand field present" "$screen" 'name="fg_demand"'
-has "duration field present" "$screen" 'name="fg_duration_hours"'
-has "description field present" "$screen" 'name="fg_description"'
+has "visibility checkbox present" "$screen" 'name="ad_event_active"'
+has "group field present" "$screen" 'name="ad_group_name"'
+has "demand field present" "$screen" 'name="ad_demand"'
+has "duration field present" "$screen" 'name="ad_duration_hours"'
+has "description field present" "$screen" 'name="ad_description"'
 # The time is the point where the duty starts, so the field says so. It says
 # nothing about being optional any more: Since 1.25.7 the start time is required,
 # and a label that still said "optional" would promise the club a duty without one
@@ -516,10 +516,10 @@ has "the start is explained" "$screen" "Zu dieser Uhrzeit beginnt der Dienst"
 # The required attribute is asked for AT this field and not somewhere on the page:
 # "required" stands on four other fields of this form, and a check that only looked
 # for the word would be answered by any of them.
-if [ "$(printf '%s' "$screen" | feld fg_event_time "['type=\"time\"', 'required']")" = "ok" ]; then
-	ok "the form has a required time field fg_event_time"
+if [ "$(printf '%s' "$screen" | feld ad_event_time "['type=\"time\"', 'required']")" = "ok" ]; then
+	ok "the form has a required time field ad_event_time"
 else
-	bad "the form has a required time field fg_event_time" "$(printf '%s' "$screen" | feld fg_event_time "['type=\"time\"', 'required']")"
+	bad "the form has a required time field ad_event_time" "$(printf '%s' "$screen" | feld ad_event_time "['type=\"time\"', 'required']")"
 fi
 # A browser stops a long text in the field; a post does not have to.
 has "the group field carries its limit" "$screen" 'maxlength="100"'
@@ -527,16 +527,16 @@ has "the description field carries its limit" "$screen" 'maxlength="500"'
 has "the demand field refuses fractions" "$screen" 'step="1"'
 has "uuid is shown" "$screen" "$(s event "$EVENT_ID" event_uuid)"
 has "uuid is read only" "$screen" 'readonly'
-hasnt "no internal table name on the screen" "$screen" "fg_events"
-has "delete link present" "$screen" "action=fg_delete_record"
+hasnt "no internal table name on the screen" "$screen" "ad_events"
+has "delete link present" "$screen" "action=ad_delete_record"
 has "delete link carries a nonce" "$screen" "_wpnonce="
 hasnt "no post editor" "$screen" "post.php?post="
 clean "$screen" "work duty form"
 
 echo "[3b] the empty form offers a new work duty"
-newform=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=0")
+newform=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=0")
 has "new work duty heading" "$newform" "Neuer Arbeitsdienst"
-has "title field present" "$newform" 'name="fg_title"'
+has "title field present" "$newform" 'name="ad_title"'
 has "uuid is empty for a new record" "$newform" 'value="" readonly'
 clean "$newform" "empty work duty form"
 
@@ -550,18 +550,18 @@ echo "[4] ride screens"
 neu 07301 fahrer@angeln.example.org Frieda Fahrlich
 RIDE_ID=$(s make-ride "$EVENT_ID" offer Innenstadt 07301)
 PUBLISHED_RIDE=$(s make-ride "$EVENT_ID" search Suedstadt 07301)
-rides=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-rides")
+rides=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-rides")
 has "ride list renders" "$rides" "Fahrgemeinschaften"
-has "event filter present" "$rides" 'name="fg_event_filter"'
+has "event filter present" "$rides" 'name="ad_event_filter"'
 has "the list names the ride after the first name of its member" "$rides" "Frieda"
 has "the list names the member by number" "$rides" "07301"
 has "the list names the member by first and last name" "$rides" "Frieda Fahrlich"
 hasnt "the list does not show the member address" "$rides" "fahrer@angeln.example.org"
-hasnt "no form to change a ride" "$rides" 'name="fg_origin"'
+hasnt "no form to change a ride" "$rides" 'name="ad_origin"'
 hasnt "no delete form" "$rides" '<form method="post"'
 clean "$rides" "ride list"
 
-detail=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-rides&ride=$RIDE_ID")
+detail=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-rides&ride=$RIDE_ID")
 has "detail screen renders" "$detail" "Innenstadt"
 has "detail shows when the entry was made" "$detail" "Eingetragen am"
 hasnt "detail shows no confirmation date any more" "$detail" "Bestätigt am"
@@ -570,8 +570,8 @@ has "detail shows the first name of the member" "$detail" "Frieda"
 has "detail shows the last name of the member" "$detail" "Fahrlich"
 has "detail shows the member number" "$detail" "07301"
 has "detail gives the address of the member" "$detail" "fahrer@angeln.example.org"
-has "detail offers the permanent delete" "$detail" "action=fg_delete_record"
-hasnt "detail has no save button" "$detail" 'name="fg_alias"'
+has "detail offers the permanent delete" "$detail" "action=ad_delete_record"
+hasnt "detail has no save button" "$detail" 'name="ad_alias"'
 clean "$detail" "ride detail screen"
 
 echo "[4b] filtering the ride list"
@@ -586,14 +586,14 @@ echo "[4b] filtering the ride list"
 # the area can, and it is the one free text a ride has.
 ZWEITER=$(s make-event "Zweiter Arbeitsdienst" "$(date -d '+50 days' +%Y-%m-%d)" 4 "10:00")
 FREMDE_RIDE=$(s make-ride "$ZWEITER" search Fernstadt 07301)
-filtered=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-rides&fg_event_filter=$EVENT_ID")
+filtered=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-rides&ad_event_filter=$EVENT_ID")
 has "the duty filter keeps the offered ride of that duty" "$filtered" "Innenstadt"
 has "and the searched ride of the same duty" "$filtered" "Suedstadt"
 hasnt "the duty filter hides the ride of the other duty" "$filtered" "Fernstadt"
-alle=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-rides")
+alle=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-rides")
 has "without a parameter the list carries both duties" "$alle" "Fernstadt"
 has "and the duty of the first rides as well" "$alle" "Innenstadt"
-hasnt "and the page carries no status filter" "$alle" 'name="fg_status_filter"'
+hasnt "and the page carries no status filter" "$alle" 'name="ad_status_filter"'
 clean "$alle" "filtered ride list"
 
 echo "[4c] a member who left the club after offering a ride"
@@ -603,12 +603,12 @@ echo "[4c] a member who left the club after offering a ride"
 # form nobody filled in.
 VERWAIST=$(s make-ride "$EVENT_ID" offer Geistereck 07301)
 s delete-member "$(s member-by-no 07301 id)" > /dev/null
-verwaist_list=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-rides")
+verwaist_list=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-rides")
 has "the list names a ride without a member" "$verwaist_list" "Fahrgemeinschaft ohne Mitglied"
 hasnt "the list does not name the member that is gone" "$verwaist_list" "Frieda Fahrlich"
 hasnt "the list does not name the address that is gone" "$verwaist_list" "fahrer@angeln.example.org"
 clean "$verwaist_list" "ride list with a missing member"
-verwaist_detail=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-rides&ride=$VERWAIST")
+verwaist_detail=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-rides&ride=$VERWAIST")
 has "the detail screen says the member is gone" "$verwaist_detail" "nicht mehr im Verein"
 hasnt "the detail screen has no empty member row" "$verwaist_detail" "Mitgliedsnummer</th>"
 hasnt "the detail screen has no address row of its own" "$verwaist_detail" "E-Mail des Mitglieds"
@@ -616,19 +616,19 @@ clean "$verwaist_detail" "ride detail with a missing member"
 
 # --- save round trip: create a new work duty
 echo "[5] creating a work duty in the admin"
-NONCE=$(val /dev/stdin fg_event_nonce <<< "$newform")
+NONCE=$(val /dev/stdin ad_event_nonce <<< "$newform")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/saved.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=0" \
-	--data-urlencode "fg_event_nonce=$NONCE" \
-	--data-urlencode "fg_title=Neuer Dienst aus dem Admin" \
-	--data-urlencode "fg_event_date=2027-03-04" \
-	--data-urlencode "fg_event_time=07:30" \
-	--data-urlencode "fg_event_active=1" \
-	--data-urlencode "fg_group_name=Gartenpflege Nord" \
-	--data-urlencode "fg_demand=8" \
-	--data-urlencode "fg_duration_hours=4" \
-	--data-urlencode "fg_description=$(printf 'Bitte festes Schuhwerk mitbringen.\r\nHandschuhe sind vorhanden.')" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=0" \
+	--data-urlencode "ad_event_nonce=$NONCE" \
+	--data-urlencode "ad_title=Neuer Dienst aus dem Admin" \
+	--data-urlencode "ad_event_date=2027-03-04" \
+	--data-urlencode "ad_event_time=07:30" \
+	--data-urlencode "ad_event_active=1" \
+	--data-urlencode "ad_group_name=Gartenpflege Nord" \
+	--data-urlencode "ad_demand=8" \
+	--data-urlencode "ad_duration_hours=4" \
+	--data-urlencode "ad_description=$(printf 'Bitte festes Schuhwerk mitbringen.\r\nHandschuhe sind vorhanden.')" \
 	)
 saved=$(cat "$DIR/saved.html")
 has "save confirms the new record" "$saved" "Der Arbeitsdienst wurde angelegt."
@@ -646,7 +646,7 @@ Handschuhe sind vorhanden." ]; then ok "description stored with its line break";
 clean "$saved" "work duty create"
 
 echo "[5a] the optional fields come back into the form"
-back=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$NEW_ID")
+back=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$NEW_ID")
 has "group is filled in" "$back" 'value="Gartenpflege Nord"'
 has "demand is filled in" "$back" 'value="8"'
 has "duration is filled in" "$back" 'value="4"'
@@ -654,8 +654,8 @@ has "description is filled in" "$back" "Bitte festes Schuhwerk mitbringen."
 # The meeting point is the fifth and the sixth optional field, and both come
 # back. A field that is not offered in the form cannot be filled in, so this is
 # also the claim that it exists at all.
-has "the meeting point comes back" "$back" 'name="fg_meeting_point"'
-has "and the web address of the meeting point" "$back" 'name="fg_meeting_point_url"'
+has "the meeting point comes back" "$back" 'name="ad_meeting_point"'
+has "and the web address of the meeting point" "$back" 'name="ad_meeting_point_url"'
 # Saving the form again must not change the text, and the check is made the way
 # a browser makes it: the text is read out of the form, sent back unchanged with
 # the line breaks the way a browser sends them, and the table is read again. The
@@ -665,8 +665,8 @@ has "and the web address of the meeting point" "$back" 'name="fg_meeting_point_u
 # of the line breaks could hide: the check "description stored with its line
 # break" was green for years because the save above sent a bare LF, which is a
 # payload no browser produces.
-BESCHREIBUNG=$(flaeche fg_description <<< "$back")
-ANONCE=$(val /dev/stdin fg_event_nonce <<< "$back")
+BESCHREIBUNG=$(flaeche ad_description <<< "$back")
+ANONCE=$(val /dev/stdin ad_event_nonce <<< "$back")
 # Both values have to be there before the second save is sent. Without that, an
 # empty nonce makes the server refuse the save, the table keeps the value of the
 # first save, and the comparison below finds two identical values and calls it a
@@ -678,16 +678,16 @@ else
 	bad "the form hands out a nonce and the text to send back" "nonce: '$ANONCE' / text: '$BESCHREIBUNG'"
 fi
 curl -sk -b "$JAR" -L -c "$JAR" -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ANONCE" \
-	--data-urlencode "fg_title=Neuer Dienst aus dem Admin" \
-	--data-urlencode "fg_event_date=2027-03-04" \
-	--data-urlencode "fg_event_time=07:30" \
-	--data-urlencode "fg_group_name=Gartenpflege Nord" \
-	--data-urlencode "fg_demand=8" \
-	--data-urlencode "fg_duration_hours=4" \
-	--data-urlencode "fg_description=$(printf '%s' "$BESCHREIBUNG" | sed 's/$/\r/')"
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ANONCE" \
+	--data-urlencode "ad_title=Neuer Dienst aus dem Admin" \
+	--data-urlencode "ad_event_date=2027-03-04" \
+	--data-urlencode "ad_event_time=07:30" \
+	--data-urlencode "ad_group_name=Gartenpflege Nord" \
+	--data-urlencode "ad_demand=8" \
+	--data-urlencode "ad_duration_hours=4" \
+	--data-urlencode "ad_description=$(printf '%s' "$BESCHREIBUNG" | sed 's/$/\r/')"
 if [ "$(s event "$NEW_ID" description)" = "$BESCHREIBUNG" ]; then
 	ok "saving the form again does not change the description"
 else
@@ -701,22 +701,22 @@ fi
 clean "$back" "form after the optional fields"
 
 echo "[5b] editing the new work duty"
-editform=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$NEW_ID")
+editform=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$NEW_ID")
 has "form is filled with the stored title" "$editform" 'value="Neuer Dienst aus dem Admin"'
 has "form is filled with the stored time" "$editform" 'value="07:30"'
 has "form is filled with the stored demand" "$editform" 'value="8"'
-ENONCE=$(val /dev/stdin fg_event_nonce <<< "$editform")
+ENONCE=$(val /dev/stdin ad_event_nonce <<< "$editform")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/edited.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ENONCE" \
-	--data-urlencode "fg_title=Geänderter Dienst" \
-	--data-urlencode "fg_event_date=2027-03-05" \
-	--data-urlencode "fg_event_time=09:15" \
-	--data-urlencode "fg_group_name=Winterdienst Süd" \
-	--data-urlencode "fg_demand=1" \
-	--data-urlencode "fg_duration_hours=" \
-	--data-urlencode "fg_description=Neu: nur noch drei Personen gebraucht." \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ENONCE" \
+	--data-urlencode "ad_title=Geänderter Dienst" \
+	--data-urlencode "ad_event_date=2027-03-05" \
+	--data-urlencode "ad_event_time=09:15" \
+	--data-urlencode "ad_group_name=Winterdienst Süd" \
+	--data-urlencode "ad_demand=1" \
+	--data-urlencode "ad_duration_hours=" \
+	--data-urlencode "ad_description=Neu: nur noch drei Personen gebraucht." \
 	)
 edited=$(cat "$DIR/edited.html")
 has "save confirms the change" "$edited" "Der Arbeitsdienst wurde gespeichert."
@@ -741,14 +741,14 @@ echo "[5b1] a duty cannot be saved without a start time"
 # made on the record, not on the message: A page can say "nothing was saved" while
 # the record behind it has lost three other fields of the save.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/ohne-beginn.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ENONCE" \
-	--data-urlencode "fg_title=Titel trotz fehlender Startzeit" \
-	--data-urlencode "fg_event_date=2027-03-06" \
-	--data-urlencode "fg_event_time=" \
-	--data-urlencode "fg_group_name=Süd" \
-	--data-urlencode "fg_demand=4")
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ENONCE" \
+	--data-urlencode "ad_title=Titel trotz fehlender Startzeit" \
+	--data-urlencode "ad_event_date=2027-03-06" \
+	--data-urlencode "ad_event_time=" \
+	--data-urlencode "ad_group_name=Süd" \
+	--data-urlencode "ad_demand=4")
 ohne_beginn=$(cat "$DIR/ohne-beginn.html")
 has "a duty without a start time is refused by name" "$ohne_beginn" "Bitte eine Startzeit eingeben"
 has "and the message says that nothing was written" "$ohne_beginn" "Es wurde nichts gespeichert."
@@ -773,14 +773,14 @@ clean "$ohne_beginn" "work duty save without a start time"
 echo "[5c1] a value the store does not accept is refused, and nothing changes"
 LANG_GRUPPE=$(python3 -c "print('ä' * 101)")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/toolong.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ENONCE" \
-	--data-urlencode "fg_title=Geänderter Dienst" \
-	--data-urlencode "fg_event_date=2027-03-05" \
-	--data-urlencode "fg_event_time=07:30" \
-	--data-urlencode "fg_group_name=$LANG_GRUPPE" \
-	--data-urlencode "fg_demand=2" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ENONCE" \
+	--data-urlencode "ad_title=Geänderter Dienst" \
+	--data-urlencode "ad_event_date=2027-03-05" \
+	--data-urlencode "ad_event_time=07:30" \
+	--data-urlencode "ad_group_name=$LANG_GRUPPE" \
+	--data-urlencode "ad_demand=2" \
 	)
 toolong=$(cat "$DIR/toolong.html")
 has "the too long group is named" "$toolong" "Gruppe ist zu lang"
@@ -792,13 +792,13 @@ clean "$toolong" "work duty save with a too long group"
 
 LANG_TEXT=$(python3 -c "print('ö' * 501)")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/toolong2.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ENONCE" \
-	--data-urlencode "fg_title=Geänderter Dienst" \
-	--data-urlencode "fg_event_date=2027-03-05" \
-	--data-urlencode "fg_event_time=07:30" \
-	--data-urlencode "fg_description=$LANG_TEXT" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ENONCE" \
+	--data-urlencode "ad_title=Geänderter Dienst" \
+	--data-urlencode "ad_event_date=2027-03-05" \
+	--data-urlencode "ad_event_time=07:30" \
+	--data-urlencode "ad_description=$LANG_TEXT" \
 	)
 toolong2=$(cat "$DIR/toolong2.html")
 has "the too long description is named" "$toolong2" "Beschreibung ist zu lang"
@@ -808,13 +808,13 @@ clean "$toolong2" "work duty save with a too long description"
 
 for raw in -3 2.5 acht 1e3; do
 	out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/count.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-		--data-urlencode "action=fg_save_event" \
-		--data-urlencode "fg_event_id=$NEW_ID" \
-		--data-urlencode "fg_event_nonce=$ENONCE" \
-		--data-urlencode "fg_title=Geänderter Dienst" \
-		--data-urlencode "fg_event_date=2027-03-05" \
-		--data-urlencode "fg_event_time=07:30" \
-		--data-urlencode "fg_demand=$raw" \
+		--data-urlencode "action=ad_save_event" \
+		--data-urlencode "ad_event_id=$NEW_ID" \
+		--data-urlencode "ad_event_nonce=$ENONCE" \
+		--data-urlencode "ad_title=Geänderter Dienst" \
+		--data-urlencode "ad_event_date=2027-03-05" \
+		--data-urlencode "ad_event_time=07:30" \
+		--data-urlencode "ad_demand=$raw" \
 		)
 	count_bad=$(cat "$DIR/count.html")
 	has "the demand \"$raw\" is refused by name" "$count_bad" "Bedarf an Personen muss eine ganze Zahl"
@@ -825,15 +825,15 @@ clean "$(cat "$DIR/count.html")" "work duty save with a demand that is not a cou
 # Exactly on the limit is not a refusal, otherwise the field could never hold
 # the number the club allows itself.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/exact.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ENONCE" \
-	--data-urlencode "fg_title=Geänderter Dienst" \
-	--data-urlencode "fg_event_date=2027-03-05" \
-	--data-urlencode "fg_event_time=07:30" \
-	--data-urlencode "fg_group_name=$(python3 -c "print('ä' * 100)")" \
-	--data-urlencode "fg_demand=0" \
-	--data-urlencode "fg_description=$(python3 -c "print('ö' * 500)")" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ENONCE" \
+	--data-urlencode "ad_title=Geänderter Dienst" \
+	--data-urlencode "ad_event_date=2027-03-05" \
+	--data-urlencode "ad_event_time=07:30" \
+	--data-urlencode "ad_group_name=$(python3 -c "print('ä' * 100)")" \
+	--data-urlencode "ad_demand=0" \
+	--data-urlencode "ad_description=$(python3 -c "print('ö' * 500)")" \
 	)
 exact=$(cat "$DIR/exact.html")
 hasnt "a text exactly on the limit is not refused" "$exact" "Es wurde nichts gespeichert."
@@ -842,7 +842,7 @@ if [ "$(s event "$NEW_ID" demand)" = "0" ]; then ok "a demand of zero is stored 
 # state says: a demand of zero is no statement and reads as a dash, while the
 # group of 100 characters is a statement and has to appear. The cells are read
 # for this record only, because the other rows carry numbers of their own.
-overview=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events")
+overview=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events")
 if [ "$(printf '%s' "$overview" | cell "$NEW_ID" 3)" = "—" ]; then
 	ok "a duty with no demand shows a dash, not a zero"
 else
@@ -874,31 +874,31 @@ clean "$exact" "work duty save exactly on the limit"
 # The fields hold text, not markup. A typed angle bracket has to come back as
 # itself, and the page has to show it as itself.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/plain.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ENONCE" \
-	--data-urlencode "fg_title=Geänderter Dienst" \
-	--data-urlencode "fg_event_date=2027-03-05" \
-	--data-urlencode "fg_event_time=07:30" \
-	--data-urlencode "fg_group_name=Gruppe < Nord" \
-	--data-urlencode "fg_description=Motive < 2 m, <b>fett</b>" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ENONCE" \
+	--data-urlencode "ad_title=Geänderter Dienst" \
+	--data-urlencode "ad_event_date=2027-03-05" \
+	--data-urlencode "ad_event_time=07:30" \
+	--data-urlencode "ad_group_name=Gruppe < Nord" \
+	--data-urlencode "ad_description=Motive < 2 m, <b>fett</b>" \
 	)
 if [ "$(s event "$NEW_ID" group_name)" = "Gruppe < Nord" ]; then ok "an angle bracket in the group survives"; else bad "an angle bracket in the group survives" "$(s event "$NEW_ID" group_name)"; fi
 if [ "$(s event "$NEW_ID" description)" = "Motive < 2 m, <b>fett</b>" ]; then ok "a typed description is stored exactly as written"; else bad "a typed description is stored exactly as written" "$(s event "$NEW_ID" description)"; fi
-plainform=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$NEW_ID")
+plainform=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$NEW_ID")
 has "the typed description comes back into the form" "$plainform" "Motive &lt; 2 m, &lt;b&gt;fett&lt;/b&gt;"
 hasnt "the form does not run the description through a second escape" "$plainform" "&amp;lt;"
 clean "$plainform" "form after a typed description"
 
 echo "[5c] an invalid date is refused and nothing is stored"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/bad.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=$ENONCE" \
-	--data-urlencode "fg_title=Geänderter Dienst" \
-	--data-urlencode "fg_event_date=2027-02-31" \
-	--data-urlencode "fg_event_time=" \
-	--data-urlencode "fg_event_active=1" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=$ENONCE" \
+	--data-urlencode "ad_title=Geänderter Dienst" \
+	--data-urlencode "ad_event_date=2027-02-31" \
+	--data-urlencode "ad_event_time=" \
+	--data-urlencode "ad_event_active=1" \
 	)
 bad_html=$(cat "$DIR/bad.html")
 has "invalid date is reported" "$bad_html" "Bitte ein gültiges Datum"
@@ -908,19 +908,19 @@ clean "$bad_html" "work duty save with an invalid date"
 
 echo "[5d] a missing nonce changes nothing"
 out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$NEW_ID" \
-	--data-urlencode "fg_event_nonce=manipuliert" \
-	--data-urlencode "fg_title=Ohne Erlaubnis" \
-	--data-urlencode "fg_event_date=2027-03-05" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$NEW_ID" \
+	--data-urlencode "ad_event_nonce=manipuliert" \
+	--data-urlencode "ad_title=Ohne Erlaubnis" \
+	--data-urlencode "ad_event_date=2027-03-05" \
 	)
 if [ "$out" = "403" ]; then ok "a wrong nonce is refused ($out)"; else bad "a wrong nonce is refused" "$out"; fi
 if [ "$(s event "$NEW_ID" title)" = "Geänderter Dienst" ]; then ok "title unchanged after a refused save"; else bad "title unchanged after a refused save" "$(s event "$NEW_ID" title)"; fi
 
 echo "[5e] the registration list of the duty is read-only"
-people=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$NEW_ID")
-hasnt "the form offers no field for the registered members" "$people" 'name="fg_event_participants"'
-hasnt "and no field for a list of addresses under another name" "$people" 'name="fg_participants"'
+people=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$NEW_ID")
+hasnt "the form offers no field for the registered members" "$people" 'name="ad_event_participants"'
+hasnt "and no field for a list of addresses under another name" "$people" 'name="ad_participants"'
 clean "$people" "work duty with its registration list"
 
 # --- the registration list as a file
@@ -953,10 +953,10 @@ done
 # The link is read out of the page and not assembled here. A test that builds the
 # address itself proves only that the address it built is the address it sent, and
 # this address stands in front of a file with four e-mail addresses in it.
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$CSV_DIENST")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$CSV_DIENST")
 has "the page offers the list as a file" "$seite" "Als CSV herunterladen"
 has "and says which columns are not in it" "$seite" "nicht in der Datei"
-CSV_URL=$(printf '%s' "$seite" | tr '\n' ' ' | grep -o 'fg-csv-export"[^>]*href="[^"]*"' | grep -o 'href="[^"]*"' | sed 's/href="//;s/"$//;s/&#038;/\&/g')
+CSV_URL=$(printf '%s' "$seite" | tr '\n' ' ' | grep -o 'ad-csv-export"[^>]*href="[^"]*"' | grep -o 'href="[^"]*"' | sed 's/href="//;s/"$//;s/&#038;/\&/g')
 if [ -n "$CSV_URL" ]; then
 	ok "the link carries the address of the export"
 else
@@ -964,7 +964,7 @@ else
 fi
 # The nonce stands in the link, and it is bound to THIS duty: A link copied out of
 # the address bar of one duty must not open the list of another.
-if printf '%s' "$CSV_URL" | grep -q 'fg_export_nonce=[a-z0-9]\{10\}'; then
+if printf '%s' "$CSV_URL" | grep -q 'ad_export_nonce=[a-z0-9]\{10\}'; then
 	ok "and a nonce"
 else
 	bad "and a nonce" "$CSV_URL"
@@ -1073,7 +1073,7 @@ fi
 # A wrong nonce: the same refusal as everywhere else in this admin area, and no
 # file. The claim is made on the answer, because a page with a notice in it would
 # otherwise be read as a file with a warning in it.
-falsch_nonce=$(printf '%s' "$CSV_URL" | sed 's/fg_export_nonce=[a-z0-9]*/fg_export_nonce=abcdefghij/')
+falsch_nonce=$(printf '%s' "$CSV_URL" | sed 's/ad_export_nonce=[a-z0-9]*/ad_export_nonce=abcdefghij/')
 out=$(curl -sk -b "$JAR" -o "$DIR/export-ohne.csv" -w '%{http_code}' "$falsch_nonce")
 if [ "$out" = "403" ] || [ "$out" = "302" ]; then
 	ok "a wrong nonce does not hand out the file ($out)"
@@ -1100,7 +1100,7 @@ fi
 # The nonce of one duty does not open the list of another duty. This is the claim
 # that makes the binding worth having: Without it the address bar of any duty page
 # would be a key to every other duty of the club.
-FREMDE_URL=$(printf '%s' "$seite" | tr '\n' ' ' | grep -o 'fg-csv-export"[^>]*href="[^"]*"' | grep -o 'href="[^"]*"' | sed 's/href="//;s/"$//;s/&#038;/\&/g')
+FREMDE_URL=$(printf '%s' "$seite" | tr '\n' ' ' | grep -o 'ad-csv-export"[^>]*href="[^"]*"' | grep -o 'href="[^"]*"' | sed 's/href="//;s/"$//;s/&#038;/\&/g')
 out=$(curl -sk -b "$JAR" -o "$DIR/export-fremd.csv" -w '%{http_code}' "$(printf '%s' "$FREMDE_URL" | sed "s/event=$CSV_DIENST/event=$NEW_ID/")")
 if head -c 40 "$DIR/export-fremd.csv" | grep -q 'Arbeitsdienst;Datum'; then
 	bad "the nonce of one duty does not open the list of another" "die fremde Liste kam heraus"
@@ -1119,8 +1119,8 @@ clean "$DIR/export-fremd.csv" "an export with a foreign nonce"
 # duty is deleted and the link is called — which is what happens when a club
 # deletes a duty while somebody has its page open.
 GELOESCHT=$(s make-event "Dienst geloescht" "$(date -d '+67 days' +%Y-%m-%d)" 2 "09:00")
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$GELOESCHT")
-GELOESCHT_URL=$(printf '%s' "$seite" | tr '\n' ' ' | grep -o 'fg-csv-export"[^>]*href="[^"]*"' | grep -o 'href="[^"]*"' | sed 's/href="//;s/"$//;s/&#038;/\&/g')
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$GELOESCHT")
+GELOESCHT_URL=$(printf '%s' "$seite" | tr '\n' ' ' | grep -o 'ad-csv-export"[^>]*href="[^"]*"' | grep -o 'href="[^"]*"' | sed 's/href="//;s/"$//;s/&#038;/\&/g')
 s delete-event "$GELOESCHT" > /dev/null
 # With -L: The answer is a redirect to the screen, and the notice stands on the
 # screen it goes to. Without following it the body is empty, and a check for the
@@ -1211,25 +1211,25 @@ neu 00951 kaputt@example.org Kaputt Test
 ZUWEISUNG_MAIL="zuweisung@example.org"
 ZUWEISUNG_KAPUTT="kaputt@example.org"
 
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG")
 has "the page offers the assignment block" "$seite" "Mitglied zuweisen"
-has "with a search field" "$seite" 'name="fg_event_member_search"'
-has "and the checkbox that asks about the mail" "$seite" 'name="fg_notify_member"'
-has "and the button that enters the member" "$seite" 'name="fg_assign_submit"'
+has "with a search field" "$seite" 'name="ad_event_member_search"'
+has "and the checkbox that asks about the mail" "$seite" 'name="ad_notify_member"'
+has "and the button that enters the member" "$seite" 'name="ad_assign_submit"'
 # The checkbox is off. A form whose unchecked state is a checked box sends a mail
 # to every member an editor enters, and the whole point of the field is that
 # entering somebody and writing to them are two acts.
 struct "$seite" "and the checkbox is not ticked" "
 import re, sys
 h = sys.stdin.read()
-m = re.search(r'<input[^>]*name=\"fg_notify_member\"[^>]*>', h)
+m = re.search(r'<input[^>]*name=\"ad_notify_member\"[^>]*>', h)
 sys.exit(0 if m and 'checked' not in m.group(0) else 1)
 " "the checkbox is ticked on a fresh form"
 hasnt "and the duty list is empty before anybody was entered" "$seite" "Benachrichtigung senden"
 
 # --- the search finds by number and by name, and finds nobody for nonsense
 suchen() {
-	curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG&fg_event_member_search=$1"
+	curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG&ad_event_member_search=$1"
 }
 nach_nummer=$(suchen 00950)
 has "the search finds the member by number" "$nach_nummer" "00950"
@@ -1248,7 +1248,7 @@ has "a search without a hit says so" "$nichts" "Dazu wurde niemand gefunden"
 hasnt "and offers nothing to choose" "$nichts" "<option value="
 
 # --- entering without the box: the entry stands, no mail goes out
-nonce=$(printf '%s' "$nach_nummer" | hidden fg_assign_nonce)
+nonce=$(printf '%s' "$nach_nummer" | hidden ad_assign_nonce)
 mitglied_id=$(s member-by-no 00950 id)
 mailen_vorher=$(s mail-count)
 # The third argument switches the checkbox on. It is a separate branch and not
@@ -1261,19 +1261,19 @@ mailen_vorher=$(s mail-count)
 sende_zuweisung() {
 	if [ -n "${4:-}" ]; then
 		curl -sk -b "$JAR" -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-			--data-urlencode "action=fg_assign_participant" \
-			--data-urlencode "fg_event_id=$3" \
-			--data-urlencode "fg_event_member_search=$1" \
-			--data-urlencode "fg_member_id=$2" \
-			--data-urlencode "fg_notify_member=1" \
-			--data-urlencode "fg_assign_nonce=$nonce"
+			--data-urlencode "action=ad_assign_participant" \
+			--data-urlencode "ad_event_id=$3" \
+			--data-urlencode "ad_event_member_search=$1" \
+			--data-urlencode "ad_member_id=$2" \
+			--data-urlencode "ad_notify_member=1" \
+			--data-urlencode "ad_assign_nonce=$nonce"
 	else
 		curl -sk -b "$JAR" -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-			--data-urlencode "action=fg_assign_participant" \
-			--data-urlencode "fg_event_id=$3" \
-			--data-urlencode "fg_event_member_search=$1" \
-			--data-urlencode "fg_member_id=$2" \
-			--data-urlencode "fg_assign_nonce=$nonce"
+			--data-urlencode "action=ad_assign_participant" \
+			--data-urlencode "ad_event_id=$3" \
+			--data-urlencode "ad_event_member_search=$1" \
+			--data-urlencode "ad_member_id=$2" \
+			--data-urlencode "ad_assign_nonce=$nonce"
 	fi
 }
 sende_zuweisung 00950 "$mitglied_id" "$ZUWEISUNG"
@@ -1293,13 +1293,13 @@ if [ "$token" = "0" ]; then
 else
 	bad "and no unregistration link was issued for a mail that was not sent" "$token token rows"
 fi
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG&fg_event_member_search=00950")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG&ad_event_member_search=00950")
 has "the list names the member as entered by the editor" "$seite" "Redaktion"
 has "and the search says who is already in" "$seite" "Bereits für diesen Arbeitsdienst eingetragen"
 hasnt "and does not offer that member again" "$seite" "00950 — Zuweisung Test"
 
 # --- entering with the box: one mail, counter one
-nonce=$(printf '%s' "$seite" | hidden fg_assign_nonce)
+nonce=$(printf '%s' "$seite" | hidden ad_assign_nonce)
 kaputt_id=$(s member-by-no 00951 id)
 mailen_vorher=$(s mail-count)
 sende_zuweisung Kaputt "$kaputt_id" "$ZUWEISUNG" mail
@@ -1323,7 +1323,7 @@ else
 	bad "and the mail went to the address of the member" "$(s mail-recipients 1)"
 fi
 s mail-bodies 1 > "$DIR/mail1.html"
-erster_link=$(printf '%s' "$(cat "$DIR/mail1.html")" | grep -o "$BASE/?fg_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
+erster_link=$(printf '%s' "$(cat "$DIR/mail1.html")" | grep -o "$BASE/?ad_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
 if [ -n "$erster_link" ]; then
 	ok "and an unregistration link went with it"
 else
@@ -1331,7 +1331,7 @@ else
 fi
 
 # --- the same mail again: counter two, and the first link still opens
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG&fg_event_member_search=00951")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG&ad_event_member_search=00951")
 has "the list offers the notification for the member" "$seite" "Benachrichtigung senden"
 # Both values come out of the row of that member and not out of the page. The
 # list shows every member of the duty and the search above it only fills the
@@ -1339,8 +1339,8 @@ has "the list offers the notification for the member" "$seite" "Benachrichtigung
 # whoever the list starts with. Reading them there and sending them notifies one
 # member and measures another — which is what happened on the first run of this
 # section and cost two rounds of guessing.
-registration_id=$(printf '%s' "$seite" | hidden_in_row 00951 fg_registration_id)
-notify_nonce=$(printf '%s' "$seite" | hidden_in_row 00951 fg_notify_nonce)
+registration_id=$(printf '%s' "$seite" | hidden_in_row 00951 ad_registration_id)
+notify_nonce=$(printf '%s' "$seite" | hidden_in_row 00951 ad_notify_nonce)
 if [ -n "$registration_id" ]; then
 	ok "the row of the member carries its own registration ($registration_id)"
 else
@@ -1348,10 +1348,10 @@ else
 fi
 mailen_vorher=$(s mail-count)
 curl -sk -b "$JAR" -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_notify_participant" \
-	--data-urlencode "fg_event_id=$ZUWEISUNG" \
-	--data-urlencode "fg_registration_id=$registration_id" \
-	--data-urlencode "fg_notify_nonce=$notify_nonce"
+	--data-urlencode "action=ad_notify_participant" \
+	--data-urlencode "ad_event_id=$ZUWEISUNG" \
+	--data-urlencode "ad_registration_id=$registration_id" \
+	--data-urlencode "ad_notify_nonce=$notify_nonce"
 if [ "$(s mail-count)" = "$((mailen_vorher + 1))" ]; then
 	ok "the button in the list sends the mail again"
 else
@@ -1363,7 +1363,7 @@ if [ "$anzahl" = "2" ] && [ "$token" = "2" ] && [ "$gelesene_id" = "$registratio
 else
 	bad "and the counter and the links both went up" "counter=$anzahl links=$token, posted row $registration_id, read row $gelesene_id"
 fi
-zweiter_link=$(s mail-bodies 1 | grep -o "$BASE/?fg_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
+zweiter_link=$(s mail-bodies 1 | grep -o "$BASE/?ad_duty_action=view[^\"]*" | head -1 | sed 's/&#038;/\&/g')
 if [ -n "$zweiter_link" ] && [ "$zweiter_link" != "$erster_link" ]; then
 	ok "the second mail carries a link of its own"
 else
@@ -1382,10 +1382,10 @@ has "the link of the second mail opens too" "$seite_link" "Anmeldung löschen"
 s mail-fail on > /dev/null
 mailen_vorher=$(s mail-count)
 curl -sk -b "$JAR" -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_notify_participant" \
-	--data-urlencode "fg_event_id=$ZUWEISUNG" \
-	--data-urlencode "fg_registration_id=$registration_id" \
-	--data-urlencode "fg_notify_nonce=$notify_nonce"
+	--data-urlencode "action=ad_notify_participant" \
+	--data-urlencode "ad_event_id=$ZUWEISUNG" \
+	--data-urlencode "ad_registration_id=$registration_id" \
+	--data-urlencode "ad_notify_nonce=$notify_nonce"
 s mail-fail off > /dev/null
 IFS=$'\t' read -r anzahl token quelle gelesene_id <<< "$(s notified "$ZUWEISUNG" 00951)"
 if [ "$anzahl" = "2" ] && [ "$token" = "2" ]; then
@@ -1393,7 +1393,7 @@ if [ "$anzahl" = "2" ] && [ "$token" = "2" ]; then
 else
 	bad "a mail that does not arrive does not raise the counter and leaves no link behind" "counter=$anzahl links=$token"
 fi
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG")
 has "and the screen says that it did not go out" "$seite" "Die E-Mail konnte nicht verschickt werden"
 has "and that the entry is still there" "$seite" "kann später erneut versendet werden"
 seite_link=$(curl -sk "$erster_link")
@@ -1407,11 +1407,11 @@ has "and the link of the first mail still opens" "$seite_link" "Anmeldung lösch
 # show that duty as full.
 UEBER=$(s make-event "Über dem Bedarf" "$(date -d '+71 days' +%Y-%m-%d)" 1 "11:00")
 for nr in 00950 00951; do
-	seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$UEBER&fg_event_member_search=$nr")
-	nonce=$(printf '%s' "$seite" | hidden fg_assign_nonce)
+	seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$UEBER&ad_event_member_search=$nr")
+	nonce=$(printf '%s' "$seite" | hidden ad_assign_nonce)
 	sende_zuweisung "$nr" "$(s member-by-no "$nr" id)" "$UEBER"
 done
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$UEBER")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$UEBER")
 has "a duty over its announced places says so" "$seite" "angekündigte Plätze"
 has "and what the public page makes of it" "$seite" "vollständig belegt"
 hasnt "and it does not read as a normal count" "$seite" "von höchstens 1 Plätzen belegt"
@@ -1419,11 +1419,11 @@ s delete-event "$UEBER" > /dev/null
 
 # --- nothing of this works without the nonce, and nothing by GET
 out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_assign_participant" \
-	--data-urlencode "fg_event_id=$ZUWEISUNG" \
-	--data-urlencode "fg_member_id=$mitglied_id" \
-	--data-urlencode "fg_notify_member=1" \
-	--data-urlencode "fg_assign_nonce=manipuliert")
+	--data-urlencode "action=ad_assign_participant" \
+	--data-urlencode "ad_event_id=$ZUWEISUNG" \
+	--data-urlencode "ad_member_id=$mitglied_id" \
+	--data-urlencode "ad_notify_member=1" \
+	--data-urlencode "ad_assign_nonce=manipuliert")
 if [ "$out" = "403" ] || [ "$out" = "302" ]; then ok "an assignment without a valid nonce is refused ($out)"; else bad "an assignment without a valid nonce is refused" "$out"; fi
 IFS=$'\t' read -r anzahl2 token2 quelle2 gelesene2 <<< "$(s notified "$ZUWEISUNG" 00950)"
 if [ "$anzahl2" = "0" ] && [ "$token2" = "0" ]; then
@@ -1431,7 +1431,7 @@ if [ "$anzahl2" = "0" ] && [ "$token2" = "0" ]; then
 else
 	bad "and it changed nothing" "counter $anzahl2 links $token2"
 fi
-out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG&fg_notified=1")
+out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG&ad_notified=1")
 if [ "$out" = "200" ]; then ok "a GET parameter cannot ask for a mail ($out)"; else bad "a GET parameter cannot ask for a mail" "$out"; fi
 # The same member the checks above read, and compared with its own value from
 # two lines up: $anzahl belongs to the member of the failure case.
@@ -1443,15 +1443,15 @@ else
 fi
 
 # --- the database itself, not the code that claims something about it
-if [ "$(s schema tabelle fg_event_member_tokens)" = "da" ]; then
+if [ "$(s schema tabelle ad_event_member_tokens)" = "da" ]; then
 	ok "the token table is there"
 else
-	bad "the token table is there" "$(s schema tabelle fg_event_member_tokens)"
+	bad "the token table is there" "$(s schema tabelle ad_event_member_tokens)"
 fi
-if [ "$(s schema spalte fg_event_members notified_count)" = "da" ] && [ "$(s schema spalte fg_event_members added_by_admin)" = "da" ]; then
+if [ "$(s schema spalte ad_event_members notified_count)" = "da" ] && [ "$(s schema spalte ad_event_members added_by_admin)" = "da" ]; then
 	ok "and the two columns of the registration are there"
 else
-	bad "and the two columns of the registration are there" "$(s schema spalte fg_event_members notified_count) / $(s schema spalte fg_event_members added_by_admin)"
+	bad "and the two columns of the registration are there" "$(s schema spalte ad_event_members notified_count) / $(s schema spalte ad_event_members added_by_admin)"
 fi
 # The migration of schema 1.7.0. It is written so that it can be repeated, and
 # this is where that is proved rather than assumed: the probe writes a token in
@@ -1485,15 +1485,15 @@ fi
 # check that clicked it would delete a different registration than the one it
 # measured. One member, one link, nothing to choose.
 LOESCHEN=$(s make-event "Löschen der Anmeldung" "$(date -d '+72 days' +%Y-%m-%d)" 2 "12:00")
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$LOESCHEN&fg_event_member_search=00950")
-nonce=$(printf '%s' "$seite" | hidden fg_assign_nonce)
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$LOESCHEN&ad_event_member_search=00950")
+nonce=$(printf '%s' "$seite" | hidden ad_assign_nonce)
 sende_zuweisung 00950 "$mitglied_id" "$LOESCHEN" mail
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$LOESCHEN")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$LOESCHEN")
 loesch_url=$(printf '%s' "$seite" | link registration)
-tokenen_vorher=$(s schema zeilen fg_event_member_tokens)
+tokenen_vorher=$(s schema zeilen ad_event_member_tokens)
 curl -sk -b "$JAR" -L -o "$DIR/geloescht.html" "$loesch_url"
 has "the delete link on the duty page reports the deletion" "$(cat "$DIR/geloescht.html")" "endgültig gelöscht"
-tokenen_nachher=$(s schema zeilen fg_event_member_tokens)
+tokenen_nachher=$(s schema zeilen ad_event_member_tokens)
 if [ "$tokenen_nachher" = "$((tokenen_vorher - 1))" ]; then
 	ok "and it takes the unregistration link of that registration with it ($tokenen_vorher -> $tokenen_nachher)"
 else
@@ -1531,9 +1531,9 @@ s delete-event "$LOESCHEN" > /dev/null
 
 # The member page, which goes through the statement for all registrations of one
 # member. Member 00951 still has its two registrations' worth of links here.
-tokenen_vorher=$(s schema zeilen fg_event_member_tokens)
+tokenen_vorher=$(s schema zeilen ad_event_member_tokens)
 s delete-member "$(s member-by-no 00951 id)" > /dev/null
-tokenen_nachher=$(s schema zeilen fg_event_member_tokens)
+tokenen_nachher=$(s schema zeilen ad_event_member_tokens)
 if [ "$tokenen_nachher" = "$((tokenen_vorher - 2))" ]; then
 	ok "removing a member takes their two unregistration links out of the table ($tokenen_vorher -> $tokenen_nachher)"
 else
@@ -1544,17 +1544,17 @@ fi
 # member is notified once first, so that the
 # duty has a registration with a link in it; a duty whose registrations carry no
 # link would let a broken cascade pass.
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG&fg_event_member_search=00950")
-zeilen_id=$(printf '%s' "$seite" | hidden_in_row 00950 fg_registration_id)
-zeile_nonce=$(printf '%s' "$seite" | hidden_in_row 00950 fg_notify_nonce)
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG&ad_event_member_search=00950")
+zeilen_id=$(printf '%s' "$seite" | hidden_in_row 00950 ad_registration_id)
+zeile_nonce=$(printf '%s' "$seite" | hidden_in_row 00950 ad_notify_nonce)
 curl -sk -b "$JAR" -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_notify_participant" \
-	--data-urlencode "fg_event_id=$ZUWEISUNG" \
-	--data-urlencode "fg_registration_id=$zeilen_id" \
-	--data-urlencode "fg_notify_nonce=$zeile_nonce"
-tokenen_vorher=$(s schema zeilen fg_event_member_tokens)
+	--data-urlencode "action=ad_notify_participant" \
+	--data-urlencode "ad_event_id=$ZUWEISUNG" \
+	--data-urlencode "ad_registration_id=$zeilen_id" \
+	--data-urlencode "ad_notify_nonce=$zeile_nonce"
+tokenen_vorher=$(s schema zeilen ad_event_member_tokens)
 s delete-event "$ZUWEISUNG" > /dev/null
-tokenen_nachher=$(s schema zeilen fg_event_member_tokens)
+tokenen_nachher=$(s schema zeilen ad_event_member_tokens)
 if [ "$tokenen_nachher" = "$((tokenen_vorher - 1))" ]; then
 	ok "and deleting the duty takes the links of its registrations with it ($tokenen_vorher -> $tokenen_nachher)"
 else
@@ -1584,10 +1584,10 @@ if [ "$(s member-by-no "$GRUPPE_NR" work_group)" = "$GRUPPE_WERT" ]; then
 else
 	bad "the member of this section carries a work group" "$(s member-by-no "$GRUPPE_NR" work_group)"
 fi
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$GRUPPE_DIENST&fg_event_member_search=$GRUPPE_NR")
-nonce=$(printf '%s' "$seite" | hidden fg_assign_nonce)
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$GRUPPE_DIENST&ad_event_member_search=$GRUPPE_NR")
+nonce=$(printf '%s' "$seite" | hidden ad_assign_nonce)
 sende_zuweisung "$GRUPPE_NR" "$(s member-by-no "$GRUPPE_NR" id)" "$GRUPPE_DIENST" mail
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$GRUPPE_DIENST")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$GRUPPE_DIENST")
 has "the list of participants has a column for the work group" "$seite" "<th>Arbeitsgruppe</th>"
 zelle_gruppe=$(printf '%s' "$seite" | zelle "$GRUPPE_NR" Arbeitsgruppe)
 if [ "$zelle_gruppe" = "$(s member-by-no "$GRUPPE_NR" work_group)" ]; then
@@ -1610,21 +1610,21 @@ s delete-event "$GRUPPE_DIENST" > /dev/null
 s delete-member "$(s member-by-no "$GRUPPE_NR" id)" > /dev/null
 s delete-member "$(s member-by-no 00951 id)" > /dev/null
 s delete-member "$(s member-by-no 00950 id)" > /dev/null
-clean "$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$ZUWEISUNG")" "assignment screen"
+clean "$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$ZUWEISUNG")" "assignment screen"
 
 echo "[5f] a new record is not reachable without a nonce"
 out=$(curl -sk -b "$JAR" -o "$DIR/anon.html" -w '%{http_code}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=0" \
-	--data-urlencode "fg_title=Ohne Sitzung" \
-	--data-urlencode "fg_event_date=2027-03-05" \
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=0" \
+	--data-urlencode "ad_title=Ohne Sitzung" \
+	--data-urlencode "ad_event_date=2027-03-05" \
 	)
 if [ "$out" = "302" ] || [ "$out" = "403" ]; then ok "an anonymous save does not succeed ($out)"; else bad "an anonymous save does not succeed" "$out"; fi
 if [ "$(s find-event "Ohne Sitzung")" = "0" ]; then ok "no record was created anonymously"; else bad "no record was created anonymously" "created"; fi
 
 # --- permanent deletion of a ride
 echo "[6] permanent deletion of a ride"
-ridedel=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-rides&ride=$RIDE_ID")
+ridedel=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-rides&ride=$RIDE_ID")
 # The question is part of the link, not a paragraph above it, so it has to
 # survive whatever the link is filtered through. A link whose question is
 # stripped is a button that deletes without asking, and nothing on the screen
@@ -1652,7 +1652,7 @@ s register "$CASCADE" "00900" "kette@example.org" >/dev/null
 s make-ride "$CASCADE" offer Innenstadt 00900 published >/dev/null
 s make-ride "$CASCADE" search Suedstadt 00900 >/dev/null
 if [ "$(s count-event-rides "$CASCADE")" = "2" ]; then ok "cascade source has two rides"; else bad "cascade source has two rides" "$(s count-event-rides "$CASCADE")"; fi
-form=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$CASCADE")
+form=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$CASCADE")
 has "the delete link itself asks what it takes" "$form" "return confirm("
 has "delete question counts the rides" "$form" "2 zugehörige Fahrgemeinschaften"
 # Both nouns have to agree with their own number. A duty with one member in it
@@ -1685,9 +1685,9 @@ echo "[8] settings screen"
 # The suite stores a footer of its own and gives the previous one back at the
 # end, so a footer that was configured by hand is not lost.
 SETTINGS_BEFORE=$(s settings-json)
-screen=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-settings")
+screen=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-settings")
 has "screen renders" "$screen" "<h1>Einstellungen</h1>"
-has "logo field present" "$screen" 'name="fg_logo_attachment_id"'
+has "logo field present" "$screen" 'name="ad_logo_attachment_id"'
 has "media picker script present" "$screen" "wp.media"
 # The picker has to run behind the media library and behind its own buttons.
 # Printed during admin_enqueue_scripts it would land in the head, where
@@ -1699,39 +1699,39 @@ import sys
 h = sys.stdin.read()
 lib = h.find('id=\"media-views-js\"')
 after = h.find('id=\"media-views-js-after\"')
-body = h.find('id=\"fg-logo-pick\"')
+body = h.find('id=\"ad-logo-pick\"')
 sys.exit(0 if -1 not in (lib, after, body) and body < after and lib < after else 1)
 " <<< "$screen"; then
 	ok "picker runs after the media library and after the buttons"
 else
 	bad "picker runs after the media library and after the buttons" "wrong order in the document"
 fi
-has "the pick button waits for the script" "$screen" 'id="fg-logo-pick" disabled'
+has "the pick button waits for the script" "$screen" 'id="ad-logo-pick" disabled'
 # One field, not three. The field is asked for as what it has to be: a
 # textarea, and a mandatory one, both in the same tag. Looking for the name
 # alone would be answered by a hidden field, and "required" somewhere on the
 # page says nothing about which field it belongs to.
-has "the footer has one field" "$screen" 'id="fg-footer" name="fg_footer" rows="9" class="large-text" required'
-hasnt "and no second field for the sender" "$screen" 'name="fg_footer_organisation"'
-hasnt "and no third field for the contact" "$screen" 'name="fg_footer_contact"'
-hasnt "and no fourth field for the legal notice" "$screen" 'name="fg_footer_legal"'
+has "the footer has one field" "$screen" 'id="ad-footer" name="ad_footer" rows="9" class="large-text" required'
+hasnt "and no second field for the sender" "$screen" 'name="ad_footer_organisation"'
+hasnt "and no third field for the contact" "$screen" 'name="ad_footer_contact"'
+hasnt "and no fourth field for the legal notice" "$screen" 'name="ad_footer_legal"'
 hasnt "no field offers a path to a file" "$screen" "logo_path"
 hasnt "no field offers a url for the logo" "$screen" "logo_url"
-has "preview link present" "$screen" "action=fg_mail_preview"
-has "preview link carries a nonce" "$screen" "action=fg_mail_preview&#038;_wpnonce="
+has "preview link present" "$screen" "action=ad_mail_preview"
+has "preview link carries a nonce" "$screen" "action=ad_mail_preview&#038;_wpnonce="
 clean "$screen" "settings screen"
 
 echo "[8b] the mandatory footer refuses an empty one"
-SNONCE=$(val /dev/stdin fg_settings_nonce <<< "$screen")
+SNONCE=$(val /dev/stdin ad_settings_nonce <<< "$screen")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/settings-bad.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_settings" \
-	--data-urlencode "fg_settings_nonce=$SNONCE" \
-	--data-urlencode "fg_logo_attachment_id=0" \
-	--data-urlencode "fg_footer=   ")
+	--data-urlencode "action=ad_save_settings" \
+	--data-urlencode "ad_settings_nonce=$SNONCE" \
+	--data-urlencode "ad_logo_attachment_id=0" \
+	--data-urlencode "ad_footer=   ")
 refused=$(cat "$DIR/settings-bad.html")
 has "the missing field is named" "$refused" "weil die Fußzeile fehlt"
 has "it says that nothing was saved" "$refused" "Es wurde nichts gespeichert"
-has "it returns to the settings screen" "$out" "page=fahrgemeinschaften-settings"
+has "it returns to the settings screen" "$out" "page=arbeitsdienste-settings"
 # Compared with the state of before the run and not with "empty": a footer that
 # was configured by hand has to stay untouched as well.
 if [ "$(s settings-json)" = "$SETTINGS_BEFORE" ]; then ok "nothing was stored"; else bad "nothing was stored" "$(s settings-json)"; fi
@@ -1739,10 +1739,10 @@ clean "$refused" "settings save with an empty footer"
 
 echo "[8c] a complete footer is stored"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/settings-saved.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_settings" \
-	--data-urlencode "fg_settings_nonce=$SNONCE" \
-	--data-urlencode "fg_logo_attachment_id=0" \
-	--data-urlencode "fg_footer=Musterverein e.V.
+	--data-urlencode "action=ad_save_settings" \
+	--data-urlencode "ad_settings_nonce=$SNONCE" \
+	--data-urlencode "ad_logo_attachment_id=0" \
+	--data-urlencode "ad_footer=Musterverein e.V.
 Musterstraße 1
 
 info@angeln.example.org
@@ -1771,9 +1771,9 @@ clean "$stored" "settings save"
 
 echo "[8d] a wrong nonce changes nothing"
 out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_settings" \
-	--data-urlencode "fg_settings_nonce=manipuliert" \
-	--data-urlencode "fg_footer=Ohne Erlaubnis")
+	--data-urlencode "action=ad_save_settings" \
+	--data-urlencode "ad_settings_nonce=manipuliert" \
+	--data-urlencode "ad_footer=Ohne Erlaubnis")
 if [ "$out" = "403" ]; then ok "a wrong nonce is refused ($out)"; else bad "a wrong nonce is refused" "$out"; fi
 # Compared with the values of the save before and not with the values of the
 # run before it, which the site may have had configured by hand.
@@ -1783,7 +1783,7 @@ echo "[8e] the preview shows the stored footer"
 preview_url=$(printf '%s' "$screen" | python3 -c "
 import re, sys
 html = sys.stdin.read()
-m = re.search(r'href=\"([^\"]*action=fg_mail_preview[^\"]*)\"', html)
+m = re.search(r'href=\"([^\"]*action=ad_mail_preview[^\"]*)\"', html)
 print(m.group(1).replace('&#038;', '&').replace('&amp;', '&') if m else '')")
 if [ -n "$preview_url" ]; then ok "preview link extracted"; else bad "preview link extracted" "no link"; fi
 preview=$(curl -sk -b "$JAR" "$preview_url")
@@ -1936,21 +1936,21 @@ sys.exit(0)
 clean "$preview" "mail preview"
 
 echo "[8f] the preview needs a nonce"
-out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' "$BASE/wp-admin/admin-post.php?action=fg_mail_preview")
+out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' "$BASE/wp-admin/admin-post.php?action=ad_mail_preview")
 if [ "$out" = "403" ]; then ok "the preview is refused without a nonce ($out)"; else bad "the preview is refused without a nonce" "$out"; fi
 
 # --- the member administration
 echo "[9] the member administration"
-MEMBERS="$BASE/wp-admin/admin.php?page=fahrgemeinschaften-members"
+MEMBERS="$BASE/wp-admin/admin.php?page=arbeitsdienste-members"
 members=$(curl -sk -b "$JAR" "$MEMBERS")
 has "screen renders" "$members" ">Mitglieder</h1>"
 has "a member can be added" "$members" "Neues Mitglied"
 has "the list has a column for the number" "$members" ">Mitgliedsnummer<"
 has "the list has a column for the address" "$members" ">E-Mail-Adresse<"
 has "the list says how many duties a member is in" "$members" ">Angemeldete Dienste<"
-has "the import form is on the same screen" "$members" 'name="fg_member_file"'
-has "the import form carries a nonce" "$members" 'name="fg_import_nonce"'
-has "the search field is there" "$members" 'name="fg_member_search"'
+has "the import form is on the same screen" "$members" 'name="ad_member_file"'
+has "the import form carries a nonce" "$members" 'name="ad_import_nonce"'
+has "the search field is there" "$members" 'name="ad_member_search"'
 clean "$members" "member list"
 
 # Four of the five fields are what a member cannot do without, and the fifth —
@@ -1966,7 +1966,7 @@ clean "$members" "member list"
 # belongs to.
 s delete-member "$(s member-by-no "00700" id)" > /dev/null 2>&1
 form=$(curl -sk -b "$JAR" "$MEMBERS&member=0")
-for feldangabe in 'fg_member_no:text' 'fg_member_email:email' 'fg_first_name:text' 'fg_last_name:text'; do
+for feldangabe in 'ad_member_no:text' 'ad_member_email:email' 'ad_first_name:text' 'ad_last_name:text'; do
 	feldname=${feldangabe%%:*}
 	feldart=${feldangabe##*:}
 	if [ "$(printf '%s' "$form" | feld "$feldname" "['type=\"$feldart\"', 'required']")" = "ok" ]; then
@@ -1975,17 +1975,17 @@ for feldangabe in 'fg_member_no:text' 'fg_member_email:email' 'fg_first_name:tex
 		bad "the form has a required $feldart field $feldname" "$(printf '%s' "$form" | feld "$feldname" "['type=\"$feldart\"', 'required']")"
 	fi
 done
-if [ "$(printf '%s' "$form" | feld fg_work_group "['type=\"text\"']")" = "ok" ]; then
-	ok "the form has a text field fg_work_group"
+if [ "$(printf '%s' "$form" | feld ad_work_group "['type=\"text\"']")" = "ok" ]; then
+	ok "the form has a text field ad_work_group"
 else
-	bad "the form has a text field fg_work_group" "$(printf '%s' "$form" | feld fg_work_group "['type=\"text\"']")"
+	bad "the form has a text field ad_work_group" "$(printf '%s' "$form" | feld ad_work_group "['type=\"text\"']")"
 fi
 # feld() answers "required" or "fehlt: required", so the answer that proves that
 # the field is NOT required is the second one.
-if [ "$(printf '%s' "$form" | feld fg_work_group "['required']")" = "fehlt: required" ]; then
+if [ "$(printf '%s' "$form" | feld ad_work_group "['required']")" = "fehlt: required" ]; then
 	ok "and it is not marked as required, because a member may have none"
 else
-	bad "and it is not marked as required, because a member may have none" "$(printf '%s' "$form" | feld fg_work_group "['required']")"
+	bad "and it is not marked as required, because a member may have none" "$(printf '%s' "$form" | feld ad_work_group "['required']")"
 fi
 # --- the work group: on the form, in the list, and through the import
 
@@ -1996,7 +1996,7 @@ neu "$GRUPPE_NR" gruppen@example.org Gruppen Test
 
 # The form, because a club that types its groups in by hand is the normal case.
 seite=$(curl -sk -b "$JAR" "$MEMBERS&member=$(s member-by-no "$GRUPPE_NR" id)")
-snonce=$(val /dev/stdin fg_member_nonce <<< "$seite")
+snonce=$(val /dev/stdin ad_member_nonce <<< "$seite")
 if [ -n "$snonce" ]; then
 	ok "the form of that member carries a nonce"
 else
@@ -2005,14 +2005,14 @@ fi
 
 speichere_gruppe() {
 	curl -sk -b "$JAR" -L -o "$DIR/gruppe.html" -X POST "$BASE/wp-admin/admin-post.php" \
-		--data-urlencode "action=fg_save_member" \
-		--data-urlencode "fg_member_id=$(s member-by-no "$GRUPPE_NR" id)" \
-		--data-urlencode "fg_member_no=$GRUPPE_NR" \
-		--data-urlencode "fg_member_email=gruppen@example.org" \
-		--data-urlencode "fg_first_name=Gruppen" \
-		--data-urlencode "fg_last_name=Test" \
-		--data-urlencode "fg_work_group=$1" \
-		--data-urlencode "fg_member_nonce=$snonce"
+		--data-urlencode "action=ad_save_member" \
+		--data-urlencode "ad_member_id=$(s member-by-no "$GRUPPE_NR" id)" \
+		--data-urlencode "ad_member_no=$GRUPPE_NR" \
+		--data-urlencode "ad_member_email=gruppen@example.org" \
+		--data-urlencode "ad_first_name=Gruppen" \
+		--data-urlencode "ad_last_name=Test" \
+		--data-urlencode "ad_work_group=$1" \
+		--data-urlencode "ad_member_nonce=$snonce"
 }
 speichere_gruppe "Gartenbau"
 if [ "$(s member-by-no "$GRUPPE_NR" work_group)" = "Gartenbau" ]; then
@@ -2031,10 +2031,10 @@ fi
 # The value comes back into the form, not only into the table: a value that is
 # stored and never shown again is a value the club has to type twice.
 seite=$(curl -sk -b "$JAR" "$MEMBERS&member=$(s member-by-no "$GRUPPE_NR" id)")
-if [ "$(val /dev/stdin fg_work_group <<< "$seite")" = "Gartenbau" ]; then
+if [ "$(val /dev/stdin ad_work_group <<< "$seite")" = "Gartenbau" ]; then
 	ok "and the form brings it back"
 else
-	bad "and the form brings it back" "$(val /dev/stdin fg_work_group <<< "$seite")"
+	bad "and the form brings it back" "$(val /dev/stdin ad_work_group <<< "$seite")"
 fi
 
 # And the way back out. A form that kept a value nobody wants any more would be a
@@ -2055,26 +2055,26 @@ s delete-member "$(s member-by-no "$GRUPPE_NR" id)" > /dev/null
 # The browser is told the same length the column has. An address field that
 # offers 254 characters while the column holds 190 invites a visitor to type
 # something that is checked, accepted and then dropped by the schema.
-if [ "$(printf '%s' "$form" | feld fg_member_email "['maxlength=\"190\"']")" = "ok" ]; then
+if [ "$(printf '%s' "$form" | feld ad_member_email "['maxlength=\"190\"']")" = "ok" ]; then
 	ok "the address field stops where the column does"
 else
-	bad "the address field stops where the column does" "$(printf '%s' "$form" | feld fg_member_email "['maxlength=\"190\"']")"
+	bad "the address field stops where the column does" "$(printf '%s' "$form" | feld ad_member_email "['maxlength=\"190\"']")"
 fi
-for unerwartet in fg_member_address fg_member_street fg_member_birthday fg_member_phone fg_member_name; do
+for unerwartet in ad_member_address ad_member_street ad_member_birthday ad_member_phone ad_member_name; do
 	hasnt "the form has no field named $unerwartet" "$form" "name=\"$unerwartet\""
 done
-has "the form carries a nonce" "$form" 'name="fg_member_nonce"'
+has "the form carries a nonce" "$form" 'name="ad_member_nonce"'
 clean "$form" "member form"
 
-MNONCE=$(val /dev/stdin fg_member_nonce <<< "$form")
+MNONCE=$(val /dev/stdin ad_member_nonce <<< "$form")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-new.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=0" \
-	--data-urlencode "fg_member_nonce=$MNONCE" \
-	--data-urlencode "fg_member_no=00700" \
-	--data-urlencode "fg_member_email=neu@example.org" \
-	--data-urlencode "fg_first_name=Neu" \
-	--data-urlencode "fg_last_name=Probe")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=0" \
+	--data-urlencode "ad_member_nonce=$MNONCE" \
+	--data-urlencode "ad_member_no=00700" \
+	--data-urlencode "ad_member_email=neu@example.org" \
+	--data-urlencode "ad_first_name=Neu" \
+	--data-urlencode "ad_last_name=Probe")
 neu=$(cat "$DIR/member-new.html")
 has "save confirms the new member" "$neu" "Das Mitglied wurde angelegt."
 NEU_ID=$(s member-by-no "00700" id)
@@ -2091,15 +2091,15 @@ clean "$neu" "member create"
 # change. The address is no longer a key; the case below it is the one that used
 # to be refused.
 newform=$(curl -sk -b "$JAR" "$MEMBERS&member=0")
-MNONCE=$(val /dev/stdin fg_member_nonce <<< "$newform")
+MNONCE=$(val /dev/stdin ad_member_nonce <<< "$newform")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-dup.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=0" \
-	--data-urlencode "fg_member_nonce=$MNONCE" \
-	--data-urlencode "fg_member_no=00700" \
-	--data-urlencode "fg_member_email=anders@example.org" \
-	--data-urlencode "fg_first_name=Doppelt" \
-	--data-urlencode "fg_last_name=Probe")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=0" \
+	--data-urlencode "ad_member_nonce=$MNONCE" \
+	--data-urlencode "ad_member_no=00700" \
+	--data-urlencode "ad_member_email=anders@example.org" \
+	--data-urlencode "ad_first_name=Doppelt" \
+	--data-urlencode "ad_last_name=Probe")
 dup=$(cat "$DIR/member-dup.html")
 has "a taken number is named" "$dup" "Die Mitgliedsnummer 00700 ist bereits vergeben"
 has "and it says nothing was saved" "$dup" "Bitte wähle eine andere"
@@ -2107,13 +2107,13 @@ if [ "$(s member-by-no "00700" email)" = "neu@example.org" ]; then ok "the membe
 clean "$dup" "member with a taken number"
 
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-mail.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=0" \
-	--data-urlencode "fg_member_nonce=$MNONCE" \
-	--data-urlencode "fg_member_no=00701" \
-	--data-urlencode "fg_member_email=neu@example.org" \
-	--data-urlencode "fg_first_name=Doppelt" \
-	--data-urlencode "fg_last_name=Probe")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=0" \
+	--data-urlencode "ad_member_nonce=$MNONCE" \
+	--data-urlencode "ad_member_no=00701" \
+	--data-urlencode "ad_member_email=neu@example.org" \
+	--data-urlencode "ad_first_name=Doppelt" \
+	--data-urlencode "ad_last_name=Probe")
 mail=$(cat "$DIR/member-mail.html")
 # An address may stand at two members since schema 1.6.0 — a married pair with
 # one mailbox is what the club's own export holds — so this save goes through.
@@ -2133,26 +2133,26 @@ clean "$mail" "member with a shared address"
 # leaves one out anyway has to be refused on the server, not only in the
 # browser.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-leer.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=0" \
-	--data-urlencode "fg_member_nonce=$MNONCE" \
-	--data-urlencode "fg_member_no=00702" \
-	--data-urlencode "fg_member_email=leer@example.org" \
-	--data-urlencode "fg_first_name=" \
-	--data-urlencode "fg_last_name=Probe")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=0" \
+	--data-urlencode "ad_member_nonce=$MNONCE" \
+	--data-urlencode "ad_member_no=00702" \
+	--data-urlencode "ad_member_email=leer@example.org" \
+	--data-urlencode "ad_first_name=" \
+	--data-urlencode "ad_last_name=Probe")
 leer=$(cat "$DIR/member-leer.html")
 has "a missing name is named" "$leer" "Bitte Vor- und Nachnamen eingeben"
 if [ "$(s member-by-no "00702" id)" = "missing" ]; then ok "nothing was written"; else bad "nothing was written" "$(s member-by-no "00702" id)"; fi
 clean "$leer" "member without a name"
 
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-uns.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=0" \
-	--data-urlencode "fg_member_nonce=$MNONCE" \
-	--data-urlencode "fg_member_no=00703" \
-	--data-urlencode "fg_member_email=keine-mail" \
-	--data-urlencode "fg_first_name=Ohne" \
-	--data-urlencode "fg_last_name=Mail")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=0" \
+	--data-urlencode "ad_member_nonce=$MNONCE" \
+	--data-urlencode "ad_member_no=00703" \
+	--data-urlencode "ad_member_email=keine-mail" \
+	--data-urlencode "ad_first_name=Ohne" \
+	--data-urlencode "ad_last_name=Mail")
 uns=$(cat "$DIR/member-uns.html")
 has "an address that is not one is named" "$uns" "Bitte eine gültige E-Mail-Adresse eingeben"
 if [ "$(s member-by-no "00703" id)" = "missing" ]; then ok "nothing was written"; else bad "nothing was written" "$(s member-by-no "00703" id)"; fi
@@ -2165,13 +2165,13 @@ clean "$uns" "member with an address that is not one"
 # created". The message has to be the one that names the field.
 LANGE_MAIL=$(python3 -c "print('a' * 185 + '@' + 'b' * 10 + '.org')")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-lang.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=0" \
-	--data-urlencode "fg_member_nonce=$MNONCE" \
-	--data-urlencode "fg_member_no=00705" \
-	--data-urlencode "fg_member_email=$LANGE_MAIL" \
-	--data-urlencode "fg_first_name=Lang" \
-	--data-urlencode "fg_last_name=Adresse")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=0" \
+	--data-urlencode "ad_member_nonce=$MNONCE" \
+	--data-urlencode "ad_member_no=00705" \
+	--data-urlencode "ad_member_email=$LANGE_MAIL" \
+	--data-urlencode "ad_first_name=Lang" \
+	--data-urlencode "ad_last_name=Adresse")
 lang=$(cat "$DIR/member-lang.html")
 has "an address longer than the column is named as the address" "$lang" "Bitte eine gültige E-Mail-Adresse eingeben"
 hasnt "and it is not the vague message" "$lang" "Das Mitglied konnte nicht angelegt werden"
@@ -2187,36 +2187,36 @@ clean "$lang" "member with an address longer than the column"
 TREFF_TEXT="📍Parkplatz Westbad, Nürnberg"
 TREFF_URL="https://www.openstreetmap.org/?mlat=49.4&mlon=11.0#map=16/49.4/11.0"
 TREFF_DIENST=$(s make-event "Treffpunkt des Dienstes" "$(date -d '+76 days' +%Y-%m-%d)" 2 "11:00")
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$TREFF_DIENST")
-TNONCE=$(val /dev/stdin fg_event_nonce <<< "$seite")
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$TREFF_DIENST")
+TNONCE=$(val /dev/stdin ad_event_nonce <<< "$seite")
 # The browser is told the same length the columns have, and the two fields are
 # asked for as what they are: one a text, one an address.
-if [ "$(printf '%s' "$seite" | feld fg_meeting_point "['type=\"text\"', 'maxlength=\"100\"']")" = "ok" ]; then
-	ok "the form has a text field fg_meeting_point of 100 characters"
+if [ "$(printf '%s' "$seite" | feld ad_meeting_point "['type=\"text\"', 'maxlength=\"100\"']")" = "ok" ]; then
+	ok "the form has a text field ad_meeting_point of 100 characters"
 else
-	bad "the form has a text field fg_meeting_point of 100 characters" "$(printf '%s' "$seite" | feld fg_meeting_point "['type=\"text\"', 'maxlength=\"100\"']")"
+	bad "the form has a text field ad_meeting_point of 100 characters" "$(printf '%s' "$seite" | feld ad_meeting_point "['type=\"text\"', 'maxlength=\"100\"']")"
 fi
-if [ "$(printf '%s' "$seite" | feld fg_meeting_point_url "['type=\"url\"', 'maxlength=\"500\"']")" = "ok" ]; then
-	ok "and an address field fg_meeting_point_url of 500 characters"
+if [ "$(printf '%s' "$seite" | feld ad_meeting_point_url "['type=\"url\"', 'maxlength=\"500\"']")" = "ok" ]; then
+	ok "and an address field ad_meeting_point_url of 500 characters"
 else
-	bad "and an address field fg_meeting_point_url of 500 characters" "$(printf '%s' "$seite" | feld fg_meeting_point_url "['type=\"url\"', 'maxlength=\"500\"']")"
+	bad "and an address field ad_meeting_point_url of 500 characters" "$(printf '%s' "$seite" | feld ad_meeting_point_url "['type=\"url\"', 'maxlength=\"500\"']")"
 fi
 has "and the address field says that it takes no postal address" "$seite" "Hier gehört keine Postadresse hinein"
-hasnt "and neither field is marked as required" "$seite" 'name="fg_meeting_point" class="regular-text" maxlength="100" required'
+hasnt "and neither field is marked as required" "$seite" 'name="ad_meeting_point" class="regular-text" maxlength="100" required'
 
 # The third value is the title, so a save that does not touch the meeting point
 # can still be told apart from one that does.
 speichere_treffpunkt() {
 	curl -sk -b "$JAR" -L -o "$DIR/treffpunkt.html" -X POST "$BASE/wp-admin/admin-post.php" \
-		--data-urlencode "action=fg_save_event" \
-		--data-urlencode "fg_event_id=$TREFF_DIENST" \
-		--data-urlencode "fg_event_nonce=$TNONCE" \
-		--data-urlencode "fg_title=${3:-Treffpunkt des Dienstes}" \
-		--data-urlencode "fg_event_date=$(date -d '+76 days' +%Y-%m-%d)" \
-		--data-urlencode "fg_event_time=11:00" \
-		--data-urlencode "fg_event_active=1" \
-		--data-urlencode "fg_meeting_point=$1" \
-		--data-urlencode "fg_meeting_point_url=$2"
+		--data-urlencode "action=ad_save_event" \
+		--data-urlencode "ad_event_id=$TREFF_DIENST" \
+		--data-urlencode "ad_event_nonce=$TNONCE" \
+		--data-urlencode "ad_title=${3:-Treffpunkt des Dienstes}" \
+		--data-urlencode "ad_event_date=$(date -d '+76 days' +%Y-%m-%d)" \
+		--data-urlencode "ad_event_time=11:00" \
+		--data-urlencode "ad_event_active=1" \
+		--data-urlencode "ad_meeting_point=$1" \
+		--data-urlencode "ad_meeting_point_url=$2"
 }
 speichere_treffpunkt "$TREFF_TEXT" "$TREFF_URL"
 if [ "$(s event "$TREFF_DIENST" meeting_point)" = "$TREFF_TEXT" ]; then
@@ -2229,11 +2229,11 @@ if [ "$(s event "$TREFF_DIENST" meeting_point_url)" = "$TREFF_URL" ]; then
 else
 	bad "and so is the web address of it" "$(s event "$TREFF_DIENST" meeting_point_url)"
 fi
-seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$TREFF_DIENST")
-if [ "$(val /dev/stdin fg_meeting_point <<< "$seite")" = "$TREFF_TEXT" ]; then
+seite=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$TREFF_DIENST")
+if [ "$(val /dev/stdin ad_meeting_point <<< "$seite")" = "$TREFF_TEXT" ]; then
 	ok "and both come back into the form"
 else
-	bad "and both come back into the form" "$(val /dev/stdin fg_meeting_point <<< "$seite")"
+	bad "and both come back into the form" "$(val /dev/stdin ad_meeting_point <<< "$seite")"
 fi
 
 # The save above carried both fields, so nothing here proves what a save does
@@ -2243,13 +2243,13 @@ fi
 # must clear them — and both are the same rule, which is why they are checked
 # next to each other instead of being split over two sections.
 curl -sk -b "$JAR" -L -o "$DIR/treffpunkt2.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_event" \
-	--data-urlencode "fg_event_id=$TREFF_DIENST" \
-	--data-urlencode "fg_event_nonce=$TNONCE" \
-	--data-urlencode "fg_title=Treffpunkt des Dienstes, neu benannt" \
-	--data-urlencode "fg_event_date=$(date -d '+76 days' +%Y-%m-%d)" \
-	--data-urlencode "fg_event_time=11:00" \
-	--data-urlencode "fg_event_active=1"
+	--data-urlencode "action=ad_save_event" \
+	--data-urlencode "ad_event_id=$TREFF_DIENST" \
+	--data-urlencode "ad_event_nonce=$TNONCE" \
+	--data-urlencode "ad_title=Treffpunkt des Dienstes, neu benannt" \
+	--data-urlencode "ad_event_date=$(date -d '+76 days' +%Y-%m-%d)" \
+	--data-urlencode "ad_event_time=11:00" \
+	--data-urlencode "ad_event_active=1"
 if [ "$(s event "$TREFF_DIENST" title)" = "Treffpunkt des Dienstes, neu benannt" ]; then
 	ok "a second save that only renames the duty takes effect"
 else
@@ -2370,15 +2370,15 @@ has "the form is filled with the number" "$edit" 'value="00700"'
 has "the form is filled with the address" "$edit" 'value="neu@example.org"'
 has "the form is filled with the first name" "$edit" 'value="Neu"'
 has "the form is filled with the last name" "$edit" 'value="Probe"'
-ENONCE2=$(val /dev/stdin fg_member_nonce <<< "$edit")
+ENONCE2=$(val /dev/stdin ad_member_nonce <<< "$edit")
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-edit.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=$NEU_ID" \
-	--data-urlencode "fg_member_nonce=$ENONCE2" \
-	--data-urlencode "fg_member_no=00700" \
-	--data-urlencode "fg_member_email=neuanders@example.org" \
-	--data-urlencode "fg_first_name=Neu" \
-	--data-urlencode "fg_last_name=Geaendert")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=$NEU_ID" \
+	--data-urlencode "ad_member_nonce=$ENONCE2" \
+	--data-urlencode "ad_member_no=00700" \
+	--data-urlencode "ad_member_email=neuanders@example.org" \
+	--data-urlencode "ad_first_name=Neu" \
+	--data-urlencode "ad_last_name=Geaendert")
 geandert=$(cat "$DIR/member-edit.html")
 has "save confirms the change" "$geandert" "Das Mitglied wurde gespeichert."
 if [ "$(s member "$NEU_ID" email)" = "neuanders@example.org" ]; then ok "the new address is stored"; else bad "the new address is stored" "$(s member "$NEU_ID" email)"; fi
@@ -2387,13 +2387,13 @@ clean "$geandert" "member edit"
 
 # A wrong nonce changes nothing.
 out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=$NEU_ID" \
-	--data-urlencode "fg_member_nonce=manipuliert" \
-	--data-urlencode "fg_member_no=00700" \
-	--data-urlencode "fg_member_email=ohne@example.org" \
-	--data-urlencode "fg_first_name=Ohne" \
-	--data-urlencode "fg_last_name=Erlaubnis")
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=$NEU_ID" \
+	--data-urlencode "ad_member_nonce=manipuliert" \
+	--data-urlencode "ad_member_no=00700" \
+	--data-urlencode "ad_member_email=ohne@example.org" \
+	--data-urlencode "ad_first_name=Ohne" \
+	--data-urlencode "ad_last_name=Erlaubnis")
 if [ "$out" = "403" ]; then ok "a wrong nonce is refused ($out)"; else bad "a wrong nonce is refused" "$out"; fi
 if [ "$(s member "$NEU_ID" email)" = "neuanders@example.org" ]; then ok "the address is unchanged after a refused save"; else bad "the address is unchanged after a refused save" "$(s member "$NEU_ID" email)"; fi
 
@@ -2423,7 +2423,7 @@ s delete-event "$LOESCH" >/dev/null
 echo "[10] importing the member list"
 IMPORT_CSV="$DIR/mitglieder.csv"
 screen=$(curl -sk -b "$JAR" "$MEMBERS")
-INONCE=$(val /dev/stdin fg_import_nonce <<< "$screen")
+INONCE=$(val /dev/stdin ad_import_nonce <<< "$screen")
 
 # The first import is the export of the whole list, read back. It has to change
 # nothing at all, and it is the only state in which the report can honestly say
@@ -2434,9 +2434,9 @@ s members-csv > "$IMPORT_CSV"
 MITGLIEDER_VORHER=$(s count-members)
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import1.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 erster=$(cat "$DIR/import1.html")
 has "the import is confirmed" "$erster" "Der Import wurde verarbeitet."
 # The report is the answer to the three questions the club asked: what is new,
@@ -2461,9 +2461,9 @@ clean "$erster" "import report of the whole list read back"
 printf 'Mitgliedsnummer;E-Mail-Adresse;Vorname;Nachname\n00811;ehepaar@example.org;Ehe;Eins\n00812;ehepaar@example.org;Ehe;Zwei\n' > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import-paar.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 paarbericht=$(printf '%s' "$(cat "$DIR/import-paar.html")" | report)
 has "a file with one address on two lines is imported" "$paarbericht" "2 neue Mitglieder angelegt"
 has "and the report names neither of them as wrong" "$paarbericht" "0 Mitglieder geändert"
@@ -2480,9 +2480,9 @@ fi
 printf 'Mitgliedsnummer;E-Mail-Adresse;Vorname;Nachname\n00813;doppelt@example.org;Doppelt;Eins\n00813;anders@example.org;Doppelt;Zwei\n' > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import-nummer.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 # A file that is refused has no report: the report is what a processed import
 # answers with, and the refusal is a notice on the screen. Reading the report
 # here would have found nothing at all and the two checks below would have been
@@ -2497,9 +2497,9 @@ if [ "$(s member-by-no "00813" id)" = "missing" ]; then ok "and nothing was impo
 printf 'Mitgliedsnummer;E-Mail-Adresse;Vorname;Nachname\n00801;import1@example.org;Import;Eins\n00802;import2@example.org;Import;Zwei\n' > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import2.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 zweites=$(cat "$DIR/import2.html")
 zweitesbericht=$(printf '%s' "$zweites" | report)
 has "the report counts the rows it read" "$zweitesbericht" "2 Zeilen gelesen"
@@ -2524,9 +2524,9 @@ clean "$zweites" "import report of a file with new members"
 # would have left an updated_at behind that means nothing.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import3.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 drittes=$(cat "$DIR/import3.html")
 drittesbericht=$(printf '%s' "$drittes" | report)
 has "the second run creates nobody" "$drittesbericht" "0 neue Mitglieder angelegt"
@@ -2538,9 +2538,9 @@ clean "$drittes" "import report of the same file again"
 printf 'Mitgliedsnummer;E-Mail-Adresse;Vorname;Nachname\n00801;import1@example.org;Import;EinsGeaendert\n00802;import2@example.org;Import;Zwei\n' > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import4.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 viertes=$(cat "$DIR/import4.html")
 viertesbericht=$(printf '%s' "$viertes" | report)
 has "the report counts the changed member" "$viertesbericht" "1 Mitglieder geändert"
@@ -2555,9 +2555,9 @@ clean "$viertes" "import report of a changed file"
 printf 'Mitgliedsnummer;E-Mail-Adresse;Vorname;Nachname\n00802;import2@example.org;Import;Zwei\n' > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import5.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 funftes=$(cat "$DIR/import5.html")
 funftesbericht=$(printf '%s' "$funftes" | report)
 # 00801 is in the database and stands on the screen as a row of the member list,
@@ -2576,9 +2576,9 @@ KOPF='Mitgliedsnummer;E-Mail-Adresse;Vorname;Nachname'
 printf '%s\n00803;kaputt\n' "$KOPF" > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import6.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 sechstes=$(cat "$DIR/import6.html")
 has "a short row is named by its line" "$sechstes" "Zeile 2 hat 2 Felder"
 has "and it says nothing was imported" "$sechstes" "Es wurde nichts importiert"
@@ -2591,9 +2591,9 @@ clean "$sechstes" "refused import"
 printf '%s\n00804;gueltig@example.org;Gueltig;Probe\n;leer@example.org;Leer;Probe\n' "$KOPF" > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import7.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 siebtes=$(cat "$DIR/import7.html")
 has "a row without a number is named by its line" "$siebtes" "In Zeile 3 fehlt die Mitgliedsnummer"
 if [ "$(s member-by-no "00804" id)" = "missing" ]; then ok "the good row in front of it was not written either"; else bad "the good row in front of it was not written either" "$(s member-by-no "00804" id)"; fi
@@ -2604,9 +2604,9 @@ clean "$siebtes" "refused import with a good row in front"
 printf 'Nummer;Vorname;Nachname\n00805;falsch@example.org;Falsch;Probe\n' > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import8.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 achtes=$(cat "$DIR/import8.html")
 has "the missing column is named" "$achtes" "fehlt: E-Mail-Adresse"
 has "and nothing was imported" "$achtes" "Es wurde nichts importiert"
@@ -2619,9 +2619,9 @@ clean "$achtes" "import with the wrong header"
 printf 'Nummer;Mail;Vorname;Nachname\n00806;kurz@example.org;Kurz;Form\n' > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import9.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 neuntes=$(cat "$DIR/import9.html")
 has "a header with the short names is read" "$neuntes" "1 neue Mitglieder angelegt"
 if [ "$(s member-by-no "00806" email)" = "kurz@example.org" ]; then ok "and the address lands in its column"; else bad "and the address lands in its column" "$(s member-by-no "00806" email)"; fi
@@ -2636,9 +2636,9 @@ s delete-member "$(s member-by-no 00806 id)" > /dev/null
 printf '%s\n00807;%s;Zu;Lang\n' "$KOPF" "$LANGE_MAIL" > "$IMPORT_CSV"
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import10.html" -w '%{url_effective}' \
 	-X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 zehntes=$(cat "$DIR/import10.html")
 has "an address longer than the column is named" "$zehntes" "In Zeile 2 steht keine gültige E-Mail-Adresse"
 has "and nothing of that file was imported" "$zehntes" "Es wurde nichts importiert"
@@ -2647,17 +2647,17 @@ clean "$zehntes" "import with an address longer than the column"
 
 # A file that is not a file at all is refused by the upload, not by the parser.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import-no-file.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_import_members" \
-	--data-urlencode "fg_import_nonce=$INONCE")
+	--data-urlencode "action=ad_import_members" \
+	--data-urlencode "ad_import_nonce=$INONCE")
 ohne=$(cat "$DIR/import-no-file.html")
 has "an import without a file is named" "$ohne" "Es wurde keine Datei gewählt"
 clean "$ohne" "import without a file"
 
 # A wrong nonce changes nothing.
 out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' -X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=manipuliert" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv")
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=manipuliert" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv")
 if [ "$out" = "403" ]; then ok "an import with a wrong nonce is refused ($out)"; else bad "an import with a wrong nonce is refused" "$out"; fi
 if [ "$(s member-by-no "00805" id)" = "missing" ]; then ok "and it wrote nothing"; else bad "and it wrote nothing" "$(s member-by-no "00805" id)"; fi
 
@@ -2679,11 +2679,11 @@ fi
 # is the one thing that must not happen here. So the test asks the screen what it
 # shows, and then offers every answer to the import.
 screen=$(curl -sk -b "$JAR" "$MEMBERS")
-kopfzeilen=$(printf '%s' "$screen" | spalten 'fg-import-columns')
+kopfzeilen=$(printf '%s' "$screen" | spalten 'ad-import-columns')
 if [ -n "$kopfzeilen" ]; then
 	ok "the import screen names the columns it accepts"
 else
-	bad "the import screen names the columns it accepts" "no block fg-import-columns on the screen"
+	bad "the import screen names the columns it accepts" "no block ad-import-columns on the screen"
 fi
 regel=$(printf '%s\n' "$kopfzeilen" | grep '^text	')
 has "it says the whole cell has to carry one of the names" "$regel" "muss genau einer der unten genannten Namen sein"
@@ -2722,9 +2722,9 @@ fi
 # in both lists at once, the values below would land in the wrong place.
 printf 'Nummer;E-Mail;Vorname;Name\n00930;name@example.org;Aliase;Musterfrau\n' > "$IMPORT_CSV"
 curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import-name.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	-F "action=fg_import_members" \
-	-F "fg_import_nonce=$INONCE" \
-	-F "fg_member_file=@$IMPORT_CSV;type=text/csv" > /dev/null
+	-F "action=ad_import_members" \
+	-F "ad_import_nonce=$INONCE" \
+	-F "ad_member_file=@$IMPORT_CSV;type=text/csv" > /dev/null
 namensbericht=$(report < "$DIR/import-name.html")
 has "a header of Name is not refused" "$namensbericht" "1 neue Mitglieder angelegt"
 if [ "$(s member-by-no "00930" first_name)" = "Aliase" ] && [ "$(s member-by-no "00930" last_name)" = "Musterfrau" ]; then
@@ -2782,9 +2782,9 @@ for zeile in "${KOPFZEILEN[@]}"; do
 	printf '%s\n' "$kopf" > "$IMPORT_CSV"
 	printf "$zeile\n" "$nummer" "$LAUF" >> "$IMPORT_CSV"
 	curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/import-spalte.html" -X POST "$BASE/wp-admin/admin-post.php" \
-		-F "action=fg_import_members" \
-		-F "fg_import_nonce=$INONCE" \
-		-F "fg_member_file=@$IMPORT_CSV;type=text/csv" > /dev/null
+		-F "action=ad_import_members" \
+		-F "ad_import_nonce=$INONCE" \
+		-F "ad_member_file=@$IMPORT_CSV;type=text/csv" > /dev/null
 	angenommen=no
 	if [ "$(s member-by-no "$nummer" id)" != "missing" ]; then angenommen=yes; fi
 	case "$feld:$angenommen" in
@@ -2836,14 +2836,14 @@ fi
 # --- the work group through the import, which is where the file of the club lands
 echo "[10b] the work group through the import"
 screen=$(curl -sk -b "$JAR" "$MEMBERS")
-INONCE=$(val /dev/stdin fg_import_nonce <<< "$screen")
+INONCE=$(val /dev/stdin ad_import_nonce <<< "$screen")
 
 importiere() {
 	printf '%s' "$1" > "$DIR/gruppe.csv"
 	curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/gruppe-import.html" -X POST "$BASE/wp-admin/admin-post.php" \
-		-F "action=fg_import_members" \
-		-F "fg_import_nonce=$INONCE" \
-		-F "fg_member_file=@$DIR/gruppe.csv;type=text/csv" > /dev/null
+		-F "action=ad_import_members" \
+		-F "ad_import_nonce=$INONCE" \
+		-F "ad_member_file=@$DIR/gruppe.csv;type=text/csv" > /dev/null
 }
 # Two readers, because there are two blocks: the report carries the numbers and
 # the notice carries the sentence that says the file was taken. Reading the
@@ -2870,7 +2870,7 @@ s delete-member "$(s member-by-no "$NEU_NR" id)" > /dev/null
 # Every other name of the same column, one file each. The names are read from the
 # screen and handed to the import, so a name that drifts away from what the
 # screen shows turns this red instead of quietly doing nothing.
-kopfzeilen=$(printf '%s' "$screen" | spalten 'fg-import-columns')
+kopfzeilen=$(printf '%s' "$screen" | spalten 'ad-import-columns')
 mapfile -t GRUPPEN_NAMEN < <(printf '%s\n' "$kopfzeilen" | grep $'^names\tArbeitsgruppe (freiwillig)\t' | cut -f3)
 LAUF=0
 for name in "${GRUPPEN_NAMEN[@]}"; do
@@ -2900,16 +2900,16 @@ fi
 # and a save with a nonce for a record that is gone is refused.
 GRUPPE_NR="00993"
 neu "$GRUPPE_NR" gruppen@example.org Gruppen Test
-GRUPPE_NONCE=$(val /dev/stdin fg_member_nonce <<< "$(curl -sk -b "$JAR" "$MEMBERS&member=$(s member-by-no "$GRUPPE_NR" id)")")
+GRUPPE_NONCE=$(val /dev/stdin ad_member_nonce <<< "$(curl -sk -b "$JAR" "$MEMBERS&member=$(s member-by-no "$GRUPPE_NR" id)")")
 curl -sk -b "$JAR" -L -o /dev/null -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_save_member" \
-	--data-urlencode "fg_member_id=$(s member-by-no "$GRUPPE_NR" id)" \
-	--data-urlencode "fg_member_no=$GRUPPE_NR" \
-	--data-urlencode "fg_member_email=gruppen@example.org" \
-	--data-urlencode "fg_first_name=Gruppen" \
-	--data-urlencode "fg_last_name=Test" \
-	--data-urlencode "fg_work_group=Gartenbau" \
-	--data-urlencode "fg_member_nonce=$GRUPPE_NONCE"
+	--data-urlencode "action=ad_save_member" \
+	--data-urlencode "ad_member_id=$(s member-by-no "$GRUPPE_NR" id)" \
+	--data-urlencode "ad_member_no=$GRUPPE_NR" \
+	--data-urlencode "ad_member_email=gruppen@example.org" \
+	--data-urlencode "ad_first_name=Gruppen" \
+	--data-urlencode "ad_last_name=Test" \
+	--data-urlencode "ad_work_group=Gartenbau" \
+	--data-urlencode "ad_member_nonce=$GRUPPE_NONCE"
 if [ "$(s member-by-no "$GRUPPE_NR" work_group)" = "Gartenbau" ]; then
 	ok "the member of this section has a stored work group to protect"
 else
@@ -2964,18 +2964,18 @@ LIST_PATH=$(s list-page-path)
 # rather than eleven times as a missing nonce.
 if [ -n "$LIST_PATH" ]; then ok "the public duty list was found ($LIST_PATH)"; else bad "a published page with the duty list is there" "no page carries [arbeitsdienste]"; exit 1; fi
 list=$(curl -sk -b "$JAR" "$BASE$LIST_PATH")
-SNONCE=$(val /dev/stdin fg_register_nonce <<< "$list")
+SNONCE=$(val /dev/stdin ad_register_nonce <<< "$list")
 if [ -n "$SNONCE" ]; then ok "the signup form hands out a nonce"; else bad "the signup form hands out a nonce" "no nonce on the page"; fi
 
 # The button is not there on a full duty, but a form can be posted by hand. The
 # refusal has to come from the server, or the demand would be a suggestion.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/voller-duty.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$(s event "$VOLLEDUTY" public_ref)" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$(s event "$VOLLEDUTY" public_ref)" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 voller=$(cat "$DIR/voller-duty.html")
@@ -2989,12 +2989,12 @@ clean "$voller" "refused registration for a full duty"
 # The same request against a duty that has a place free is taken. Without this
 # the refusal above would also pass if every registration were refused.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/freier-duty.html" -w '%{url_effective}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$(s event "$FREIES" public_ref)" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$(s event "$FREIES" public_ref)" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 freier=$(cat "$DIR/freier-duty.html")
@@ -3006,12 +3006,12 @@ clean "$freier" "registration for a duty with a free place"
 # Two confirmation mails with two unregister links in one inbox would leave the
 # member with a link that does not work.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/zweite-anmeldung.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$(s event "$FREIES" public_ref)" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$(s event "$FREIES" public_ref)" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 zweite=$(cat "$DIR/zweite-anmeldung.html")
@@ -3023,7 +3023,7 @@ clean "$zweite" "second sign-up for the same duty"
 # many are in, and how many are still needed. The two cells are read from the
 # row of this run's own duty, because every other row carries numbers of its
 # own.
-overview=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events")
+overview=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events")
 if [ "$(printf '%s' "$overview" | cell "$FREIES" 4)" = "1" ]; then
 	ok "the overview counts the one member that signed up"
 else
@@ -3061,12 +3061,12 @@ fi
 # the member reading one thing and being told another.
 OHNE=$(s make-event "Dienst ohne Bedarf aus dem Admin" "$(date -d '+30 days' +%Y-%m-%d)" 0)
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/ohne-bedarf.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$(s event "$OHNE" public_ref)" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$(s event "$OHNE" public_ref)" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 ohne_bedarf=$(cat "$DIR/ohne-bedarf.html")
@@ -3079,12 +3079,12 @@ clean "$ohne_bedarf" "refused registration for a duty without a demand"
 # in hand. The reference is not a key, it only names which duty is meant.
 WEG=$(s make-event "Nicht sichtbarer Dienst" "$(date -d '+30 days' +%Y-%m-%d)" 3 "" 0)
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/unsichtbar.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$(s event "$WEG" public_ref)" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$(s event "$WEG" public_ref)" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 if [ "$(s count-registrations "$WEG")" = "0" ]; then
@@ -3096,12 +3096,12 @@ clean "$(cat "$DIR/unsichtbar.html")" "registration for a duty that is not visib
 
 # A reference that names no duty is refused like a duty that is not there.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/ohne-ref.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=0000000000000000000000000000" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=0000000000000000000000000000" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 has "a reference that names no duty is refused" "$(printf '%s' "$(cat "$DIR/ohne-ref.html")" | notice)" "nicht möglich"
@@ -3112,12 +3112,12 @@ clean "$(cat "$DIR/ohne-ref.html")" "registration with a reference that names no
 # page is public and a hint would tell a passer-by whether a guessed number
 # exists.
 out=$(curl -sk -b "$JAR" -L -o "$DIR/falsches-paar.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$(s event "$FREIES" public_ref)" \
-	--data-urlencode "fg_member_no=00850" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$(s event "$FREIES" public_ref)" \
+	--data-urlencode "ad_member_no=00850" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 falsch=$(cat "$DIR/falsches-paar.html")
@@ -3130,12 +3130,12 @@ clean "$falsch" "registration with a pair that does not belong together"
 # stale form is not answered with a refusal page but with the notice that asks
 # for a fresh page — what matters here is that nothing is written.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/ohne-erlaubnis.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=manipuliert" \
-	--data-urlencode "fg_event_ref=$(s event "$FREIES" public_ref)" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=manipuliert" \
+	--data-urlencode "ad_event_ref=$(s event "$FREIES" public_ref)" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 kein_bestand=$(printf '%s' "$(cat "$DIR/ohne-erlaubnis.html")" | notice)
@@ -3153,12 +3153,12 @@ clean "$(cat "$DIR/ohne-erlaubnis.html")" "signup with a wrong nonce"
 # honeypot, and the counter-probe over exactly this line showed it: with the
 # honeypot check taken out of the code the suite stayed green here.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/honigtopf.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$(s event "$FREIES" public_ref)" \
-	--data-urlencode "fg_member_no=00852" \
-	--data-urlencode "fg_member_email=zwei@example.org" \
-	--data-urlencode "fg_website=http://spam.example.org" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$(s event "$FREIES" public_ref)" \
+	--data-urlencode "ad_member_no=00852" \
+	--data-urlencode "ad_member_email=zwei@example.org" \
+	--data-urlencode "ad_website=http://spam.example.org" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 honigtopf=$(printf '%s' "$(cat "$DIR/honigtopf.html")" | notice)
@@ -3170,12 +3170,12 @@ clean "$(cat "$DIR/honigtopf.html")" "signup with a filled honeypot"
 # number would let anyone walk the whole table of duties, including the ones
 # that are not visible.
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/mit-id.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_register_member" \
-	--data-urlencode "fg_register_nonce=$SNONCE" \
-	--data-urlencode "fg_event_ref=$FREIES" \
-	--data-urlencode "fg_member_no=00851" \
-	--data-urlencode "fg_member_email=frei@example.org" \
-	--data-urlencode "fg_website=" \
+	--data-urlencode "action=ad_register_member" \
+	--data-urlencode "ad_register_nonce=$SNONCE" \
+	--data-urlencode "ad_event_ref=$FREIES" \
+	--data-urlencode "ad_member_no=00851" \
+	--data-urlencode "ad_member_email=frei@example.org" \
+	--data-urlencode "ad_website=" \
 	--data-urlencode "form_started_at=$(($(date +%s) - 30))" \
 	--data-urlencode "source_url=$BASE$LIST_PATH")
 hasnt "the record number is not accepted as a reference" "$(printf '%s' "$(cat "$DIR/mit-id.html")" | notice)" "angemeldet"
@@ -3187,7 +3187,7 @@ clean "$(cat "$DIR/mit-id.html")" "signup with the record number as reference"
 # club, and the same member is still in the list of the other duty they signed
 # up for. Removing a place is the one thing the club has to be able to do
 # itself, and it has to be the one link, not the one for the duty.
-detail=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=fahrgemeinschaften-events&event=$FREIES")
+detail=$(curl -sk -b "$JAR" "$BASE/wp-admin/admin.php?page=arbeitsdienste-events&event=$FREIES")
 has "the duty screen lists the member number that signed up" "$detail" "00851"
 has "and the address" "$detail" "frei@example.org"
 has "it says what a removal does" "$detail" "Das Löschen einer Anmeldung gibt nur den Platz in diesem Arbeitsdienst frei"
@@ -3238,28 +3238,28 @@ has "it says that rides are kept" "$screen" "Fahrgemeinschaften bleiben erhalten
 # The screen is asked for two numbers, and both are compared with the tables. A
 # count that only ever appears in a sentence is a claim about the wording, not
 # about the state of the club.
-if [ "$(printf '%s' "$screen" | zahl fg-prune-ohne)" = "$PRUNE_ERWARTET" ]; then
+if [ "$(printf '%s' "$screen" | zahl ad-prune-ohne)" = "$PRUNE_ERWARTET" ]; then
 	ok "it names how many would be deleted ($PRUNE_ERWARTET)"
 else
-	bad "it names how many would be deleted" "$(printf '%s' "$screen" | zahl fg-prune-ohne) instead of $PRUNE_ERWARTET"
+	bad "it names how many would be deleted" "$(printf '%s' "$screen" | zahl ad-prune-ohne) instead of $PRUNE_ERWARTET"
 fi
-if [ "$(printf '%s' "$screen" | zahl fg-prune-mit)" = "$(( ALLE_VORHER - PRUNE_ERWARTET ))" ]; then
+if [ "$(printf '%s' "$screen" | zahl ad-prune-mit)" = "$(( ALLE_VORHER - PRUNE_ERWARTET ))" ]; then
 	ok "and how many would stay ($(( ALLE_VORHER - PRUNE_ERWARTET )))"
 else
-	bad "and how many would stay" "$(printf '%s' "$screen" | zahl fg-prune-mit) instead of $(( ALLE_VORHER - PRUNE_ERWARTET ))"
+	bad "and how many would stay" "$(printf '%s' "$screen" | zahl ad-prune-mit) instead of $(( ALLE_VORHER - PRUNE_ERWARTET ))"
 fi
-PRUNE_URL=$(printf '%s' "$screen" | ziel 'fg_prune=ask')
-if [ -n "$PRUNE_URL" ]; then ok "the link to the overview is there"; else bad "the link to the overview is there" "no link with fg_prune on the screen"; fi
+PRUNE_URL=$(printf '%s' "$screen" | ziel 'ad_prune=ask')
+if [ -n "$PRUNE_URL" ]; then ok "the link to the overview is there"; else bad "the link to the overview is there" "no link with ad_prune on the screen"; fi
 
 uebersicht=$(curl -sk -b "$JAR" "$PRUNE_URL")
 has "the overview has a heading of its own" "$uebersicht" "Mitglieder ohne Arbeitsdienst löschen"
 has "it says the count was taken when the page was opened" "$uebersicht" "Diese Übersicht zählt beim Aufruf dieser Seite"
 has "its button says how many it removes" "$uebersicht" "$PRUNE_ERWARTET Mitglieder endgültig löschen"
-has "the form carries a nonce" "$uebersicht" 'name="fg_prune_nonce"'
-if [ "$(printf '%s' "$uebersicht" | zahl fg-prune-ohne)" = "$PRUNE_ERWARTET" ]; then
+has "the form carries a nonce" "$uebersicht" 'name="ad_prune_nonce"'
+if [ "$(printf '%s' "$uebersicht" | zahl ad-prune-ohne)" = "$PRUNE_ERWARTET" ]; then
 	ok "the overview names the same number as the screen"
 else
-	bad "the overview names the same number as the screen" "$(printf '%s' "$uebersicht" | zahl fg-prune-ohne) instead of $PRUNE_ERWARTET"
+	bad "the overview names the same number as the screen" "$(printf '%s' "$uebersicht" | zahl ad-prune-ohne) instead of $PRUNE_ERWARTET"
 fi
 # Opening the overview is a link, and a link is fetched by browsers and proxies on
 # their own. If it deleted anything, the safest click in the plugin would be the
@@ -3272,7 +3272,7 @@ if [ "$(s unlinked)" = "$PRUNE_VORHER" ]; then ok "opening the overview deletes 
 # compared, because the claim is about the two sets and not about their order, and
 # a member number is text: one of them can be the beginning of another, so a
 # search for 0004 would be answered by the row of 00042.
-betroffen=$(printf '%s' "$uebersicht" | rahmen 'fg-prune-report')
+betroffen=$(printf '%s' "$uebersicht" | rahmen 'ad-prune-report')
 AUF_SCREEN=$(printf '%s' "$uebersicht" | nummern | tr ' ' '\n' | sed '/^$/d' | sort | tr '\n' ' ')
 IN_TABELLE=$(printf '%s' "$PRUNE_VORHER" | tr ' ' '\n' | sed 's/|.*$//; /^$/d' | sort | tr '\n' ' ')
 if [ "$AUF_SCREEN" = "$IN_TABELLE" ]; then
@@ -3305,16 +3305,16 @@ clean "$uebersicht" "the cleanup overview"
 # The request that removes members is refused without a valid nonce, and the
 # refusal changes nothing: a form that can be posted from anywhere would let a
 # page in a browser window of a third party empty the member list with one request.
-PNONCE=$(val /dev/stdin fg_prune_nonce <<< "$uebersicht")
+PNONCE=$(val /dev/stdin ad_prune_nonce <<< "$uebersicht")
 out=$(curl -sk -b "$JAR" -o /dev/null -w '%{http_code}' -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_prune_members" \
-	--data-urlencode "fg_prune_nonce=manipuliert")
+	--data-urlencode "action=ad_prune_members" \
+	--data-urlencode "ad_prune_nonce=manipuliert")
 if [ "$out" = "403" ]; then ok "a wrong nonce is refused ($out)"; else bad "a wrong nonce is refused" "$out"; fi
 if [ "$(s unlinked)" = "$PRUNE_VORHER" ]; then ok "and after the refusal nothing is gone"; else bad "and after the refusal nothing is gone" "$(s unlinked)"; fi
 
 out=$(curl -sk -b "$JAR" -L -c "$JAR" -o "$DIR/member-prune.html" -X POST "$BASE/wp-admin/admin-post.php" \
-	--data-urlencode "action=fg_prune_members" \
-	--data-urlencode "fg_prune_nonce=$PNONCE")
+	--data-urlencode "action=ad_prune_members" \
+	--data-urlencode "ad_prune_nonce=$PNONCE")
 geraeumt=$(cat "$DIR/member-prune.html")
 # The notice is compared as a whole and not searched for in two pieces. It carries
 # two numbers, and the claim is that it carries *these* two: a notice that named
@@ -3349,12 +3349,12 @@ if [ "$(s count-registrations "$VOLLEDUTY")" = "1" ]; then ok "the one on the fu
 # and offer no form at all, because a button that removes nothing is a button
 # that looks like it did something.
 screen=$(curl -sk -b "$JAR" "$MEMBERS")
-if [ "$(printf '%s' "$screen" | zahl fg-prune-ohne)" = "0" ]; then ok "the screen now counts nobody to remove"; else bad "the screen now counts nobody to remove" "$(printf '%s' "$screen" | zahl fg-prune-ohne)"; fi
+if [ "$(printf '%s' "$screen" | zahl ad-prune-ohne)" = "0" ]; then ok "the screen now counts nobody to remove"; else bad "the screen now counts nobody to remove" "$(printf '%s' "$screen" | zahl ad-prune-ohne)"; fi
 has "and it says there is nothing to do" "$screen" "gibt nichts zu löschen"
-hasnt "and it offers no link to the overview" "$screen" "fg_prune=ask"
+hasnt "and it offers no link to the overview" "$screen" "ad_prune=ask"
 uebersicht=$(curl -sk -b "$JAR" "$PRUNE_URL")
 has "the overview says so too" "$uebersicht" "Es ist niemand mehr ohne Anmeldung im Bestand"
-hasnt "and it carries no delete form" "$uebersicht" 'name="fg_prune_nonce"'
+hasnt "and it carries no delete form" "$uebersicht" 'name="ad_prune_nonce"'
 clean "$geraeumt" "removal of the members without a work service"
 clean "$screen" "the member screen after the cleanup"
 
@@ -3369,7 +3369,7 @@ s delete-member "$EVENTMITGLIED" >/dev/null
 echo "[13] the wording of the messages"
 
 ANREDE=$(s make-event "Anrede der Mails" "$(date -d '+40 days' +%Y-%m-%d)" 6 "09:00")
-MAILS="$BASE/wp-admin/admin.php?page=fahrgemeinschaften-mails"
+MAILS="$BASE/wp-admin/admin.php?page=arbeitsdienste-mails"
 
 # The state this section starts from, and it is made here instead of assumed.
 # Further down the section says "all five are untouched" and counts the rows, and
@@ -3449,10 +3449,10 @@ hasnt "the form does not offer the interested person" "$form" '{{Interessent}}'
 # same one: every form posts its own hidden field, and what it costs is that the
 # page stops saying which form a nonce belongs to — the one name then belongs to
 # two actions, and only one of them can be the one WordPress checks.
-anzahl_nonce=$(printf '%s' "$form" | grep -c 'name="fg_mail_nonce"')
+anzahl_nonce=$(printf '%s' "$form" | grep -c 'name="ad_mail_nonce"')
 if [ "$anzahl_nonce" -eq 1 ]; then ok "the nonce field of the save form is named once"; else bad "the nonce field of the save form is named once" "$anzahl_nonce"; fi
 
-NONCE=$(printf '%s' "$form" | grep -o 'name="fg_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+NONCE=$(printf '%s' "$form" | grep -o 'name="ad_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 if [ -n "$NONCE" ]; then
 	ok "the save form carries a nonce"
 else
@@ -3463,7 +3463,7 @@ fi
 # the second form is not printed at all. A reset button that is there and greyed
 # out would be a control that does nothing; a second nonce field on a page that
 # has one form would be a form that cannot be seen.
-anzahl_reset=$(printf '%s' "$form" | grep -c 'fg_mail_reset_nonce')
+anzahl_reset=$(printf '%s' "$form" | grep -c 'ad_mail_reset_nonce')
 if [ "$anzahl_reset" -eq 0 ]; then
 	ok "an unchanged message prints no reset form at all ($anzahl_reset)"
 else
@@ -3471,9 +3471,9 @@ else
 fi
 
 # --- a placeholder that this message does not have is refused
-curl -sk -b "$JAR" -o /dev/null -d "action=fg_save_mail&mail=duty_signup&fg_mail_nonce=$NONCE" \
-	--data-urlencode "fg_mail_subject=Mein Betreff" \
-	--data-urlencode "fg_mail_body=Sehr geehrter {{Vorname}}, hier ist {{Unsinn}}." "$BASE/wp-admin/admin-post.php"
+curl -sk -b "$JAR" -o /dev/null -d "action=ad_save_mail&mail=duty_signup&ad_mail_nonce=$NONCE" \
+	--data-urlencode "ad_mail_subject=Mein Betreff" \
+	--data-urlencode "ad_mail_body=Sehr geehrter {{Vorname}}, hier ist {{Unsinn}}." "$BASE/wp-admin/admin-post.php"
 
 nachher=$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")
 clean "$nachher" "after a refused save"
@@ -3514,10 +3514,10 @@ rows=$(s mail-text-rows duty_signup)
 if [ "$rows" = "0" ]; then ok "a refused text is not in the table"; else bad "a refused text is not in the table" "$rows rows"; fi
 
 # --- a change is stored
-NONCE=$(printf '%s' "$nachher" | grep -o 'name="fg_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
-curl -sk -b "$JAR" -o /dev/null -d "action=fg_save_mail&mail=duty_signup&fg_mail_nonce=$NONCE" \
-	--data-urlencode "fg_mail_subject=Angemeldet: {{Arbeitsdienst}} am {{Datum}}" \
-	--data-urlencode "fg_mail_body={{Anrede}},
+NONCE=$(printf '%s' "$nachher" | grep -o 'name="ad_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+curl -sk -b "$JAR" -o /dev/null -d "action=ad_save_mail&mail=duty_signup&ad_mail_nonce=$NONCE" \
+	--data-urlencode "ad_mail_subject=Angemeldet: {{Arbeitsdienst}} am {{Datum}}" \
+	--data-urlencode "ad_mail_body={{Anrede}},
 
 Servus, {{Vorname}}.
 
@@ -3554,18 +3554,18 @@ has "the screen explains the wording of a link" "$formular" '{{Abmeldelink:Teiln
 
 # What is in the table is what was typed, with its placeholders: the send path
 # needs them and the screen is not the only thing that reads the row.
-s mail-text-body duty_signup > "$DIR/fg-mail-body.txt"
-if grep -q '{{Abmeldelink}}' "$DIR/fg-mail-body.txt"; then
+s mail-text-body duty_signup > "$DIR/ad-mail-body.txt"
+if grep -q '{{Abmeldelink}}' "$DIR/ad-mail-body.txt"; then
 	ok "the stored text keeps its placeholders"
 else
-	bad "the stored text keeps its placeholders" "$(head -1 "$DIR/fg-mail-body.txt")"
+	bad "the stored text keeps its placeholders" "$(head -1 "$DIR/ad-mail-body.txt")"
 fi
-if grep -q '{{Unsinn}}' "$DIR/fg-mail-body.txt"; then
+if grep -q '{{Unsinn}}' "$DIR/ad-mail-body.txt"; then
 	bad "the refused placeholder is not in the table" "found {{Unsinn}}"
 else
 	ok "the refused placeholder is not in the table"
 fi
-rm -f "$DIR/fg-mail-body.txt"
+rm -f "$DIR/ad-mail-body.txt"
 
 # --- the preview shows both parts, with invented names
 # The link is the one that names this message. The page carries four of them,
@@ -3575,7 +3575,7 @@ rm -f "$DIR/fg-mail-body.txt"
 # without one of them being wrong.
 vorschau_url=$(printf '%s' "$formular" | python3 -c "
 import re, sys, html
-links = [html.unescape(u) for u in re.findall(r'href=\"([^\"]*fg_mail_text_preview[^\"]*)\"', sys.stdin.read())]
+links = [html.unescape(u) for u in re.findall(r'href=\"([^\"]*ad_mail_text_preview[^\"]*)\"', sys.stdin.read())]
 print(next((u for u in links if 'mail=duty_signup' in u), ''))")
 if [ -n "$vorschau_url" ]; then
 	ok "the preview link of this message is findable among the four"
@@ -3592,7 +3592,7 @@ has "the preview greets the invented member with both names" "$vorschau" "Hallo 
 # A link of the message has to be a link in the preview too, and it has to say
 # what it does. The address alone is what the club would otherwise learn to
 # expect, and it is what pushed the column apart in every mail client.
-has "the preview shows the link as a link" "$vorschau" '<a href="https://example.org/?fg_duty_action=view&#038;ref='
+has "the preview shows the link as a link" "$vorschau" '<a href="https://example.org/?ad_duty_action=view&#038;ref='
 has "the wording of the link stands in front of it" "$vorschau" '>Teilnahme am Arbeitsdienst abmelden</a>'
 
 # The complaint of the club: an address that is only inside an href attribute
@@ -3607,7 +3607,7 @@ pruef "$vorschau" "no address of a link is left standing in the html part of the
 import re, sys
 html = sys.stdin.read().split('<pre')[0]
 rest = re.sub(r'\shref=\"[^\"]*\"', '', html)
-if 'fg_duty_action=view' in rest or 'token=' in rest:
+if 'ad_duty_action=view' in rest or 'token=' in rest:
     print('an address stands in the text of the html part')
     sys.exit(1)
 sys.exit(0)
@@ -3627,7 +3627,7 @@ sys.exit(0)
 
 # The text part has no links and must carry the address, or a reader who answers
 # from a text client has nothing to answer with.
-has "the text part of the preview carries the address" "$vorschau" 'Teilnahme am Arbeitsdienst abmelden: https://example.org/?fg_duty_action=view'
+has "the text part of the preview carries the address" "$vorschau" 'Teilnahme am Arbeitsdienst abmelden: https://example.org/?ad_duty_action=view'
 
 # A placeholder left over would be shown to the club as {{Datum}} in the preview
 # and would go out as those seven characters in a real mail. The check counts
@@ -3708,8 +3708,8 @@ fi
 
 # --- a wrong nonce changes nothing
 rows_vorher=$(s mail-text-rows duty_signup)
-curl -sk -o /dev/null -d "action=fg_save_mail&mail=duty_signup&fg_mail_nonce=verfalscht" \
-	--data-urlencode "fg_mail_subject=Übernommen" --data-urlencode "fg_mail_body=Übernommen" "$BASE/wp-admin/admin-post.php"
+curl -sk -o /dev/null -d "action=ad_save_mail&mail=duty_signup&ad_mail_nonce=verfalscht" \
+	--data-urlencode "ad_mail_subject=Übernommen" --data-urlencode "ad_mail_body=Übernommen" "$BASE/wp-admin/admin-post.php"
 if [ "$(s mail-text-rows duty_signup)" = "$rows_vorher" ]; then
 	ok "a wrong nonce changes nothing"
 else
@@ -3718,9 +3718,9 @@ fi
 has "a wrong nonce does not change the text" "$(s mail-text-body duty_signup)" "Servus, {{Vorname}}."
 
 # --- one message is not the next
-NONCE=$(printf '%s' "$formular" | grep -o 'name="fg_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
-curl -sk -b "$JAR" -o /dev/null -d "action=fg_save_mail&mail=ride_published&fg_mail_nonce=$NONCE" \
-	--data-urlencode "fg_mail_subject=Fremd" --data-urlencode "fg_mail_body=Fremd" "$BASE/wp-admin/admin-post.php"
+NONCE=$(printf '%s' "$formular" | grep -o 'name="ad_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+curl -sk -b "$JAR" -o /dev/null -d "action=ad_save_mail&mail=ride_published&ad_mail_nonce=$NONCE" \
+	--data-urlencode "ad_mail_subject=Fremd" --data-urlencode "ad_mail_body=Fremd" "$BASE/wp-admin/admin-post.php"
 
 # The nonce of the form of one message opens the save of another. It has to:
 # WordPress cannot know which message a form belongs to, and a nonce that
@@ -3742,7 +3742,7 @@ if [ "$(s mail-text-rows ride_published)" = "0" ]; then ok "the row of the other
 
 # --- back to the standard
 formular_geaendert=$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")
-RESET_NONCE=$(printf '%s' "$formular_geaendert" | grep -o 'name="fg_mail_reset_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+RESET_NONCE=$(printf '%s' "$formular_geaendert" | grep -o 'name="ad_mail_reset_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 # The way back now exists, and its nonce has to be a field of its own. With the
 # same field name as the save, one of the two actions could not be checked, and
 # which one depends on the order the two handlers are registered in.
@@ -3761,14 +3761,14 @@ fi
 # different names, and a check that only reads the names says nothing about what
 # the server does with them: what counts is that the one nonce does not open the
 # other action.
-curl -sk -b "$JAR" -o /dev/null -d "action=fg_reset_mail&mail=duty_signup&fg_mail_reset_nonce=$NONCE" "$BASE/wp-admin/admin-post.php"
+curl -sk -b "$JAR" -o /dev/null -d "action=ad_reset_mail&mail=duty_signup&ad_mail_reset_nonce=$NONCE" "$BASE/wp-admin/admin-post.php"
 if [ "$(s mail-text-rows duty_signup)" = "1" ]; then
 	ok "the save nonce does not open the reset"
 else
 	bad "the save nonce does not open the reset" "the text was reset anyway"
 fi
 
-curl -sk -b "$JAR" -o /dev/null -d "action=fg_reset_mail&mail=duty_signup&fg_mail_reset_nonce=$RESET_NONCE" "$BASE/wp-admin/admin-post.php"
+curl -sk -b "$JAR" -o /dev/null -d "action=ad_reset_mail&mail=duty_signup&ad_mail_reset_nonce=$RESET_NONCE" "$BASE/wp-admin/admin-post.php"
 rows=$(s mail-text-rows duty_signup)
 if [ "$rows" = "0" ]; then ok "the reset removes the row"; else bad "the reset removes the row" "$rows rows"; fi
 
@@ -3780,7 +3780,7 @@ s mail-text-body duty_signup | grep -q "{{Anrede}},$" && ok "the default text st
 # --- a key that is not one of the four opens no form
 fremd_seite=$(curl -sk -b "$JAR" "$MAILS&mail=ganz_andere_mail")
 clean "$fremd_seite" "unknown message"
-hasnt "an unknown key opens no form" "$fremd_seite" 'name="fg_mail_body"'
+hasnt "an unknown key opens no form" "$fremd_seite" 'name="ad_mail_body"'
 hasnt "an unknown key opens no reset" "$fremd_seite" "Auf Standard zurücksetzen"
 
 # --- the test send, and the save that depends on it
@@ -3789,7 +3789,7 @@ echo "[13b] a changed wording is sent first and stored afterwards"
 # first, and it is stored only if it arrived. Both directions are checked, because
 # either half alone can be broken: A save without a send is the old behaviour, and a
 # send without a save leaves the club guessing.
-NONCE=$(printf '%s' "$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")" | grep -o 'name="fg_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+NONCE=$(printf '%s' "$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")" | grep -o 'name="ad_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 
 # The button says what it does. A button called "Speichern" whose first act is to
 # send a mail would be a surprise with a delay.
@@ -3804,9 +3804,9 @@ has "and that the values are invented" "$formular" "mit erfundenen Namen"
 VORHER_MAILS=$(s mail-count)
 s mail-text-reset duty_signup > /dev/null
 VORHER_BETREFF=$(s mail-text-subject duty_signup)
-curl -sk -b "$JAR" -L -o "$DIR/testversand.html" -d "action=fg_save_mail&mail=duty_signup&fg_mail_nonce=$NONCE" \
-	--data-urlencode "fg_mail_subject=Testversand: {{Arbeitsdienst}} am {{Datum}}" \
-	--data-urlencode "fg_mail_body=Hallo {{Vorname}},
+curl -sk -b "$JAR" -L -o "$DIR/testversand.html" -d "action=ad_save_mail&mail=duty_signup&ad_mail_nonce=$NONCE" \
+	--data-urlencode "ad_mail_subject=Testversand: {{Arbeitsdienst}} am {{Datum}}" \
+	--data-urlencode "ad_mail_body=Hallo {{Vorname}},
 
 das ist der Satz, der im Postfach ankam.
 Arbeitsdienst: {{Arbeitsdienst}}
@@ -3891,10 +3891,10 @@ ALT_BETREFF=$(s mail-text-subject duty_signup)
 MAILS_VOR_FAILL=$(s mail-count)
 s mail-fail on > /dev/null
 trap 's mail-fail off > /dev/null 2>&1' EXIT
-NONCE=$(printf '%s' "$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")" | grep -o 'name="fg_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
-curl -sk -b "$JAR" -L -o "$DIR/testversand-fehlt.html" -d "action=fg_save_mail&mail=duty_signup&fg_mail_nonce=$NONCE" \
-	--data-urlencode "fg_mail_subject=Nicht zugestellt" \
-	--data-urlencode "fg_mail_body=Der Satz, der nicht ankommen sollte." "$BASE/wp-admin/admin-post.php"
+NONCE=$(printf '%s' "$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")" | grep -o 'name="ad_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+curl -sk -b "$JAR" -L -o "$DIR/testversand-fehlt.html" -d "action=ad_save_mail&mail=duty_signup&ad_mail_nonce=$NONCE" \
+	--data-urlencode "ad_mail_subject=Nicht zugestellt" \
+	--data-urlencode "ad_mail_body=Der Satz, der nicht ankommen sollte." "$BASE/wp-admin/admin-post.php"
 fehlgeschlagen=$(cat "$DIR/testversand-fehlt.html")
 clean "$fehlgeschlagen" "a wording whose test send failed"
 
@@ -3927,11 +3927,11 @@ trap - EXIT
 # cannot be composed at all, and a test send that went out anyway would mean the
 # club receives a letter about a placeholder instead of the sentence it wrote.
 s mail-text-reset duty_signup > /dev/null
-NONCE=$(printf '%s' "$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")" | grep -o 'name="fg_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+NONCE=$(printf '%s' "$(curl -sk -b "$JAR" "$MAILS&mail=duty_signup")" | grep -o 'name="ad_mail_nonce" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 MAILS_VOR_PLATZHALTER=$(s mail-count)
-curl -sk -b "$JAR" -L -o "$DIR/testversand-platzhalter.html" -d "action=fg_save_mail&mail=duty_signup&fg_mail_nonce=$NONCE" \
-	--data-urlencode "fg_mail_subject=Mit {{Unsinn}}" \
-	--data-urlencode "fg_mail_body=Hallo {{Vorname}}, {{Unsinn}}" "$BASE/wp-admin/admin-post.php"
+curl -sk -b "$JAR" -L -o "$DIR/testversand-platzhalter.html" -d "action=ad_save_mail&mail=duty_signup&ad_mail_nonce=$NONCE" \
+	--data-urlencode "ad_mail_subject=Mit {{Unsinn}}" \
+	--data-urlencode "ad_mail_body=Hallo {{Vorname}}, {{Unsinn}}" "$BASE/wp-admin/admin-post.php"
 platzhalter=$(cat "$DIR/testversand-platzhalter.html")
 clean "$platzhalter" "a wording with a placeholder that does not exist"
 has "a placeholder that does not exist is refused by name" "$platzhalter" "nennt"
@@ -4037,7 +4037,7 @@ else
 	bad "a notice stands for the club" "$notizen notices"
 fi
 
-meldung=$(kasten 'fg-mail-meldung' <<< "$(curl -sk -b "$JAR" "$MAILS")")
+meldung=$(kasten 'ad-mail-meldung' <<< "$(curl -sk -b "$JAR" "$MAILS")")
 pruef "$meldung" "the notice names the message" "
 import sys
 sys.exit(0 if 'Fahrgemeinschaft eingetragen' in sys.stdin.read() else 1)

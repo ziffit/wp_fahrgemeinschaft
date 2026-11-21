@@ -14,20 +14,20 @@ defined( 'ABSPATH' ) || exit;
  * the only place that talks to wp_mail(). A new kind of message is a new method
  * above that one and nothing else.
  */
-final class FG_Mailer {
+final class AD_Mailer {
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository $repository Repository.
+	 * @param AD_Repository $repository Repository.
 	 */
-	public function __construct( FG_Repository $repository ) {
+	public function __construct( AD_Repository $repository ) {
 		$this->repository = $repository;
 	}
 
@@ -57,8 +57,8 @@ final class FG_Mailer {
 			return false;
 		}
 
-		$mail = FG_Mail_Texts::compose(
-			FG_Mail_Texts::RIDE_PUBLISHED,
+		$mail = AD_Mail_Texts::compose(
+			AD_Mail_Texts::RIDE_PUBLISHED,
 			array_merge(
 				$this->person_from_member( $member ),
 				array(
@@ -105,8 +105,8 @@ final class FG_Mailer {
 			);
 		}
 
-		$creator = FG_Mail_Texts::compose(
-			FG_Mail_Texts::CONTACT_CREATOR,
+		$creator = AD_Mail_Texts::compose(
+			AD_Mail_Texts::CONTACT_CREATOR,
 			array_merge(
 				$this->person_from_member( $owner ),
 				array(
@@ -116,8 +116,8 @@ final class FG_Mailer {
 			)
 		);
 
-		$requester = FG_Mail_Texts::compose(
-			FG_Mail_Texts::CONTACT_REQUESTER,
+		$requester = AD_Mail_Texts::compose(
+			AD_Mail_Texts::CONTACT_REQUESTER,
 			array_merge(
 				// Both parties are members of the club and both are named from the
 				// member administration, so neither greeting has to fall back.
@@ -193,8 +193,8 @@ final class FG_Mailer {
 		// read as a form that was not filled in. The meeting point and the
 		// description are the other way round, and for the same reason: each stands in
 		// a paragraph of its own, and a paragraph without a line is not written.
-		$mail = FG_Mail_Texts::compose(
-			FG_Mail_Texts::DUTY_SIGNUP,
+		$mail = AD_Mail_Texts::compose(
+			AD_Mail_Texts::DUTY_SIGNUP,
 			array_merge(
 				$this->person_from_member( $member ),
 				$this->duty_values( $event ),
@@ -254,8 +254,8 @@ final class FG_Mailer {
 			return false;
 		}
 
-		$mail = FG_Mail_Texts::compose(
-			FG_Mail_Texts::DUTY_REMOVED,
+		$mail = AD_Mail_Texts::compose(
+			AD_Mail_Texts::DUTY_REMOVED,
 			array_merge(
 				$this->person_from_member( $member ),
 				$this->duty_values( $event )
@@ -287,10 +287,10 @@ final class FG_Mailer {
 	 * other links of this plugin — mark_links() replaces the placeholder with the
 	 * wording when the address is empty.
 	 *
-	 * @param FG_Event $event Work service.
+	 * @param AD_Event $event Work service.
 	 * @return array<string, string> Values for {{Arbeitsdienst}}, {{Treffpunkt}} and friends.
 	 */
-	private function duty_values( FG_Event $event ) {
+	private function duty_values( AD_Event $event ) {
 		$date      = $this->repository->format_event_date_long( $event );
 		$time      = $this->repository->format_event_time( $event );
 		$treffpunkt = (string) $event->meeting_point;
@@ -325,14 +325,14 @@ final class FG_Mailer {
 	 * would carry a comma with no word in front of it, which is the one case
 	 * where a missing name is not a missing name but a broken sentence.
 	 *
-	 * @param FG_Member $member Member record. Never empty.
+	 * @param AD_Member $member Member record. Never empty.
 	 * @return array<string, string>
 	 */
-	private function person_from_member( FG_Member $member ) {
+	private function person_from_member( AD_Member $member ) {
 		$vorname = trim( (string) $member->first_name );
 		$name    = trim( (string) $member->last_name );
 
-		// Both names, and not a fallback chain. FG_Repository refuses a member row
+		// Both names, and not a fallback chain. AD_Repository refuses a member row
 		// without a first name and without a last name, so a record that comes
 		// from there always carries both and there is nothing to decide here. The
 		// public list shows the first name alone, and that is a separate question:
@@ -428,12 +428,12 @@ final class FG_Mailer {
 		// over. Every filter on wp_mail() reads this string — a recorder, a mail
 		// log, a plugin that appends its own footer — and a placeholder in it would
 		// be a message that has not been written yet.
-		$message = FG_Mail_Templates::render( $subject, $body, null, $links );
+		$message = AD_Mail_Templates::render( $subject, $body, null, $links );
 
 		// The plain text is the alternative and nothing else: the HTML is the
 		// message now, and setting Body here would write the same part twice.
 		$alternative = static function ( &$phpmailer ) use ( $body, $links ) {
-			FG_Mail_Templates::apply_alternative( $phpmailer, $body, $links );
+			AD_Mail_Templates::apply_alternative( $phpmailer, $body, $links );
 		};
 
 		$headers[] = 'Content-Type: text/html; charset=' . get_bloginfo( 'charset' );
@@ -460,6 +460,6 @@ final class FG_Mailer {
 	 * @return string
 	 */
 	private function mode_label( $mode ) {
-		return FG_RIDE_MODE_SEARCH === $mode ? 'Ich suche' : 'Ich biete';
+		return AD_RIDE_MODE_SEARCH === $mode ? 'Ich suche' : 'Ich biete';
 	}
 }

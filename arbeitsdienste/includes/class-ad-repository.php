@@ -2,7 +2,7 @@
 /**
  * Data access and domain rules.
  *
- * @package Fahrgemeinschaften
+ * @package Arbeitsdienste
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -14,21 +14,21 @@ defined( 'ABSPATH' ) || exit;
  * stored rows and the two record types, and it decides what may be shown
  * publicly. No caller talks to the database or to WordPress posts directly.
  */
-final class FG_Repository {
+final class AD_Repository {
 	/**
 	 * Storage layer.
 	 *
-	 * @var FG_Store
+	 * @var AD_Store
 	 */
 	private $store;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Store|null $store Optional store.
+	 * @param AD_Store|null $store Optional store.
 	 */
-	public function __construct( FG_Store $store = null ) {
-		$this->store = $store ? $store : new FG_Store();
+	public function __construct( AD_Store $store = null ) {
+		$this->store = $store ? $store : new AD_Store();
 	}
 
 	/**
@@ -46,12 +46,12 @@ final class FG_Repository {
 
 		// The length is the width of the address columns, not the 254 characters
 		// RFC 5321 allows. An address of 200 characters passes every check below,
-		// reaches `fg_members.email` and is refused there by the schema —
+		// reaches `ad_members.email` and is refused there by the schema —
 		// silently, after the visitor has been told nothing went wrong. The
 		// member table is the only one with an address in it since schema 1.4.0,
-		// but the empty column `fg_rides.contact_email` is still 190 wide, so the
+		// but the empty column `ad_rides.contact_email` is still 190 wide, so the
 		// number is the one both columns carry.
-		if ( '' === $email || strlen( $email ) > FG_Schema::CONTACT_EMAIL_MAX || ! is_email( $email ) ) {
+		if ( '' === $email || strlen( $email ) > AD_Schema::CONTACT_EMAIL_MAX || ! is_email( $email ) ) {
 			return false;
 		}
 
@@ -107,7 +107,7 @@ final class FG_Repository {
 	/**
 	 * Get all events that may be offered publicly right now.
 	 *
-	 * @return FG_Event[]
+	 * @return AD_Event[]
 	 */
 	public function get_active_events() {
 		$timezone = wp_timezone();
@@ -131,7 +131,7 @@ final class FG_Repository {
 	/**
 	 * Get every event, ordered by date.
 	 *
-	 * @return FG_Event[]
+	 * @return AD_Event[]
 	 */
 	public function get_all_events() {
 		return $this->store->query_events( false, 'date' );
@@ -142,7 +142,7 @@ final class FG_Repository {
 	 *
 	 * @param int $offset Rows to skip.
 	 * @param int $limit  Maximum rows.
-	 * @return FG_Event[]
+	 * @return AD_Event[]
 	 */
 	public function get_events_page( $offset, $limit ) {
 		return $this->store->query_events( false, 'date', (int) $limit, (int) $offset );
@@ -161,7 +161,7 @@ final class FG_Repository {
 	 * Get an event by its internal ID.
 	 *
 	 * @param int $event_id Event ID.
-	 * @return FG_Event|null
+	 * @return AD_Event|null
 	 */
 	public function get_event( $event_id ) {
 		$event_id = absint( $event_id );
@@ -176,7 +176,7 @@ final class FG_Repository {
 	 * line would be one query per line. Same shape as get_members_by_ids().
 	 *
 	 * @param int[] $event_ids Work service IDs.
-	 * @return array<int, FG_Event> Work service per ID, absent for unknown IDs.
+	 * @return array<int, AD_Event> Work service per ID, absent for unknown IDs.
 	 */
 	public function get_events_by_ids( array $event_ids ) {
 		return $this->store->find_events( $event_ids );
@@ -186,7 +186,7 @@ final class FG_Repository {
 	 * Get an event by its public reference.
 	 *
 	 * @param string $reference Public reference.
-	 * @return FG_Event|null
+	 * @return AD_Event|null
 	 */
 	public function get_event_by_reference( $reference ) {
 		$reference = sanitize_key( $reference );
@@ -368,7 +368,7 @@ final class FG_Repository {
 	 * without a time — one from before that version, or one written by code — stays
 	 * available until the end of its date.
 	 *
-	 * @param FG_Event|int $event Event or event ID.
+	 * @param AD_Event|int $event Event or event ID.
 	 * @return bool
 	 */
 	public function is_event_active( $event ) {
@@ -416,7 +416,7 @@ final class FG_Repository {
 	/**
 	 * Format an event date for display.
 	 *
-	 * @param FG_Event|int $event Event or event ID.
+	 * @param AD_Event|int $event Event or event ID.
 	 * @return string
 	 */
 	public function format_event_date( $event ) {
@@ -445,7 +445,7 @@ final class FG_Repository {
 	 * The date behind it keeps the format the site has chosen, so a site with a
 	 * different date format does not suddenly get a mixture of two.
 	 *
-	 * @param FG_Event|int $event Event or event ID.
+	 * @param AD_Event|int $event Event or event ID.
 	 * @return string
 	 */
 	public function format_event_date_long( $event ) {
@@ -472,7 +472,7 @@ final class FG_Repository {
 	/**
 	 * Format the start time of an event, or an empty string when it has none.
 	 *
-	 * @param FG_Event|int $event Event or event ID.
+	 * @param AD_Event|int $event Event or event ID.
 	 * @return string
 	 */
 	public function format_event_time( $event ) {
@@ -498,7 +498,7 @@ final class FG_Repository {
 	 * Get all published rides of an event, newest first.
 	 *
 	 * @param int $event_id Event ID.
-	 * @return FG_Ride[]
+	 * @return AD_Ride[]
 	 */
 	public function get_published_rides( $event_id ) {
 		$event_id = absint( $event_id );
@@ -509,7 +509,7 @@ final class FG_Repository {
 		return $this->store->query_rides(
 			array(
 				'event_id'  => $event_id,
-				'status'    => FG_RIDE_STATUS_PUBLISHED,
+				'status'    => AD_RIDE_STATUS_PUBLISHED,
 				'confirmed' => true,
 			)
 		);
@@ -521,7 +521,7 @@ final class FG_Repository {
 	 * @param array $args   Filters: event_id.
 	 * @param int   $offset Rows to skip.
 	 * @param int   $limit  Maximum rows.
-	 * @return FG_Ride[]
+	 * @return AD_Ride[]
 	 */
 	public function get_rides_page( array $args, $offset, $limit ) {
 		$args['limit']  = (int) $limit;
@@ -544,7 +544,7 @@ final class FG_Repository {
 	 * Get a ride by its internal ID.
 	 *
 	 * @param int $ride_id Ride ID.
-	 * @return FG_Ride|null
+	 * @return AD_Ride|null
 	 */
 	public function get_ride( $ride_id ) {
 		$ride_id = absint( $ride_id );
@@ -556,7 +556,7 @@ final class FG_Repository {
 	 * Get a ride by its public reference.
 	 *
 	 * @param string $reference Public reference.
-	 * @return FG_Ride|null
+	 * @return AD_Ride|null
 	 */
 	public function get_ride_by_reference( $reference ) {
 		$reference = sanitize_key( $reference );
@@ -598,30 +598,30 @@ final class FG_Repository {
 
 		if (
 			! $event_id
-			|| ! in_array( $mode, array( FG_RIDE_MODE_OFFER, FG_RIDE_MODE_SEARCH ), true )
+			|| ! in_array( $mode, array( AD_RIDE_MODE_OFFER, AD_RIDE_MODE_SEARCH ), true )
 			|| ! $member_id
 			|| '' === trim( $origin )
 		) {
 			return $failed;
 		}
 
-		$delete_token = FG_Security::create_token();
+		$delete_token = AD_Security::create_token();
 
 		$ride_id = $this->store->insert_ride(
 			array(
 				'event_id'        => $event_id,
-				'status'          => FG_RIDE_STATUS_PUBLISHED,
+				'status'          => AD_RIDE_STATUS_PUBLISHED,
 				'mode'            => $mode,
 				'origin'          => $origin,
 				'member_id'       => $member_id,
 				'public_ref'      => $this->create_public_reference( 'rides' ),
 				'confirmed_at'    => $now,
-				'consent_version' => FG_CONSENT_VERSION,
+				'consent_version' => AD_CONSENT_VERSION,
 				'consented_at'    => $now,
 				'created_at'      => $now,
-				'delete_hash'     => FG_Security::hash_token( $delete_token ),
+				'delete_hash'     => AD_Security::hash_token( $delete_token ),
 				'delete_expires'  => $this->published_delete_expiry( $event_id ),
-				'source_url'      => FG_Security::safe_source_url( isset( $fields['source_url'] ) ? $fields['source_url'] : '' ),
+				'source_url'      => AD_Security::safe_source_url( isset( $fields['source_url'] ) ? $fields['source_url'] : '' ),
 			)
 		);
 
@@ -652,17 +652,17 @@ final class FG_Repository {
 		$now   = time() + DAY_IN_SECONDS;
 
 		if ( ! $event || ! self::is_valid_date( $event->event_date ) ) {
-			return $now + FG_PUBLISHED_DELETE_TOKEN_TTL;
+			return $now + AD_PUBLISHED_DELETE_TOKEN_TTL;
 		}
 
 		$time      = self::is_valid_time( $event->event_time ) ? $event->event_time : '23:59';
 		$zone      = wp_timezone();
 		$date_time = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $event->event_date . ' ' . $time, $zone );
 		if ( ! $date_time instanceof DateTimeImmutable ) {
-			return $now + FG_PUBLISHED_DELETE_TOKEN_TTL;
+			return $now + AD_PUBLISHED_DELETE_TOKEN_TTL;
 		}
 
-		return max( $now, $date_time->getTimestamp() + FG_PUBLISHED_DELETE_TOKEN_TTL );
+		return max( $now, $date_time->getTimestamp() + AD_PUBLISHED_DELETE_TOKEN_TTL );
 	}
 
 	/**
@@ -717,14 +717,14 @@ final class FG_Repository {
 	/**
 	 * Check whether a ride has all data required for public display.
 	 *
-	 * @param FG_Ride $ride Ride record.
+	 * @param AD_Ride $ride Ride record.
 	 * @return bool
 	 */
 	public function is_valid_public_ride( $ride ) {
-		return $ride instanceof FG_Ride
-			&& FG_RIDE_STATUS_PUBLISHED === $ride->status
+		return $ride instanceof AD_Ride
+			&& AD_RIDE_STATUS_PUBLISHED === $ride->status
 			&& '' !== $ride->public_ref
-			&& in_array( $ride->mode, array( FG_RIDE_MODE_OFFER, FG_RIDE_MODE_SEARCH ), true )
+			&& in_array( $ride->mode, array( AD_RIDE_MODE_OFFER, AD_RIDE_MODE_SEARCH ), true )
 			&& '' !== trim( $ride->origin )
 			&& $ride->member_id > 0;
 	}
@@ -742,11 +742,11 @@ final class FG_Repository {
 	 * contact request is sent to, and a member row without a valid one would
 	 * leave the two other people of that ride writing to nobody.
 	 *
-	 * @param FG_Member|null $member Member record, null when the ID is unknown.
+	 * @param AD_Member|null $member Member record, null when the ID is unknown.
 	 * @return bool
 	 */
 	public function is_displayable_member( $member ) {
-		return $member instanceof FG_Member
+		return $member instanceof AD_Member
 			&& '' !== trim( (string) $member->first_name )
 			&& false !== $this->normalize_email( $member->email );
 	}
@@ -754,13 +754,13 @@ final class FG_Repository {
 	/**
 	 * Resolve the members of several rides at once.
 	 *
-	 * @param FG_Ride[] $rides Ride records.
-	 * @return array<int, FG_Member> Member per ride ID, absent for unknown members.
+	 * @param AD_Ride[] $rides Ride records.
+	 * @return array<int, AD_Member> Member per ride ID, absent for unknown members.
 	 */
 	public function get_members_for_rides( array $rides ) {
 		$member_ids = array();
 		foreach ( $rides as $ride ) {
-			if ( $ride instanceof FG_Ride && $ride->member_id > 0 ) {
+			if ( $ride instanceof AD_Ride && $ride->member_id > 0 ) {
 				$member_ids[] = $ride->member_id;
 			}
 		}
@@ -814,13 +814,13 @@ final class FG_Repository {
 	 * the club, and a member who changes their first name does not leave an old
 	 * name in a public list behind.
 	 *
-	 * @param FG_Ride       $ride   Ride record.
-	 * @param FG_Member|null $member Member behind the ride, null when unknown.
+	 * @param AD_Ride       $ride   Ride record.
+	 * @param AD_Member|null $member Member behind the ride, null when unknown.
 	 * @return array<string, mixed>
 	 */
-	public function get_ride_display_data( FG_Ride $ride, $member = null ) {
+	public function get_ride_display_data( AD_Ride $ride, $member = null ) {
 		$event  = $this->get_event( $ride->event_id );
-		$member = $member instanceof FG_Member ? $member : $this->get_member( $ride->member_id );
+		$member = $member instanceof AD_Member ? $member : $this->get_member( $ride->member_id );
 
 		return array(
 			'ride'        => $ride,
@@ -843,12 +843,12 @@ final class FG_Repository {
 	 * copy of the same personal data, and a member who changes their address
 	 * would have to remember to change it in two places.
 	 *
-	 * @param FG_Ride       $ride   Ride record.
-	 * @param FG_Member|null $member Member behind the ride, null when unknown.
+	 * @param AD_Ride       $ride   Ride record.
+	 * @param AD_Member|null $member Member behind the ride, null when unknown.
 	 * @return string|false Normalised address, or false when there is none.
 	 */
-	public function get_ride_contact_email( FG_Ride $ride, $member = null ) {
-		$member = $member instanceof FG_Member ? $member : $this->get_member( $ride->member_id );
+	public function get_ride_contact_email( AD_Ride $ride, $member = null ) {
+		$member = $member instanceof AD_Member ? $member : $this->get_member( $ride->member_id );
 
 		return $member ? $this->normalize_email( $member->email ) : false;
 	}
@@ -862,7 +862,7 @@ final class FG_Repository {
 	public function get_ride_source_url( $ride_id ) {
 		$ride = $this->get_ride( $ride_id );
 
-		return $ride ? FG_Security::safe_source_url( $ride->source_url ) : '';
+		return $ride ? AD_Security::safe_source_url( $ride->source_url ) : '';
 	}
 
 	/**
@@ -880,7 +880,7 @@ final class FG_Repository {
 	 * @param string $email  Contact address of the members.
 	 * @param int    $limit  Batch size.
 	 * @param int    $offset Offset.
-	 * @return FG_Ride[]
+	 * @return AD_Ride[]
 	 */
 	public function get_rides_by_email( $email, $limit = 10, $offset = 0 ) {
 		$email  = $this->normalize_email( $email );
@@ -905,12 +905,12 @@ final class FG_Repository {
 	/**
 	 * The row IDs of a list of members.
 	 *
-	 * @param FG_Member[] $members Members.
+	 * @param AD_Member[] $members Members.
 	 * @return int[]
 	 */
 	private function member_ids( array $members ) {
 		return array_map(
-			static function ( FG_Member $member ) {
+			static function ( AD_Member $member ) {
 				return $member->id;
 			},
 			$members
@@ -930,7 +930,7 @@ final class FG_Repository {
 	 * Get a member by internal ID.
 	 *
 	 * @param int $member_id Member ID.
-	 * @return FG_Member|null
+	 * @return AD_Member|null
 	 */
 	public function get_member( $member_id ) {
 		$member_id = absint( $member_id );
@@ -942,7 +942,7 @@ final class FG_Repository {
 	 * Get several members at once, keyed by member ID.
 	 *
 	 * @param int[] $member_ids Member IDs.
-	 * @return array<int, FG_Member> Member per ID, absent for unknown IDs.
+	 * @return array<int, AD_Member> Member per ID, absent for unknown IDs.
 	 */
 	public function get_members_by_ids( array $member_ids ) {
 		return $this->store->find_members( $member_ids );
@@ -952,7 +952,7 @@ final class FG_Repository {
 	 * Get a member by member number.
 	 *
 	 * @param string $member_no Member number.
-	 * @return FG_Member|null
+	 * @return AD_Member|null
 	 */
 	public function get_member_by_number( $member_no ) {
 		$member_no = $this->read_member_no( $member_no );
@@ -970,7 +970,7 @@ final class FG_Repository {
 	 * one member.
 	 *
 	 * @param string $email E-mail address.
-	 * @return FG_Member[] Zero or more members, oldest row first.
+	 * @return AD_Member[] Zero or more members, oldest row first.
 	 */
 	public function get_members_by_email( $email ) {
 		$email = $this->normalize_email( $email );
@@ -989,7 +989,7 @@ final class FG_Repository {
 	 *
 	 * @param string $member_no Member number.
 	 * @param string $email     E-mail address.
-	 * @return FG_Member|null The member, or null when the pair does not fit.
+	 * @return AD_Member|null The member, or null when the pair does not fit.
 	 */
 	public function find_member_for_registration( $member_no, $email ) {
 		$email = $this->normalize_email( $email );
@@ -1008,7 +1008,7 @@ final class FG_Repository {
 	 * @param string $search Free text to look for, empty for all.
 	 * @param int    $offset Rows to skip.
 	 * @param int    $limit  Maximum rows.
-	 * @return FG_Member[]
+	 * @return AD_Member[]
 	 */
 	public function get_members_page( $search = '', $offset = 0, $limit = 0 ) {
 		return $this->store->query_members( $search, (int) $limit, (int) $offset );
@@ -1027,13 +1027,13 @@ final class FG_Repository {
 	/**
 	 * Count how many work services a set of members is registered for.
 	 *
-	 * @param FG_Member[] $members Members.
+	 * @param AD_Member[] $members Members.
 	 * @return array<int, int> Count per member ID.
 	 */
 	public function get_registration_counts_for_members( array $members ) {
 		$ids = array();
 		foreach ( $members as $member ) {
-			if ( $member instanceof FG_Member ) {
+			if ( $member instanceof AD_Member ) {
 				$ids[] = $member->id;
 			}
 		}
@@ -1194,7 +1194,7 @@ final class FG_Repository {
 	/**
 	 * Read the members that are not registered for any work service.
 	 *
-	 * @return FG_Member[]
+	 * @return AD_Member[]
 	 */
 	public function get_members_without_registration() {
 		return $this->store->query_members_without_registration();
@@ -1243,10 +1243,10 @@ final class FG_Repository {
 			|| false === $email
 			|| '' === $first_name
 			|| '' === $last_name
-			|| $this->string_length( $member_no ) > FG_Schema::MEMBER_NO_MAX
-			|| $this->string_length( $first_name ) > FG_Schema::MEMBER_NAME_MAX
-			|| $this->string_length( $last_name ) > FG_Schema::MEMBER_NAME_MAX
-			|| ( null !== $work_group && $this->string_length( $work_group ) > FG_Schema::MEMBER_WORK_GROUP_MAX )
+			|| $this->string_length( $member_no ) > AD_Schema::MEMBER_NO_MAX
+			|| $this->string_length( $first_name ) > AD_Schema::MEMBER_NAME_MAX
+			|| $this->string_length( $last_name ) > AD_Schema::MEMBER_NAME_MAX
+			|| ( null !== $work_group && $this->string_length( $work_group ) > AD_Schema::MEMBER_WORK_GROUP_MAX )
 		) {
 			return null;
 		}
@@ -1309,22 +1309,22 @@ final class FG_Repository {
 	 * own, because "ausgebucht" would be a claim about the duty that is not
 	 * true.
 	 *
-	 * @param FG_Event $event         Work service.
+	 * @param AD_Event $event         Work service.
 	 * @param int      $registrations Registrations already held.
 	 * @return int
 	 */
-	public function free_places( FG_Event $event, $registrations = 0 ) {
+	public function free_places( AD_Event $event, $registrations = 0 ) {
 		return max( 0, (int) $event->demand - (int) $registrations );
 	}
 
 	/**
 	 * Determine whether one more member may register for a work service.
 	 *
-	 * @param FG_Event $event         Work service.
+	 * @param AD_Event $event         Work service.
 	 * @param int      $registrations Registrations already held.
 	 * @return bool
 	 */
-	public function can_register( FG_Event $event, $registrations = 0 ) {
+	public function can_register( AD_Event $event, $registrations = 0 ) {
 		return $this->free_places( $event, $registrations ) > 0;
 	}
 
@@ -1354,7 +1354,7 @@ final class FG_Repository {
 	 * Get the registered members of a work service, with their member data.
 	 *
 	 * @param int $event_id Work service ID.
-	 * @return array<int, array{registration: FG_Event_Member, member: FG_Member}>
+	 * @return array<int, array{registration: AD_Event_Member, member: AD_Member}>
 	 */
 	public function get_event_registrations( $event_id ) {
 		$event_id = absint( $event_id );
@@ -1389,7 +1389,7 @@ final class FG_Repository {
 	 *
 	 * @param int $event_id  Work service ID.
 	 * @param int $member_id Member ID.
-	 * @return FG_Event_Member|null
+	 * @return AD_Event_Member|null
 	 */
 	public function find_registration_pair( $event_id, $member_id ) {
 		return $this->store->find_event_member_pair( absint( $event_id ), absint( $member_id ) );
@@ -1431,7 +1431,7 @@ final class FG_Repository {
 			return $failed;
 		}
 
-		$token = FG_Security::create_token();
+		$token = AD_Security::create_token();
 		$ref   = $this->create_public_reference( 'event_members' );
 
 		$id = $this->store->insert_event_member(
@@ -1440,7 +1440,7 @@ final class FG_Repository {
 				'member_id'      => $member_id,
 				'registered_at'  => current_time( 'mysql' ),
 				'public_ref'     => $ref,
-				'source_url'     => FG_Security::safe_source_url( $source_url ),
+				'source_url'     => AD_Security::safe_source_url( $source_url ),
 				'added_by_admin' => $added_by_admin ? 1 : 0,
 			)
 		);
@@ -1453,7 +1453,7 @@ final class FG_Repository {
 		// registration without a token is a registration nobody can get out of.
 		// A row that is refused therefore takes the registration with it, and the
 		// caller sees the same "nothing stored" as a refused insert.
-		if ( ! $this->store->insert_event_member_token( $id, FG_Security::hash_token( $token ), $this->unregister_expiry( $event_id ) ) ) {
+		if ( ! $this->store->insert_event_member_token( $id, AD_Security::hash_token( $token ), $this->unregister_expiry( $event_id ) ) ) {
 			$this->store->delete_event_member( $id );
 
 			return $failed;
@@ -1470,7 +1470,7 @@ final class FG_Repository {
 	 * Get a registration by its public reference.
 	 *
 	 * @param string $reference Public reference.
-	 * @return FG_Event_Member|null
+	 * @return AD_Event_Member|null
 	 */
 	public function get_registration_by_reference( $reference ) {
 		$reference = sanitize_key( $reference );
@@ -1482,7 +1482,7 @@ final class FG_Repository {
 	 * Get a registration by its row ID.
 	 *
 	 * @param int $registration_id Registration ID.
-	 * @return FG_Event_Member|null
+	 * @return AD_Event_Member|null
 	 */
 	public function get_registration( $registration_id ) {
 		$registration_id = absint( $registration_id );
@@ -1498,11 +1498,11 @@ final class FG_Repository {
 	 * and would never learn that it worked. An address that is not on the site
 	 * yields the empty string, and the caller falls back to the site root.
 	 *
-	 * @param FG_Event_Member $registration Registration.
+	 * @param AD_Event_Member $registration Registration.
 	 * @return string
 	 */
-	public function get_registration_source_url( FG_Event_Member $registration ) {
-		return FG_Security::safe_source_url( $registration->source_url );
+	public function get_registration_source_url( AD_Event_Member $registration ) {
+		return AD_Security::safe_source_url( $registration->source_url );
 	}
 
 	/**
@@ -1514,18 +1514,18 @@ final class FG_Repository {
 	 * mail may still want out, and a link that stopped working because a second
 	 * mail went out would be a rule the club never wrote down.
 	 *
-	 * @param FG_Event_Member $registration Registration.
+	 * @param AD_Event_Member $registration Registration.
 	 * @param string          $token        Raw token from a request.
 	 * @return bool
 	 */
-	public function valid_unregister_token( FG_Event_Member $registration, $token ) {
+	public function valid_unregister_token( AD_Event_Member $registration, $token ) {
 		if ( ! is_string( $token ) || '' === $token ) {
 			return false;
 		}
 
 		$expires = $this->store->find_event_member_token_expiry(
 			$registration->id,
-			FG_Security::hash_token( $token )
+			AD_Security::hash_token( $token )
 		);
 
 		return $expires >= time();
@@ -1547,11 +1547,11 @@ final class FG_Repository {
 			return '';
 		}
 
-		$token = FG_Security::create_token();
+		$token = AD_Security::create_token();
 
 		return $this->store->insert_event_member_token(
 			$registration->id,
-			FG_Security::hash_token( $token ),
+			AD_Security::hash_token( $token ),
 			$this->unregister_expiry( $registration->event_id )
 		)
 			? $token
@@ -1586,7 +1586,7 @@ final class FG_Repository {
 			return false;
 		}
 
-		return $this->store->delete_event_member_token( $registration_id, FG_Security::hash_token( $token ) );
+		return $this->store->delete_event_member_token( $registration_id, AD_Security::hash_token( $token ) );
 	}
 
 	/**
@@ -1700,27 +1700,27 @@ final class FG_Repository {
 		$now   = time() + DAY_IN_SECONDS;
 
 		if ( ! $event || ! self::is_valid_date( $event->event_date ) ) {
-			return $now + FG_PUBLISHED_DELETE_TOKEN_TTL;
+			return $now + AD_PUBLISHED_DELETE_TOKEN_TTL;
 		}
 
 		$time      = self::is_valid_time( $event->event_time ) ? $event->event_time : '23:59';
 		$zone      = wp_timezone();
 		$date_time = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $event->event_date . ' ' . $time, $zone );
 		if ( ! $date_time instanceof DateTimeImmutable ) {
-			return $now + FG_PUBLISHED_DELETE_TOKEN_TTL;
+			return $now + AD_PUBLISHED_DELETE_TOKEN_TTL;
 		}
 
-		return max( $now, $date_time->getTimestamp() + FG_PUBLISHED_DELETE_TOKEN_TTL );
+		return max( $now, $date_time->getTimestamp() + AD_PUBLISHED_DELETE_TOKEN_TTL );
 	}
 
 	/**
 	 * Accept an event record or an event ID.
 	 *
-	 * @param FG_Event|int $event Event or event ID.
-	 * @return FG_Event|null
+	 * @param AD_Event|int $event Event or event ID.
+	 * @return AD_Event|null
 	 */
 	private function resolve_event( $event ) {
-		if ( $event instanceof FG_Event ) {
+		if ( $event instanceof AD_Event ) {
 			return $event;
 		}
 
@@ -1758,19 +1758,19 @@ final class FG_Repository {
 			return null;
 		}
 
-		if ( $this->string_length( $group ) > FG_Schema::GROUP_MAX ) {
+		if ( $this->string_length( $group ) > AD_Schema::GROUP_MAX ) {
 			return null;
 		}
 
-		if ( $this->string_length( $description ) > FG_Schema::DESCRIPTION_MAX ) {
+		if ( $this->string_length( $description ) > AD_Schema::DESCRIPTION_MAX ) {
 			return null;
 		}
 
-		if ( $this->string_length( $treffpunkt ) > FG_Schema::MEETING_POINT_MAX ) {
+		if ( $this->string_length( $treffpunkt ) > AD_Schema::MEETING_POINT_MAX ) {
 			return null;
 		}
 
-		if ( $this->string_length( $link ) > FG_Schema::MEETING_POINT_URL_MAX ) {
+		if ( $this->string_length( $link ) > AD_Schema::MEETING_POINT_URL_MAX ) {
 			return null;
 		}
 
@@ -1816,7 +1816,7 @@ final class FG_Repository {
 
 		$number = (int) $value;
 
-		return $number > FG_Schema::COUNT_MAX ? null : $number;
+		return $number > AD_Schema::COUNT_MAX ? null : $number;
 	}
 
 	/**

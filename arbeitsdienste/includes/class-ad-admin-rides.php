@@ -16,20 +16,20 @@ defined( 'ABSPATH' ) || exit;
  * plugin offers an administrator no way to rewrite what someone else published,
  * only to view it and to delete it.
  */
-final class FG_Admin_Rides {
+final class AD_Admin_Rides {
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository $repository Repository.
+	 * @param AD_Repository $repository Repository.
 	 */
-	public function __construct( FG_Repository $repository ) {
+	public function __construct( AD_Repository $repository ) {
 		$this->repository = $repository;
 	}
 
@@ -43,7 +43,7 @@ final class FG_Admin_Rides {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$ride = $this->repository->get_ride( FG_Admin::query_int( 'ride' ) );
+		$ride = $this->repository->get_ride( AD_Admin::query_int( 'ride' ) );
 
 		if ( $ride ) {
 			$this->render_detail( $ride );
@@ -61,8 +61,8 @@ final class FG_Admin_Rides {
 	private function render_list() {
 		$filters = $this->filters();
 		$total   = $this->repository->count_rides( $filters );
-		$page    = max( 1, FG_Admin::query_int( 'paged' ) );
-		$rides   = $this->repository->get_rides_page( $filters, ( $page - 1 ) * FG_Admin::PER_PAGE, FG_Admin::PER_PAGE );
+		$page    = max( 1, AD_Admin::query_int( 'paged' ) );
+		$rides   = $this->repository->get_rides_page( $filters, ( $page - 1 ) * AD_Admin::PER_PAGE, AD_Admin::PER_PAGE );
 
 		// One query each for the members and the work services of the whole page,
 		// so a page of twenty entries does not become forty queries. A member that
@@ -83,9 +83,9 @@ final class FG_Admin_Rides {
 			<p><?php esc_html_e( 'Eintragungen stehen sofort in der Liste und werden von den Beteiligten selbst zurückgezogen. Hier lassen sie sich nur ansehen und löschen.', 'arbeitsdienste' ); ?></p>
 
 			<form method="get">
-				<input type="hidden" name="page" value="<?php echo esc_attr( FG_RIDES_PAGE_SLUG ); ?>">
-				<label class="screen-reader-text" for="fg-event-filter"><?php esc_html_e( 'Nach Arbeitsdienst filtern', 'arbeitsdienste' ); ?></label>
-				<select name="fg_event_filter" id="fg-event-filter">
+				<input type="hidden" name="page" value="<?php echo esc_attr( AD_RIDES_PAGE_SLUG ); ?>">
+				<label class="screen-reader-text" for="ad-event-filter"><?php esc_html_e( 'Nach Arbeitsdienst filtern', 'arbeitsdienste' ); ?></label>
+				<select name="ad_event_filter" id="ad-event-filter">
 					<option value="0"><?php esc_html_e( 'Alle Arbeitsdienste', 'arbeitsdienste' ); ?></option>
 					<?php foreach ( $this->repository->get_all_events() as $event ) : ?>
 						<option value="<?php echo esc_attr( (string) $event->id ); ?>" <?php selected( $filters['event_id'], $event->id ); ?>>
@@ -131,7 +131,7 @@ final class FG_Admin_Rides {
 							<td>
 								<?php if ( $member ) : ?>
 									<?php echo esc_html( $member->member_no ); ?>
-									<span class="fg-hint"><?php echo esc_html( $this->ride_name( $member ) . ' ' . $member->last_name ); ?></span>
+									<span class="ad-hint"><?php echo esc_html( $this->ride_name( $member ) . ' ' . $member->last_name ); ?></span>
 								<?php else : ?>
 									<em><?php esc_html_e( 'Mitglied nicht mehr vorhanden', 'arbeitsdienste' ); ?></em>
 								<?php endif; ?>
@@ -148,10 +148,10 @@ final class FG_Admin_Rides {
 	/**
 	 * Render the read-only detail screen of one ride.
 	 *
-	 * @param FG_Ride $ride Ride record.
+	 * @param AD_Ride $ride Ride record.
 	 * @return void
 	 */
-	private function render_detail( FG_Ride $ride ) {
+	private function render_detail( AD_Ride $ride ) {
 		$data   = $this->repository->get_ride_display_data( $ride );
 		$member = $data['member'];
 
@@ -200,7 +200,7 @@ final class FG_Admin_Rides {
 			<h2><?php esc_html_e( 'Gefährliche Aktion', 'arbeitsdienste' ); ?></h2>
 			<p>
 				<?php
-				FG_Admin::echo_delete_link(
+				AD_Admin::echo_delete_link(
 					'ride',
 					$ride->id,
 					__( 'Diese Fahrgemeinschaft endgültig löschen?', 'arbeitsdienste' )
@@ -219,14 +219,14 @@ final class FG_Admin_Rides {
 	 *
 	 * The status is not among them. Since 1.15.0 every entry is published, and
 	 * a filter that can only be set to one value is a control the operator can
-	 * only get wrong; an old link carrying fg_status_filter is ignored instead of
+	 * only get wrong; an old link carrying ad_status_filter is ignored instead of
 	 * quietly narrowing the list.
 	 *
 	 * @return array{event_id: int}
 	 */
 	private function filters() {
 		return array(
-			'event_id' => FG_Admin::query_int( 'fg_event_filter' ),
+			'event_id' => AD_Admin::query_int( 'ad_event_filter' ),
 		);
 	}
 
@@ -238,7 +238,7 @@ final class FG_Admin_Rides {
 	 * wording of that fact rather than an empty cell, so a row is never read as
 	 * an entry that simply forgot its name.
 	 *
-	 * @param FG_Member|null $member Member behind the ride.
+	 * @param AD_Member|null $member Member behind the ride.
 	 * @return string
 	 */
 	private function ride_name( $member ) {
@@ -256,7 +256,7 @@ final class FG_Admin_Rides {
 	 * @return string
 	 */
 	private function mode_label( $mode ) {
-		return FG_RIDE_MODE_SEARCH === $mode
+		return AD_RIDE_MODE_SEARCH === $mode
 			? __( 'Ich suche', 'arbeitsdienste' )
 			: __( 'Ich biete', 'arbeitsdienste' );
 	}
@@ -268,7 +268,7 @@ final class FG_Admin_Rides {
 	 */
 	private function list_url() {
 		return add_query_arg(
-			array( 'page' => FG_RIDES_PAGE_SLUG ),
+			array( 'page' => AD_RIDES_PAGE_SLUG ),
 			admin_url( 'admin.php' )
 		);
 	}
@@ -282,7 +282,7 @@ final class FG_Admin_Rides {
 	private function detail_url( $ride_id ) {
 		return add_query_arg(
 			array(
-				'page' => FG_RIDES_PAGE_SLUG,
+				'page' => AD_RIDES_PAGE_SLUG,
 				'ride' => (int) $ride_id,
 			),
 			admin_url( 'admin.php' )
@@ -297,7 +297,7 @@ final class FG_Admin_Rides {
 	 * @return void
 	 */
 	private function render_pagination( $total, $page ) {
-		$pages = (int) ceil( $total / FG_Admin::PER_PAGE );
+		$pages = (int) ceil( $total / AD_Admin::PER_PAGE );
 		if ( $pages < 2 ) {
 			return;
 		}

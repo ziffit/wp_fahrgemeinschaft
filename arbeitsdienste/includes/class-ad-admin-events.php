@@ -19,35 +19,35 @@ defined( 'ABSPATH' ) || exit;
  * on the public page, so the duty screen shows the resulting list and offers to
  * remove one entry, and it never shows a form that would type the list by hand.
  */
-final class FG_Admin_Events {
+final class AD_Admin_Events {
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Statistics.
 	 *
-	 * @var FG_Stats
+	 * @var AD_Stats
 	 */
 	private $stats;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository $repository Repository.
-	 * @param FG_Stats|null $stats      Optional statistics.
+	 * @param AD_Repository $repository Repository.
+	 * @param AD_Stats|null $stats      Optional statistics.
 	 */
-	public function __construct( FG_Repository $repository, FG_Stats $stats = null ) {
+	public function __construct( AD_Repository $repository, AD_Stats $stats = null ) {
 		$this->repository = $repository;
-		$this->stats      = $stats ? $stats : new FG_Stats();
+		$this->stats      = $stats ? $stats : new AD_Stats();
 
-		add_action( 'admin_post_fg_save_event', array( $this, 'save' ) );
-		add_action( 'admin_post_fg_assign_participant', array( $this, 'assign_participant' ) );
-		add_action( 'admin_post_fg_notify_participant', array( $this, 'notify_participant' ) );
-		add_action( 'admin_post_fg_export_registrations', array( $this, 'export_registrations' ) );
+		add_action( 'admin_post_ad_save_event', array( $this, 'save' ) );
+		add_action( 'admin_post_ad_assign_participant', array( $this, 'assign_participant' ) );
+		add_action( 'admin_post_ad_notify_participant', array( $this, 'notify_participant' ) );
+		add_action( 'admin_post_ad_export_registrations', array( $this, 'export_registrations' ) );
 	}
 
 	/**
@@ -64,11 +64,11 @@ final class FG_Admin_Events {
 		// the explicit 0 opens the empty form for a new one. Without the
 		// parameter the overview is shown.
 		if ( isset( $_GET['event'] ) && ! is_array( $_GET['event'] ) ) {
-			$requested = FG_Admin::query_int( 'event' );
+			$requested = AD_Admin::query_int( 'event' );
 			$event     = $requested ? $this->repository->get_event( $requested ) : null;
 
 			if ( $requested && ! $event ) {
-				FG_Admin::store_notice( __( 'Dieser Arbeitsdienst wurde nicht gefunden.', 'arbeitsdienste' ), 'error' );
+				AD_Admin::store_notice( __( 'Dieser Arbeitsdienst wurde nicht gefunden.', 'arbeitsdienste' ), 'error' );
 			}
 
 			$this->render_form( $event );
@@ -85,11 +85,11 @@ final class FG_Admin_Events {
 	 */
 	private function render_list() {
 		$total   = $this->repository->count_events();
-		$page    = max( 1, FG_Admin::query_int( 'paged' ) );
-		$events  = $this->repository->get_events_page( ( $page - 1 ) * FG_Admin::PER_PAGE, FG_Admin::PER_PAGE );
+		$page    = max( 1, AD_Admin::query_int( 'paged' ) );
+		$events  = $this->repository->get_events_page( ( $page - 1 ) * AD_Admin::PER_PAGE, AD_Admin::PER_PAGE );
 		$new_url = add_query_arg(
 			array(
-				'page'  => FG_EVENTS_PAGE_SLUG,
+				'page'  => AD_EVENTS_PAGE_SLUG,
 				'event' => 0,
 			),
 			admin_url( 'admin.php' )
@@ -99,7 +99,7 @@ final class FG_Admin_Events {
 		// three numbers about the same duties, and asking per row would send three
 		// queries per row.
 		$ids    = array_map(
-			static function ( FG_Event $event ) {
+			static function ( AD_Event $event ) {
 				return $event->id;
 			},
 			$events
@@ -165,11 +165,11 @@ final class FG_Admin_Events {
 	/**
 	 * Render the create and edit form.
 	 *
-	 * @param FG_Event|null $event Event to edit, or null to create one.
+	 * @param AD_Event|null $event Event to edit, or null to create one.
 	 * @return void
 	 */
 	private function render_form( $event = null ) {
-		$is_new   = ! $event instanceof FG_Event;
+		$is_new   = ! $event instanceof AD_Event;
 		$title    = $is_new ? '' : $event->title;
 		$date     = $is_new ? '' : $event->event_date;
 		$time     = $is_new ? '' : $event->event_time;
@@ -190,76 +190,76 @@ final class FG_Admin_Events {
 				: esc_html__( 'Arbeitsdienst bearbeiten', 'arbeitsdienste' ); ?></h1>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="fg_save_event">
-				<input type="hidden" name="fg_event_id" value="<?php echo esc_attr( $is_new ? 0 : $event->id ); ?>">
-				<?php wp_nonce_field( 'fg_save_event_' . ( $is_new ? 0 : $event->id ), 'fg_event_nonce' ); ?>
+				<input type="hidden" name="action" value="ad_save_event">
+				<input type="hidden" name="ad_event_id" value="<?php echo esc_attr( $is_new ? 0 : $event->id ); ?>">
+				<?php wp_nonce_field( 'ad_save_event_' . ( $is_new ? 0 : $event->id ), 'ad_event_nonce' ); ?>
 
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="fg-title"><?php esc_html_e( 'Titel', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-title"><?php esc_html_e( 'Titel', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="text" id="fg-title" name="fg_title" class="regular-text" maxlength="200" value="<?php echo esc_attr( $title ); ?>" required>
+							<input type="text" id="ad-title" name="ad_title" class="regular-text" maxlength="200" value="<?php echo esc_attr( $title ); ?>" required>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-date"><?php esc_html_e( 'Datum', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-date"><?php esc_html_e( 'Datum', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="date" id="fg-date" name="fg_event_date" value="<?php echo esc_attr( $date ); ?>" required>
+							<input type="date" id="ad-date" name="ad_event_date" value="<?php echo esc_attr( $date ); ?>" required>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-time"><?php esc_html_e( 'Beginn (Uhrzeit)', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-time"><?php esc_html_e( 'Beginn (Uhrzeit)', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="time" id="fg-time" name="fg_event_time" value="<?php echo esc_attr( $time ); ?>" required>
+							<input type="time" id="ad-time" name="ad_event_time" value="<?php echo esc_attr( $time ); ?>" required>
 							<span class="description"><?php esc_html_e( 'Zu dieser Uhrzeit beginnt der Dienst, und zu dieser Uhrzeit endet die Anmeldung — für diesen Arbeitsdienst und für die Fahrgemeinschaften zu ihm.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-group"><?php esc_html_e( 'Gruppe', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-group"><?php esc_html_e( 'Gruppe', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="text" id="fg-group" name="fg_group_name" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::GROUP_MAX ); ?>" value="<?php echo esc_attr( $group ); ?>">
+							<input type="text" id="ad-group" name="ad_group_name" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::GROUP_MAX ); ?>" value="<?php echo esc_attr( $group ); ?>">
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-demand"><?php esc_html_e( 'Bedarf an Personen', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-demand"><?php esc_html_e( 'Bedarf an Personen', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="number" id="fg-demand" name="fg_demand" class="small-text" min="0" max="<?php echo esc_attr( FG_Schema::COUNT_MAX ); ?>" step="1" value="<?php echo esc_attr( $demand ); ?>">
+							<input type="number" id="ad-demand" name="ad_demand" class="small-text" min="0" max="<?php echo esc_attr( AD_Schema::COUNT_MAX ); ?>" step="1" value="<?php echo esc_attr( $demand ); ?>">
 							<span class="description"><?php esc_html_e( 'Leer lassen, wenn der Verein keine Zahl angibt. Der Wert wird öffentlich als „8 Personen“ angezeigt.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-duration"><?php esc_html_e( 'Dauer in Stunden', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-duration"><?php esc_html_e( 'Dauer in Stunden', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="number" id="fg-duration" name="fg_duration_hours" class="small-text" min="0" max="<?php echo esc_attr( FG_Schema::COUNT_MAX ); ?>" step="1" value="<?php echo esc_attr( $duration ); ?>">
+							<input type="number" id="ad-duration" name="ad_duration_hours" class="small-text" min="0" max="<?php echo esc_attr( AD_Schema::COUNT_MAX ); ?>" step="1" value="<?php echo esc_attr( $duration ); ?>">
 							<span class="description"><?php esc_html_e( 'Ganze Stunden, leer lassen, wenn die Dauer nicht bekannt ist.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-description"><?php esc_html_e( 'Beschreibung', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-description"><?php esc_html_e( 'Beschreibung', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<textarea id="fg-description" name="fg_description" rows="5" class="large-text" maxlength="<?php echo esc_attr( FG_Schema::DESCRIPTION_MAX ); ?>"><?php echo esc_textarea( $text ); ?></textarea>
+							<textarea id="ad-description" name="ad_description" rows="5" class="large-text" maxlength="<?php echo esc_attr( AD_Schema::DESCRIPTION_MAX ); ?>"><?php echo esc_textarea( $text ); ?></textarea>
 							<span class="description"><?php esc_html_e( 'Zeilenumbrüche bleiben auf der öffentlichen Seite erhalten. HTML ist hier nicht möglich; eine Angabe wie „<b>fett</b>“ erscheint genau so, wie sie eingegeben wurde.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-meeting"><?php esc_html_e( 'Treffpunkt', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-meeting"><?php esc_html_e( 'Treffpunkt', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="text" id="fg-meeting" name="fg_meeting_point" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::MEETING_POINT_MAX ); ?>" value="<?php echo esc_attr( $treffpunkt ); ?>">
+							<input type="text" id="ad-meeting" name="ad_meeting_point" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::MEETING_POINT_MAX ); ?>" value="<?php echo esc_attr( $treffpunkt ); ?>">
 							<span class="description"><?php esc_html_e( 'Freiwillig. Steht auf der öffentlichen Seite und in den E-Mails zur Anmeldung und zur Entfernung. Das Symbol für den Ort tippst du mit dazu, oder du lässt es weg.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-meeting-link"><?php esc_html_e( 'Link zum Treffpunkt', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-meeting-link"><?php esc_html_e( 'Link zum Treffpunkt', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="url" id="fg-meeting-link" name="fg_meeting_point_url" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::MEETING_POINT_URL_MAX ); ?>" value="<?php echo esc_attr( $treffpunkt_link ); ?>">
+							<input type="url" id="ad-meeting-link" name="ad_meeting_point_url" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::MEETING_POINT_URL_MAX ); ?>" value="<?php echo esc_attr( $treffpunkt_link ); ?>">
 							<span class="description"><?php esc_html_e( 'Freiwillig. Zum Beispiel die Adresse aus Google Maps oder OpenStreetMap. Eine Webadresse ohne Text wird nicht angezeigt, weil ein Link ohne Namen niemanden zu einer Strecke führt. Hier gehört keine Postadresse hinein.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-active"><?php esc_html_e( 'Öffentlich sichtbar', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-active"><?php esc_html_e( 'Öffentlich sichtbar', 'arbeitsdienste' ); ?></label></th>
 						<td>
 							<label>
-								<input type="checkbox" id="fg-active" name="fg_event_active" value="1" <?php checked( $active ); ?>>
+								<input type="checkbox" id="ad-active" name="ad_event_active" value="1" <?php checked( $active ); ?>>
 								<?php esc_html_e( 'Dieser Arbeitsdienst darf öffentlich angeboten werden.', 'arbeitsdienste' ); ?>
 							</label>
 						</td>
@@ -306,7 +306,7 @@ final class FG_Admin_Events {
 				</p>
 				<p>
 					<?php
-					FG_Admin::echo_delete_link(
+					AD_Admin::echo_delete_link(
 						'event',
 						$event->id,
 						__( 'Diesen Arbeitsdienst mit allen Anmeldungen und zugehörigen Fahrgemeinschaften endgültig löschen?', 'arbeitsdienste' )
@@ -337,13 +337,13 @@ final class FG_Admin_Events {
 	 * standing in the list: a search that found somebody and then showed nothing
 	 * looks like a mistake, and the editor would type the same term again.
 	 *
-	 * @param FG_Event $event         Work service.
+	 * @param AD_Event $event         Work service.
 	 * @param array    $registrations Rows already in the list.
 	 * @return void
 	 */
-	private function render_assign_form( FG_Event $event, array $registrations ) {
-		$search     = isset( $_GET['fg_event_member_search'] ) && ! is_array( $_GET['fg_event_member_search'] )
-			? sanitize_text_field( wp_unslash( $_GET['fg_event_member_search'] ) )
+	private function render_assign_form( AD_Event $event, array $registrations ) {
+		$search     = isset( $_GET['ad_event_member_search'] ) && ! is_array( $_GET['ad_event_member_search'] )
+			? sanitize_text_field( wp_unslash( $_GET['ad_event_member_search'] ) )
 			: '';
 		$drin       = array();
 		$wahlen     = array();
@@ -363,14 +363,14 @@ final class FG_Admin_Events {
 			}
 		}
 
-		$such_url = add_query_arg( 'fg_event_member_search', $search, $this->edit_url( $event->id ) );
+		$such_url = add_query_arg( 'ad_event_member_search', $search, $this->edit_url( $event->id ) );
 		?>
 		<h2><?php esc_html_e( 'Mitglied zuweisen', 'arbeitsdienste' ); ?></h2>
 		<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
-			<input type="hidden" name="page" value="<?php echo esc_attr( FG_EVENTS_PAGE_SLUG ); ?>">
+			<input type="hidden" name="page" value="<?php echo esc_attr( AD_EVENTS_PAGE_SLUG ); ?>">
 			<input type="hidden" name="event" value="<?php echo esc_attr( (int) $event->id ); ?>">
-			<label class="screen-reader-text" for="fg-event-member-search"><?php esc_html_e( 'Mitglieder suchen', 'arbeitsdienste' ); ?></label>
-			<input type="search" name="fg_event_member_search" id="fg-event-member-search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Name oder Mitgliedsnummer', 'arbeitsdienste' ); ?>">
+			<label class="screen-reader-text" for="ad-event-member-search"><?php esc_html_e( 'Mitglieder suchen', 'arbeitsdienste' ); ?></label>
+			<input type="search" name="ad_event_member_search" id="ad-event-member-search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Name oder Mitgliedsnummer', 'arbeitsdienste' ); ?>">
 			<?php submit_button( __( 'Suchen', 'arbeitsdienste' ), 'secondary', '', false ); ?>
 		</form>
 
@@ -390,19 +390,19 @@ final class FG_Admin_Events {
 		<?php endif; ?>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="fg_assign_participant">
-			<input type="hidden" name="fg_event_id" value="<?php echo esc_attr( (int) $event->id ); ?>">
-			<input type="hidden" name="fg_event_member_search" value="<?php echo esc_attr( $search ); ?>">
-			<?php wp_nonce_field( 'fg_assign_participant_' . (int) $event->id, 'fg_assign_nonce' ); ?>
+			<input type="hidden" name="action" value="ad_assign_participant">
+			<input type="hidden" name="ad_event_id" value="<?php echo esc_attr( (int) $event->id ); ?>">
+			<input type="hidden" name="ad_event_member_search" value="<?php echo esc_attr( $search ); ?>">
+			<?php wp_nonce_field( 'ad_assign_participant_' . (int) $event->id, 'ad_assign_nonce' ); ?>
 
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="fg-assign-member"><?php esc_html_e( 'Mitglied', 'arbeitsdienste' ); ?></label></th>
+					<th scope="row"><label for="ad-assign-member"><?php esc_html_e( 'Mitglied', 'arbeitsdienste' ); ?></label></th>
 					<td>
 						<?php if ( ! $wahlen ) : ?>
 							<span class="description"><?php esc_html_e( 'Ohne Suchergebnis gibt es hier nichts auszuwählen.', 'arbeitsdienste' ); ?></span>
 						<?php else : ?>
-							<select id="fg-assign-member" name="fg_member_id" required>
+							<select id="ad-assign-member" name="ad_member_id" required>
 								<option value=""><?php esc_html_e( 'Bitte auswählen', 'arbeitsdienste' ); ?></option>
 								<?php foreach ( $wahlen as $gefunden ) : ?>
 									<option value="<?php echo esc_attr( (int) $gefunden->id ); ?>">
@@ -425,14 +425,14 @@ final class FG_Admin_Events {
 					<th scope="row"><?php esc_html_e( 'E-Mail', 'arbeitsdienste' ); ?></th>
 					<td>
 						<label>
-							<input type="checkbox" id="fg-notify-member" name="fg_notify_member" value="1">
+							<input type="checkbox" id="ad-notify-member" name="ad_notify_member" value="1">
 							<?php esc_html_e( 'Dieses Mitglied jetzt benachrichtigen. Ohne dieses Häkchen geht keine E-Mail raus, und der Zähler in der Liste bleibt stehen.', 'arbeitsdienste' ); ?>
 						</label>
 					</td>
 				</tr>
 			</table>
 
-			<?php submit_button( __( 'Zuweisen', 'arbeitsdienste' ), 'primary', 'fg_assign_submit', false ); ?>
+			<?php submit_button( __( 'Zuweisen', 'arbeitsdienste' ), 'primary', 'ad_assign_submit', false ); ?>
 		</form>
 
 		<?php if ( $drin ) : ?>
@@ -446,7 +446,7 @@ final class FG_Admin_Events {
 						implode(
 							', ',
 							array_map(
-								static function ( FG_Member $mitglied ) {
+								static function ( AD_Member $mitglied ) {
 									return $mitglied->member_no . ' ' . trim( $mitglied->first_name . ' ' . $mitglied->last_name );
 								},
 								$drin
@@ -493,15 +493,15 @@ final class FG_Admin_Events {
 			? absint( wp_unslash( $_GET['event'] ) )
 			: 0;
 
-		check_admin_referer( 'fg_export_' . $event_id, 'fg_export_nonce' );
+		check_admin_referer( 'ad_export_' . $event_id, 'ad_export_nonce' );
 
 		$event = $event_id ? $this->repository->get_event( $event_id ) : null;
 		if ( ! $event ) {
-			FG_Admin::store_notice( __( 'Arbeitsdienst nicht gefunden. Es wurde nichts heruntergeladen.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Arbeitsdienst nicht gefunden. Es wurde nichts heruntergeladen.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( 0 );
 		}
 
-		$csv = FG_Csv::registrations( $event, $this->repository->get_event_registrations( $event->id ) );
+		$csv = AD_Csv::registrations( $event, $this->repository->get_event_registrations( $event->id ) );
 
 		// The name of the file says what it is and which day it was made, and it
 		// says neither with the title of the duty: A title is typed by a person and
@@ -516,7 +516,7 @@ final class FG_Admin_Events {
 		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Content-Length: ' . strlen( $csv ) );
 
-		echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV text, escaped field by field in FG_Csv.
+		echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV text, escaped field by field in AD_Csv.
 		exit;
 	}
 
@@ -530,7 +530,7 @@ final class FG_Admin_Events {
 	 * thing that can be changed from here is the removal of one entry, which
 	 * leaves the member in the club and only frees the place in this duty.
 	 *
-	 * @param FG_Event $event         Work service.
+	 * @param AD_Event $event         Work service.
 	 * @param array    $registrations Rows from the repository.
 	 * @return void
 	 */
@@ -543,31 +543,31 @@ final class FG_Admin_Events {
 	 * list of another — and it stands in front of a file with every e-mail address
 	 * this club has for the people in this duty.
 	 *
-	 * @param FG_Event $event Work service.
+	 * @param AD_Event $event Work service.
 	 * @return string
 	 */
-	private function export_url( FG_Event $event ) {
+	private function export_url( AD_Event $event ) {
 		return wp_nonce_url(
 			add_query_arg(
 				array(
-					'action' => 'fg_export_registrations',
+					'action' => 'ad_export_registrations',
 					'event'  => (int) $event->id,
 				),
 				admin_url( 'admin-post.php' )
 			),
-			'fg_export_' . (int) $event->id,
-			'fg_export_nonce'
+			'ad_export_' . (int) $event->id,
+			'ad_export_nonce'
 		);
 	}
 
-	private function render_registrations( FG_Event $event, array $registrations ) {
+	private function render_registrations( AD_Event $event, array $registrations ) {
 		$count        = count( $registrations );
 		$ueber_bedarf = (int) $event->demand > 0 && $count > (int) $event->demand;
 		?>
 		<h2>
 			<?php esc_html_e( 'Angemeldete Mitglieder', 'arbeitsdienste' ); ?>
 			<a
-				class="button button-secondary fg-csv-export"
+				class="button button-secondary ad-csv-export"
 				href="<?php echo esc_url( $this->export_url( $event ) ); ?>"
 			>
 				<?php esc_html_e( 'Als CSV herunterladen', 'arbeitsdienste' ); ?>
@@ -671,7 +671,7 @@ final class FG_Admin_Events {
 							<td>
 								<?php $this->render_notify_button( $row ); ?>
 								<?php
-								FG_Admin::echo_delete_link(
+								AD_Admin::echo_delete_link(
 									'registration',
 									$row['registration']->id,
 									sprintf(
@@ -708,16 +708,16 @@ final class FG_Admin_Events {
 	 * the admin page. The nonce carries the registration, so a form that belongs
 	 * to one member cannot send a mail for another one.
 	 *
-	 * @param array{registration: FG_Event_Member, member: FG_Member} $row One row of the list.
+	 * @param array{registration: AD_Event_Member, member: AD_Member} $row One row of the list.
 	 * @return void
 	 */
 	private function render_notify_button( array $row ) {
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="fg_notify_participant">
-			<input type="hidden" name="fg_event_id" value="<?php echo esc_attr( (int) $row['registration']->event_id ); ?>">
-			<input type="hidden" name="fg_registration_id" value="<?php echo esc_attr( (int) $row['registration']->id ); ?>">
-			<?php wp_nonce_field( 'fg_notify_participant_' . (int) $row['registration']->id, 'fg_notify_nonce' ); ?>
+			<input type="hidden" name="action" value="ad_notify_participant">
+			<input type="hidden" name="ad_event_id" value="<?php echo esc_attr( (int) $row['registration']->event_id ); ?>">
+			<input type="hidden" name="ad_registration_id" value="<?php echo esc_attr( (int) $row['registration']->id ); ?>">
+			<?php wp_nonce_field( 'ad_notify_participant_' . (int) $row['registration']->id, 'ad_notify_nonce' ); ?>
 			<button type="submit" class="button">
 				<?php esc_html_e( 'Benachrichtigung senden', 'arbeitsdienste' ); ?>
 			</button>
@@ -744,21 +744,21 @@ final class FG_Admin_Events {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$event_id = $this->post_int( 'fg_event_id' );
-		check_admin_referer( 'fg_assign_participant_' . $event_id, 'fg_assign_nonce' );
+		$event_id = $this->post_int( 'ad_event_id' );
+		check_admin_referer( 'ad_assign_participant_' . $event_id, 'ad_assign_nonce' );
 
-		$search   = $this->post_text( 'fg_event_member_search' );
+		$search   = $this->post_text( 'ad_event_member_search' );
 		$event    = $event_id ? $this->repository->get_event( $event_id ) : null;
-		$member   = $this->post_int( 'fg_member_id' ) ? $this->repository->get_member( $this->post_int( 'fg_member_id' ) ) : null;
-		$notify   = '1' === $this->post_text( 'fg_notify_member' );
+		$member   = $this->post_int( 'ad_member_id' ) ? $this->repository->get_member( $this->post_int( 'ad_member_id' ) ) : null;
+		$notify   = '1' === $this->post_text( 'ad_notify_member' );
 
 		if ( ! $event || ! $member ) {
-			FG_Admin::store_notice( __( 'Arbeitsdienst oder Mitglied nicht gefunden. Es wurde niemand eingetragen.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Arbeitsdienst oder Mitglied nicht gefunden. Es wurde niemand eingetragen.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $event_id, $search );
 		}
 
 		if ( $this->repository->has_registration( $event->id, $member->id ) ) {
-			FG_Admin::store_notice(
+			AD_Admin::store_notice(
 				sprintf(
 					/* translators: 1: member number, 2: name of the member. */
 					esc_html__( 'Mitglied %1$s (%2$s) ist für diesen Arbeitsdienst schon eingetragen.', 'arbeitsdienste' ),
@@ -778,7 +778,7 @@ final class FG_Admin_Events {
 		);
 
 		if ( ! $registration['id'] ) {
-			FG_Admin::store_notice( __( 'Die Anmeldung konnte nicht gespeichert werden.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Die Anmeldung konnte nicht gespeichert werden.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $event_id, $search );
 		}
 
@@ -791,7 +791,7 @@ final class FG_Admin_Events {
 			// its own. A row in that table then means a mail and nothing else.
 			$this->repository->clear_unregister_token( $registration['id'] );
 
-			FG_Admin::store_notice(
+			AD_Admin::store_notice(
 				sprintf(
 					/* translators: 1: member number, 2: name of the member. */
 					esc_html__( 'Mitglied %1$s (%2$s) ist eingetragen. Es ist keine E-Mail verschickt worden.', 'arbeitsdienste' ),
@@ -820,8 +820,8 @@ final class FG_Admin_Events {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$registration_id = $this->post_int( 'fg_registration_id' );
-		check_admin_referer( 'fg_notify_participant_' . $registration_id, 'fg_notify_nonce' );
+		$registration_id = $this->post_int( 'ad_registration_id' );
+		check_admin_referer( 'ad_notify_participant_' . $registration_id, 'ad_notify_nonce' );
 
 		$registration = $registration_id ? $this->repository->get_registration( $registration_id ) : null;
 		$event        = $registration ? $this->repository->get_event( $registration->event_id ) : null;
@@ -830,13 +830,13 @@ final class FG_Admin_Events {
 		// The posted event id is not trusted for anything: the registration names
 		// its own duty, and a nonce for one registration must not send a mail for
 		// another one.
-		$eingetragen = $this->post_int( 'fg_event_id' );
+		$eingetragen = $this->post_int( 'ad_event_id' );
 		if ( $event && $eingetragen && (int) $eingetragen !== (int) $event->id ) {
 			$event = null;
 		}
 
 		if ( ! $registration || ! $event ) {
-			FG_Admin::store_notice( __( 'Diese Anmeldung wurde nicht gefunden. Es ist keine E-Mail verschickt worden.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Diese Anmeldung wurde nicht gefunden. Es ist keine E-Mail verschickt worden.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $event_id );
 		}
 
@@ -859,13 +859,13 @@ final class FG_Admin_Events {
 	 * token is readable only in the mail it was written for. The tokens that went
 	 * out before are not touched, so their links keep working.
 	 *
-	 * @param FG_Event $event        Work service.
+	 * @param AD_Event $event        Work service.
 	 * @param array{id: int, public_ref: string, unregister_token: string} $registration
 	 *                              What create_registration() returned, or the
 	 *                              same three values with an empty token.
 	 * @return void
 	 */
-	private function notify_one_participant( FG_Event $event, array $registration ) {
+	private function notify_one_participant( AD_Event $event, array $registration ) {
 		$token = (string) $registration['unregister_token'];
 
 		if ( '' === $token ) {
@@ -873,13 +873,13 @@ final class FG_Admin_Events {
 		}
 
 		if ( '' === $token ) {
-			FG_Admin::store_notice( __( 'Der Abmeldelink für die Mail konnte nicht erzeugt werden. Es ist keine E-Mail verschickt worden.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Der Abmeldelink für die Mail konnte nicht erzeugt werden. Es ist keine E-Mail verschickt worden.', 'arbeitsdienste' ), 'error' );
 			return;
 		}
 
 		$url = add_query_arg(
 			array(
-				'fg_duty_action' => 'view',
+				'ad_duty_action' => 'view',
 				'signup_ref'     => (string) $registration['public_ref'],
 				'intent'         => 'unregister',
 				'token'          => $token,
@@ -887,7 +887,7 @@ final class FG_Admin_Events {
 			home_url( '/' )
 		);
 
-		$mailer = new FG_Mailer( $this->repository );
+		$mailer = new AD_Mailer( $this->repository );
 
 		if ( ! $mailer->send_duty_signup( (int) $registration['id'], $url ) ) {
 			// The token went into a mail that did not arrive, and a row that
@@ -897,12 +897,12 @@ final class FG_Admin_Events {
 			// one.
 			$this->repository->drop_unregister_token( (int) $registration['id'], $token );
 
-			FG_Admin::store_notice( __( 'Die E-Mail konnte nicht verschickt werden. Die Anmeldung steht weiter in der Liste und kann später erneut versendet werden.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Die E-Mail konnte nicht verschickt werden. Die Anmeldung steht weiter in der Liste und kann später erneut versendet werden.', 'arbeitsdienste' ), 'error' );
 			return;
 		}
 
 		$this->stats->increment( 'admin_participant_notified' );
-		FG_Admin::store_notice( __( 'Die E-Mail ist verschickt worden. Der Zähler in der Teilnehmerliste ist um eins gestiegen.', 'arbeitsdienste' ) );
+		AD_Admin::store_notice( __( 'Die E-Mail ist verschickt worden. Der Zähler in der Teilnehmerliste ist um eins gestiegen.', 'arbeitsdienste' ) );
 	}
 
 	/**
@@ -919,20 +919,20 @@ final class FG_Admin_Events {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$event_id = isset( $_POST['fg_event_id'] ) && ! is_array( $_POST['fg_event_id'] )
-			? absint( wp_unslash( $_POST['fg_event_id'] ) )
+		$event_id = isset( $_POST['ad_event_id'] ) && ! is_array( $_POST['ad_event_id'] )
+			? absint( wp_unslash( $_POST['ad_event_id'] ) )
 			: 0;
 
-		check_admin_referer( 'fg_save_event_' . $event_id, 'fg_event_nonce' );
+		check_admin_referer( 'ad_save_event_' . $event_id, 'ad_event_nonce' );
 
-		$title        = isset( $_POST['fg_title'] ) ? sanitize_text_field( wp_unslash( $_POST['fg_title'] ) ) : '';
-		$raw_date     = isset( $_POST['fg_event_date'] ) ? sanitize_text_field( wp_unslash( $_POST['fg_event_date'] ) ) : '';
-		$raw_time     = isset( $_POST['fg_event_time'] ) ? sanitize_text_field( wp_unslash( $_POST['fg_event_time'] ) ) : '';
-		$active       = isset( $_POST['fg_event_active'] ) && '1' === (string) wp_unslash( $_POST['fg_event_active'] );
-		$group        = isset( $_POST['fg_group_name'] ) ? str_replace( "\n", ' ', $this->read_text( wp_unslash( $_POST['fg_group_name'] ) ) ) : '';
-		$raw_demand   = isset( $_POST['fg_demand'] ) ? sanitize_text_field( wp_unslash( $_POST['fg_demand'] ) ) : '';
-		$raw_duration = isset( $_POST['fg_duration_hours'] ) ? sanitize_text_field( wp_unslash( $_POST['fg_duration_hours'] ) ) : '';
-		$text         = isset( $_POST['fg_description'] ) ? $this->read_text( wp_unslash( $_POST['fg_description'] ) ) : '';
+		$title        = isset( $_POST['ad_title'] ) ? sanitize_text_field( wp_unslash( $_POST['ad_title'] ) ) : '';
+		$raw_date     = isset( $_POST['ad_event_date'] ) ? sanitize_text_field( wp_unslash( $_POST['ad_event_date'] ) ) : '';
+		$raw_time     = isset( $_POST['ad_event_time'] ) ? sanitize_text_field( wp_unslash( $_POST['ad_event_time'] ) ) : '';
+		$active       = isset( $_POST['ad_event_active'] ) && '1' === (string) wp_unslash( $_POST['ad_event_active'] );
+		$group        = isset( $_POST['ad_group_name'] ) ? str_replace( "\n", ' ', $this->read_text( wp_unslash( $_POST['ad_group_name'] ) ) ) : '';
+		$raw_demand   = isset( $_POST['ad_demand'] ) ? sanitize_text_field( wp_unslash( $_POST['ad_demand'] ) ) : '';
+		$raw_duration = isset( $_POST['ad_duration_hours'] ) ? sanitize_text_field( wp_unslash( $_POST['ad_duration_hours'] ) ) : '';
+		$text         = isset( $_POST['ad_description'] ) ? $this->read_text( wp_unslash( $_POST['ad_description'] ) ) : '';
 		// One line of text is enough for a place name, so the line breaks are taken
 		// out here instead of reaching the public page, where they would show up as
 		// empty rows in a table cell.
@@ -947,26 +947,26 @@ final class FG_Admin_Events {
 		// an empty string and that is carried on as one. This is the same rule the
 		// repository states for itself: what was not submitted keeps the stored
 		// value.
-		$treffpunkt      = isset( $_POST['fg_meeting_point'] ) && ! is_array( $_POST['fg_meeting_point'] ) ? str_replace( "\n", ' ', $this->read_text( wp_unslash( $_POST['fg_meeting_point'] ) ) ) : '';
-		$treffpunkt_link = isset( $_POST['fg_meeting_point_url'] ) && ! is_array( $_POST['fg_meeting_point_url'] ) ? str_replace( "\n", ' ', $this->read_text( wp_unslash( $_POST['fg_meeting_point_url'] ) ) ) : '';
+		$treffpunkt      = isset( $_POST['ad_meeting_point'] ) && ! is_array( $_POST['ad_meeting_point'] ) ? str_replace( "\n", ' ', $this->read_text( wp_unslash( $_POST['ad_meeting_point'] ) ) ) : '';
+		$treffpunkt_link = isset( $_POST['ad_meeting_point_url'] ) && ! is_array( $_POST['ad_meeting_point_url'] ) ? str_replace( "\n", ' ', $this->read_text( wp_unslash( $_POST['ad_meeting_point_url'] ) ) ) : '';
 		$getragen        = array();
 		// Written out as a map and not as a list of the two names: a list has the
 		// numbers 0 and 1 as its keys, and asking for $feld as a key then yields
 		// the number and not the field. That mistake sends nothing on, and the
 		// save reports success.
-		foreach ( array( 'fg_meeting_point' => 'meeting_point', 'fg_meeting_point_url' => 'meeting_point_url' ) as $feld => $name ) {
+		foreach ( array( 'ad_meeting_point' => 'meeting_point', 'ad_meeting_point_url' => 'meeting_point_url' ) as $feld => $name ) {
 			if ( isset( $_POST[ $feld ] ) && ! is_array( $_POST[ $feld ] ) ) {
 				$getragen[ $name ] = true;
 			}
 		}
 
 		if ( '' === $title ) {
-			FG_Admin::store_notice( __( 'Bitte einen Titel für den Arbeitsdienst eingeben.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Bitte einen Titel für den Arbeitsdienst eingeben.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $event_id );
 		}
 
-		if ( ! FG_Repository::is_valid_date( $raw_date ) ) {
-			FG_Admin::store_notice( __( 'Bitte ein gültiges Datum für den Arbeitsdienst eingeben. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
+		if ( ! AD_Repository::is_valid_date( $raw_date ) ) {
+			AD_Admin::store_notice( __( 'Bitte ein gültiges Datum für den Arbeitsdienst eingeben. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $event_id );
 		}
 
@@ -978,12 +978,12 @@ final class FG_Admin_Events {
 		// wording ("the time was not saved") described a save that no longer
 		// exists, because an unusable time now refuses the whole record.
 		if ( '' === $raw_time ) {
-			FG_Admin::store_notice( __( 'Bitte eine Startzeit eingeben. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Bitte eine Startzeit eingeben. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $event_id );
 		}
 
-		if ( ! FG_Repository::is_valid_time( $raw_time ) ) {
-			FG_Admin::store_notice( __( 'Die Startzeit ist keine gültige Uhrzeit. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
+		if ( ! AD_Repository::is_valid_time( $raw_time ) ) {
+			AD_Admin::store_notice( __( 'Die Startzeit ist keine gültige Uhrzeit. Es wurde nichts gespeichert.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( $event_id );
 		}
 
@@ -992,7 +992,7 @@ final class FG_Admin_Events {
 		// field is named and the save is refused, so what the club typed is
 		// either stored whole or not at all.
 		foreach ( $this->text_fields_over_limit( $group, $text, $treffpunkt, $treffpunkt_link ) as $too_long ) {
-			FG_Admin::store_notice(
+			AD_Admin::store_notice(
 				sprintf(
 					/* translators: 1: field label, 2: number of characters allowed. */
 					__( '%1$s ist zu lang, es sind höchstens %2$s Zeichen erlaubt. Es wurde nichts gespeichert.', 'arbeitsdienste' ),
@@ -1009,7 +1009,7 @@ final class FG_Admin_Events {
 		// refusal is one line for the whole record, and an editor who was told
 		// "the duty could not be saved" would look at the date.
 		if ( '' !== $treffpunkt_link && ! preg_match( '~^(https?://|mailto:|tel:|/|#)~i', $treffpunkt_link ) ) {
-			FG_Admin::store_notice(
+			AD_Admin::store_notice(
 				sprintf(
 					/* translators: %s: field label. */
 					__( '%s ist keine Webadresse. Sie muss mit https:// oder http:// beginnen. Es wurde nichts gespeichert.', 'arbeitsdienste' ),
@@ -1044,21 +1044,21 @@ final class FG_Admin_Events {
 
 		if ( $event_id ) {
 			if ( ! $this->repository->update_event( $event_id, $fields ) ) {
-				FG_Admin::store_notice( __( 'Der Arbeitsdienst konnte nicht gespeichert werden.', 'arbeitsdienste' ), 'error' );
+				AD_Admin::store_notice( __( 'Der Arbeitsdienst konnte nicht gespeichert werden.', 'arbeitsdienste' ), 'error' );
 				$this->redirect_back( $event_id );
 			}
 
-			FG_Admin::store_notice( __( 'Der Arbeitsdienst wurde gespeichert.', 'arbeitsdienste' ) );
+			AD_Admin::store_notice( __( 'Der Arbeitsdienst wurde gespeichert.', 'arbeitsdienste' ) );
 			$this->redirect_back( $event_id );
 		}
 
 		$new_id = $this->repository->insert_event( $fields );
 		if ( ! $new_id ) {
-			FG_Admin::store_notice( __( 'Der Arbeitsdienst konnte nicht angelegt werden.', 'arbeitsdienste' ), 'error' );
+			AD_Admin::store_notice( __( 'Der Arbeitsdienst konnte nicht angelegt werden.', 'arbeitsdienste' ), 'error' );
 			$this->redirect_back( 0 );
 		}
 
-		FG_Admin::store_notice( __( 'Der Arbeitsdienst wurde angelegt.', 'arbeitsdienste' ) );
+		AD_Admin::store_notice( __( 'Der Arbeitsdienst wurde angelegt.', 'arbeitsdienste' ) );
 		$this->redirect_back( $new_id );
 	}
 
@@ -1076,12 +1076,12 @@ final class FG_Admin_Events {
 			array(
 				'label' => __( 'Gruppe', 'arbeitsdienste' ),
 				'wert'  => $group,
-				'limit' => FG_Schema::GROUP_MAX,
+				'limit' => AD_Schema::GROUP_MAX,
 			),
 			array(
 				'label' => __( 'Beschreibung', 'arbeitsdienste' ),
 				'wert'  => $text,
-				'limit' => FG_Schema::DESCRIPTION_MAX,
+				'limit' => AD_Schema::DESCRIPTION_MAX,
 			),
 			// The two values are read out of the parameters, not out of the names
 			// the calling method uses: those are undefined here, and PHP says so
@@ -1091,12 +1091,12 @@ final class FG_Admin_Events {
 			array(
 				'label' => __( 'Treffpunkt', 'arbeitsdienste' ),
 				'wert'  => $point,
-				'limit' => FG_Schema::MEETING_POINT_MAX,
+				'limit' => AD_Schema::MEETING_POINT_MAX,
 			),
 			array(
 				'label' => __( 'Link zum Treffpunkt', 'arbeitsdienste' ),
 				'wert'  => $link,
-				'limit' => FG_Schema::MEETING_POINT_URL_MAX,
+				'limit' => AD_Schema::MEETING_POINT_URL_MAX,
 			),
 		);
 
@@ -1132,13 +1132,13 @@ final class FG_Admin_Events {
 			return 0;
 		}
 
-		if ( ! preg_match( '/^[0-9]+$/', $wert ) || (int) $wert > FG_Schema::COUNT_MAX ) {
-			FG_Admin::store_notice(
+		if ( ! preg_match( '/^[0-9]+$/', $wert ) || (int) $wert > AD_Schema::COUNT_MAX ) {
+			AD_Admin::store_notice(
 				sprintf(
 					/* translators: 1: field label, 2: largest accepted number. */
 					__( '%1$s muss eine ganze Zahl ohne Vorzeichen bis %2$s sein. Es wurde nichts gespeichert.', 'arbeitsdienste' ),
 					$label,
-					FG_Schema::COUNT_MAX
+					AD_Schema::COUNT_MAX
 				),
 				'error'
 			);
@@ -1207,7 +1207,7 @@ final class FG_Admin_Events {
 		// is gone after the one click that used it, and an editor who entered ten
 		// members would have to type the same term ten times.
 		if ( '' !== $search ) {
-			$args['fg_event_member_search'] = $search;
+			$args['ad_event_member_search'] = $search;
 		}
 
 		$url = $event_id
@@ -1254,7 +1254,7 @@ final class FG_Admin_Events {
 	 */
 	private function list_url( array $args = array() ) {
 		return add_query_arg(
-			array_merge( array( 'page' => FG_EVENTS_PAGE_SLUG ), $args ),
+			array_merge( array( 'page' => AD_EVENTS_PAGE_SLUG ), $args ),
 			admin_url( 'admin.php' )
 		);
 	}
@@ -1268,7 +1268,7 @@ final class FG_Admin_Events {
 	private function edit_url( $event_id ) {
 		return add_query_arg(
 			array(
-				'page'  => FG_EVENTS_PAGE_SLUG,
+				'page'  => AD_EVENTS_PAGE_SLUG,
 				'event' => (int) $event_id,
 			),
 			admin_url( 'admin.php' )
@@ -1283,7 +1283,7 @@ final class FG_Admin_Events {
 	 * @return void
 	 */
 	private function render_pagination( $total, $page ) {
-		$pages = (int) ceil( $total / FG_Admin::PER_PAGE );
+		$pages = (int) ceil( $total / AD_Admin::PER_PAGE );
 		if ( $pages < 2 ) {
 			return;
 		}

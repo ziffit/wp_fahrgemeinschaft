@@ -7,7 +7,7 @@
 define( 'WP_USE_THEMES', false );
 require '/var/www/html/wp-load.php';
 
-$repo = new FG_Repository();
+$repo = new AD_Repository();
 foreach ( $repo->get_all_events() as $event ) {
 	$repo->delete_event( $event->id );
 }
@@ -21,8 +21,8 @@ foreach ( $repo->get_members_page() as $member ) {
 	$repo->delete_member( $member->id );
 }
 
-delete_option( FG_STATS_OPTION );
-delete_option( FG_CLEANUP_OPTION );
+delete_option( AD_STATS_OPTION );
+delete_option( AD_CLEANUP_OPTION );
 
 // The first page, and it is looked up before it is made, for the same reason and
 // in the same shape as the second one below. Every run of before inserted a new
@@ -218,7 +218,7 @@ if ( ! $voller_drin['id'] ) {
 // This duty has NO START TIME, and that is deliberate: Since 1.25.7 the form asks
 // for one and the server refuses a save without it, so a duty like this one can
 // only come from before that version. It stands here on purpose, because the
-// rule in FG_Repository::is_event_active() that keeps such a duty open until the
+// rule in AD_Repository::is_event_active() that keeps such a duty open until the
 // end of its date is exactly the rule that would be missing if every duty in the
 // fixture carried a time — and a rule that nothing exercises is a rule that is
 // one version away from being deleted as dead code.
@@ -250,7 +250,7 @@ $ohne_bedarf_id = $repo->insert_event(
 $erste_id = $repo->create_ride(
 	array(
 		'event_id'  => $event_id,
-		'mode'      => FG_RIDE_MODE_OFFER,
+		'mode'      => AD_RIDE_MODE_OFFER,
 		'origin'    => 'Innenstadt',
 		'member_id' => $mitglied_ids['00042'],
 	)
@@ -260,7 +260,7 @@ $erste_token = 'httpdeletetoken00000000000000000000000A';
 $repo->update_ride(
 	$erste_id,
 	array(
-		'delete_hash'    => FG_Security::hash_token( $erste_token ),
+		'delete_hash'    => AD_Security::hash_token( $erste_token ),
 		'delete_expires' => time() + 30 * DAY_IN_SECONDS,
 	)
 );
@@ -271,7 +271,7 @@ $repo->update_ride(
 $zweite = $repo->create_ride(
 	array(
 		'event_id'  => $event_id,
-		'mode'      => FG_RIDE_MODE_SEARCH,
+		'mode'      => AD_RIDE_MODE_SEARCH,
 		'origin'    => 'Suedstadt',
 		'member_id' => $mitglied_ids['00043'],
 	)
@@ -281,7 +281,7 @@ $zweite_token = 'httpdeletetoken00000000000000000000000C';
 $repo->update_ride(
 	$published_id,
 	array(
-		'delete_hash'    => FG_Security::hash_token( $zweite_token ),
+		'delete_hash'    => AD_Security::hash_token( $zweite_token ),
 		'delete_expires' => time() + 30 * DAY_IN_SECONDS,
 	)
 );

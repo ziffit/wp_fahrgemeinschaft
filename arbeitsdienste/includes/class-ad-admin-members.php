@@ -27,25 +27,25 @@ defined( 'ABSPATH' ) || exit;
  * registered stays, and so does every ride: a ride is its own entry with its own
  * contact address and was never owned by the member record.
  */
-final class FG_Admin_Members {
+final class AD_Admin_Members {
 	/**
 	 * Repository.
 	 *
-	 * @var FG_Repository
+	 * @var AD_Repository
 	 */
 	private $repository;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FG_Repository $repository Repository.
+	 * @param AD_Repository $repository Repository.
 	 */
-	public function __construct( FG_Repository $repository ) {
+	public function __construct( AD_Repository $repository ) {
 		$this->repository = $repository;
 
-		add_action( 'admin_post_fg_save_member', array( $this, 'save' ) );
-		add_action( 'admin_post_fg_import_members', array( $this, 'import' ) );
-		add_action( 'admin_post_fg_prune_members', array( $this, 'prune' ) );
+		add_action( 'admin_post_ad_save_member', array( $this, 'save' ) );
+		add_action( 'admin_post_ad_import_members', array( $this, 'import' ) );
+		add_action( 'admin_post_ad_prune_members', array( $this, 'prune' ) );
 	}
 
 	/**
@@ -62,7 +62,7 @@ final class FG_Admin_Members {
 		// would take. It is a link and not a form because nothing is changed by
 		// following it, and a link that a browser or a proxy fetches by itself
 		// must never delete anything.
-		if ( isset( $_GET['fg_prune'] ) && 'ask' === FG_Admin::query_key( 'fg_prune' ) ) {
+		if ( isset( $_GET['ad_prune'] ) && 'ask' === AD_Admin::query_key( 'ad_prune' ) ) {
 			$this->render_prune();
 			return;
 		}
@@ -70,11 +70,11 @@ final class FG_Admin_Members {
 		// `member` in the query means a form is wanted: an ID opens that record,
 		// the explicit 0 opens the empty form for a new one.
 		if ( isset( $_GET['member'] ) && ! is_array( $_GET['member'] ) ) {
-			$requested = FG_Admin::query_int( 'member' );
+			$requested = AD_Admin::query_int( 'member' );
 			$member    = $requested ? $this->repository->get_member( $requested ) : null;
 
 			if ( $requested && ! $member ) {
-				FG_Admin::store_notice( __( 'Dieses Mitglied wurde nicht gefunden.', 'arbeitsdienste' ), 'error' );
+				AD_Admin::store_notice( __( 'Dieses Mitglied wurde nicht gefunden.', 'arbeitsdienste' ), 'error' );
 			}
 
 			$this->render_form( $member );
@@ -90,17 +90,17 @@ final class FG_Admin_Members {
 	 * @return void
 	 */
 	private function render_list() {
-		$search = isset( $_GET['fg_member_search'] ) && ! is_array( $_GET['fg_member_search'] )
-			? sanitize_text_field( wp_unslash( $_GET['fg_member_search'] ) )
+		$search = isset( $_GET['ad_member_search'] ) && ! is_array( $_GET['ad_member_search'] )
+			? sanitize_text_field( wp_unslash( $_GET['ad_member_search'] ) )
 			: '';
 
 		$total   = $this->repository->count_members( $search );
-		$page    = max( 1, FG_Admin::query_int( 'paged' ) );
-		$members = $this->repository->get_members_page( $search, ( $page - 1 ) * FG_Admin::PER_PAGE, FG_Admin::PER_PAGE );
+		$page    = max( 1, AD_Admin::query_int( 'paged' ) );
+		$members = $this->repository->get_members_page( $search, ( $page - 1 ) * AD_Admin::PER_PAGE, AD_Admin::PER_PAGE );
 		$counts  = $this->repository->get_registration_counts_for_members( $members );
 		$new_url = add_query_arg(
 			array(
-				'page'   => FG_MEMBERS_PAGE_SLUG,
+				'page'   => AD_MEMBERS_PAGE_SLUG,
 				'member' => 0,
 			),
 			admin_url( 'admin.php' )
@@ -114,9 +114,9 @@ final class FG_Admin_Members {
 			<p><?php esc_html_e( 'Diese Liste ist die Grundlage der Anmeldung zu Arbeitsdiensten. Sie wird am besten aus dem Export der Mitgliederverwaltung eingelesen; einzelne Mitglieder können auch von Hand angelegt werden.', 'arbeitsdienste' ); ?></p>
 
 			<form method="get">
-				<input type="hidden" name="page" value="<?php echo esc_attr( FG_MEMBERS_PAGE_SLUG ); ?>">
-				<label class="screen-reader-text" for="fg-member-search"><?php esc_html_e( 'Mitglieder suchen', 'arbeitsdienste' ); ?></label>
-				<input type="search" name="fg_member_search" id="fg-member-search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Nummer, Name oder E-Mail', 'arbeitsdienste' ); ?>">
+				<input type="hidden" name="page" value="<?php echo esc_attr( AD_MEMBERS_PAGE_SLUG ); ?>">
+				<label class="screen-reader-text" for="ad-member-search"><?php esc_html_e( 'Mitglieder suchen', 'arbeitsdienste' ); ?></label>
+				<input type="search" name="ad_member_search" id="ad-member-search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Nummer, Name oder E-Mail', 'arbeitsdienste' ); ?>">
 				<?php submit_button( __( 'Suchen', 'arbeitsdienste' ), 'secondary', '', false ); ?>
 			</form>
 
@@ -167,10 +167,10 @@ final class FG_Admin_Members {
 	 * file of the club said nothing about this member. The stroke makes that
 	 * visible without a word, and it does not look like a missing value.
 	 *
-	 * @param FG_Member $member Member.
+	 * @param AD_Member $member Member.
 	 * @return void
 	 */
-	private function echo_work_group( FG_Member $member ) {
+	private function echo_work_group( AD_Member $member ) {
 		echo '' === $member->work_group
 			? '<span aria-hidden="true">—</span>'
 			: esc_html( $member->work_group );
@@ -179,11 +179,11 @@ final class FG_Admin_Members {
 	/**
 	 * Render the create and edit form of one member.
 	 *
-	 * @param FG_Member|null $member Member to edit, or null to create one.
+	 * @param AD_Member|null $member Member to edit, or null to create one.
 	 * @return void
 	 */
 	private function render_form( $member = null ) {
-		$is_new      = ! $member instanceof FG_Member;
+		$is_new      = ! $member instanceof AD_Member;
 		$member_no   = $is_new ? '' : $member->member_no;
 		$email       = $is_new ? '' : $member->email;
 		$first_name  = $is_new ? '' : $member->first_name;
@@ -198,42 +198,42 @@ final class FG_Admin_Members {
 				: esc_html__( 'Mitglied bearbeiten', 'arbeitsdienste' ); ?></h1>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="fg_save_member">
-				<input type="hidden" name="fg_member_id" value="<?php echo esc_attr( $member_id ); ?>">
-				<?php wp_nonce_field( 'fg_save_member_' . $member_id, 'fg_member_nonce' ); ?>
+				<input type="hidden" name="action" value="ad_save_member">
+				<input type="hidden" name="ad_member_id" value="<?php echo esc_attr( $member_id ); ?>">
+				<?php wp_nonce_field( 'ad_save_member_' . $member_id, 'ad_member_nonce' ); ?>
 
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="fg-member-no"><?php esc_html_e( 'Mitgliedsnummer', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-member-no"><?php esc_html_e( 'Mitgliedsnummer', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="text" id="fg-member-no" name="fg_member_no" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_NO_MAX ); ?>" value="<?php echo esc_attr( $member_no ); ?>" required>
+							<input type="text" id="ad-member-no" name="ad_member_no" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_NO_MAX ); ?>" value="<?php echo esc_attr( $member_no ); ?>" required>
 							<span class="description"><?php esc_html_e( 'Das ist der Schlüssel des Mitglieds. Er wird als Text gespeichert, damit eine führende Null erhalten bleibt.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-member-email"><?php esc_html_e( 'E-Mail-Adresse', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-member-email"><?php esc_html_e( 'E-Mail-Adresse', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="email" id="fg-member-email" name="fg_member_email" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_EMAIL_MAX ); ?>" value="<?php echo esc_attr( $email ); ?>" required>
+							<input type="email" id="ad-member-email" name="ad_member_email" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_EMAIL_MAX ); ?>" value="<?php echo esc_attr( $email ); ?>" required>
 							<span class="description"><?php esc_html_e( 'Schlüssel ist die Mitgliedsnummer; eine E-Mail-Adresse darf bei mehreren Mitgliedern stehen, etwa bei einem Ehepaar mit einem gemeinsamen Postfach. Die Adresse wird nicht öffentlich angezeigt.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-member-first"><?php esc_html_e( 'Vorname', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-member-first"><?php esc_html_e( 'Vorname', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="text" id="fg-member-first" name="fg_first_name" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_NAME_MAX ); ?>" value="<?php echo esc_attr( $first_name ); ?>" required>
+							<input type="text" id="ad-member-first" name="ad_first_name" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_NAME_MAX ); ?>" value="<?php echo esc_attr( $first_name ); ?>" required>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fg-member-last"><?php esc_html_e( 'Nachname', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-member-last"><?php esc_html_e( 'Nachname', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="text" id="fg-member-last" name="fg_last_name" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_NAME_MAX ); ?>" value="<?php echo esc_attr( $last_name ); ?>" required>
+							<input type="text" id="ad-member-last" name="ad_last_name" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_NAME_MAX ); ?>" value="<?php echo esc_attr( $last_name ); ?>" required>
 						</td>
 					</tr>
 
 					<tr>
-						<th scope="row"><label for="fg-member-group"><?php esc_html_e( 'Arbeitsgruppe', 'arbeitsdienste' ); ?></label></th>
+						<th scope="row"><label for="ad-member-group"><?php esc_html_e( 'Arbeitsgruppe', 'arbeitsdienste' ); ?></label></th>
 						<td>
-							<input type="text" id="fg-member-group" name="fg_work_group" class="regular-text" maxlength="<?php echo esc_attr( FG_Schema::MEMBER_WORK_GROUP_MAX ); ?>" value="<?php echo esc_attr( $work_group ); ?>">
+							<input type="text" id="ad-member-group" name="ad_work_group" class="regular-text" maxlength="<?php echo esc_attr( AD_Schema::MEMBER_WORK_GROUP_MAX ); ?>" value="<?php echo esc_attr( $work_group ); ?>">
 							<span class="description"><?php esc_html_e( 'Freiwillig. Das ist die stehende Gruppe oder der Arbeitskreis, in dem das Mitglied arbeitet — nicht die Gruppe eines Arbeitsdienstes, die dieser selbst trägt. Der Import kann das Feld aus der Mitgliederliste des Vereins übernehmen.', 'arbeitsdienste' ); ?></span>
 						</td>
 					</tr>
@@ -263,7 +263,7 @@ final class FG_Admin_Members {
 				</p>
 				<p>
 					<?php
-					FG_Admin::echo_delete_link(
+					AD_Admin::echo_delete_link(
 						'member',
 						$member->id,
 						__( 'Dieses Mitglied endgültig löschen?', 'arbeitsdienste' )
@@ -285,24 +285,24 @@ final class FG_Admin_Members {
 	 * @return void
 	 */
 	private function render_import() {
-		$report = get_transient( 'fg_import_report_' . get_current_user_id() );
+		$report = get_transient( 'ad_import_report_' . get_current_user_id() );
 		if ( is_array( $report ) ) {
-			delete_transient( 'fg_import_report_' . get_current_user_id() );
+			delete_transient( 'ad_import_report_' . get_current_user_id() );
 		}
 		?>
 		<h2><?php esc_html_e( 'Mitglieder importieren', 'arbeitsdienste' ); ?></h2>
 		<?php if ( is_array( $report ) ) : ?>
 			<?php // Der Bericht steht in einem eigenen Rahmen. Er nennt Mitglieder, und auf derselben Seite steht die Liste aller Mitglieder: Ohne diesen Rahmen ist nicht unterscheidbar, ob eine Nummer aus dem Bericht oder aus der Liste gelesen wurde. ?>
-			<div class="fg-import-report">
+			<div class="ad-import-report">
 				<?php $this->render_report( $report ); ?>
 			</div>
 		<?php endif; ?>
 		<p><?php esc_html_e( 'Erwartet wird eine CSV-Datei mit einer Kopfzeile und den Spalten für Mitgliedsnummer, E-Mail-Adresse, Vorname und Nachname. Weitere Spalten werden ignoriert. Trennzeichen sind Semikolon und Komma.', 'arbeitsdienste' ); ?></p>
 		<?php $this->render_import_columns(); ?>
 		<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="fg_import_members">
-			<?php wp_nonce_field( 'fg_import_members', 'fg_import_nonce' ); ?>
-			<input type="file" name="fg_member_file" accept=".csv,text/csv,text/plain" required>
+			<input type="hidden" name="action" value="ad_import_members">
+			<?php wp_nonce_field( 'ad_import_members', 'ad_import_nonce' ); ?>
+			<input type="file" name="ad_member_file" accept=".csv,text/csv,text/plain" required>
 			<?php submit_button( __( 'Import starten', 'arbeitsdienste' ), 'secondary' ); ?>
 		</form>
 		<?php
@@ -311,7 +311,7 @@ final class FG_Admin_Members {
 	/**
 	 * Render the header names the import accepts, next to the file field.
 	 *
-	 * The names come out of FG_Member_Import::accepted_columns(), which is the
+	 * The names come out of AD_Member_Import::accepted_columns(), which is the
 	 * very list the import reads. A list written out here would be a second
 	 * truth, and a second truth is the one that ages: a club would try a name it
 	 * was shown on this page and be refused for a reason the page had already
@@ -332,9 +332,9 @@ final class FG_Admin_Members {
 	 * @return void
 	 */
 	private function render_import_columns() {
-		$spalten = FG_Member_Import::accepted_columns();
+		$spalten = AD_Member_Import::accepted_columns();
 		?>
-		<details class="fg-import-columns">
+		<details class="ad-import-columns">
 			<summary><?php esc_html_e( 'Wie die Spalten heißen dürfen', 'arbeitsdienste' ); ?></summary>
 			<p><?php esc_html_e( 'Die Spalten dürfen in beliebiger Reihenfolge stehen. Die Kopfzeile muss genau einer der unten genannten Namen sein: Ein zusätzliches Wort in derselben Zelle, das Wort Pflicht etwa, macht sie zu einem unbekannten Namen. Groß- und Kleinschreibung spielt keine Rolle, Leerzeichen am Ende einer Zelle werden entfernt.', 'arbeitsdienste' ); ?></p>
 			<p><?php esc_html_e( 'Die Arbeitsgruppe ist freiwillig: Eine Datei ohne diese Spalte wird gelesen, und die gespeicherten Arbeitsgruppen bleiben, wie sie sind. Steht die Spalte darin, gilt die Datei — auch wenn eine Zelle leer ist, denn das ist eine Aussage des Vereins und keine fehlende Angabe.', 'arbeitsdienste' ); ?></p>
@@ -362,7 +362,7 @@ final class FG_Admin_Members {
 								// of the columns.
 								echo esc_html( $feld );
 
-								if ( in_array( FG_Member_Import::field_name_of( $feld ), FG_Member_Import::optional_columns(), true ) ) {
+								if ( in_array( AD_Member_Import::field_name_of( $feld ), AD_Member_Import::optional_columns(), true ) ) {
 									echo ' <span class="description">(' . esc_html__( 'freiwillig', 'arbeitsdienste' ) . ')</span>';
 								}
 								?>
@@ -380,7 +380,7 @@ final class FG_Admin_Members {
 	/**
 	 * Render the report of one import run.
 	 *
-	 * @param array $report Report as returned by FG_Member_Import::apply().
+	 * @param array $report Report as returned by AD_Member_Import::apply().
 	 * @return void
 	 */
 	private function render_report( array $report ) {
@@ -388,7 +388,7 @@ final class FG_Admin_Members {
 
 		usort(
 			$missing,
-			static function ( FG_Member $a, FG_Member $b ) {
+			static function ( AD_Member $a, AD_Member $b ) {
 				// Compared as text, not as numbers. A club number may be "2" and
 				// "10", and a list that puts "10" before "2" is a list nobody
 				// reads.
@@ -497,7 +497,7 @@ final class FG_Admin_Members {
 
 			<?php if ( $ohne ) : ?>
 				<?php // Wie der Importbericht steht die Liste in einem eigenen Rahmen: darüber steht die Liste aller Mitglieder, und eine Nummer, die von hier gelesen wird, muss sich von einer Nummer aus jener Liste unterscheiden lassen. ?>
-				<div class="fg-prune-report">
+				<div class="ad-prune-report">
 					<p>
 						<?php
 						printf(
@@ -528,8 +528,8 @@ final class FG_Admin_Members {
 				</div>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="fg_prune_members">
-					<?php wp_nonce_field( 'fg_prune_members', 'fg_prune_nonce' ); ?>
+					<input type="hidden" name="action" value="ad_prune_members">
+					<?php wp_nonce_field( 'ad_prune_members', 'ad_prune_nonce' ); ?>
 					<?php
 					submit_button(
 						sprintf(
@@ -564,12 +564,12 @@ final class FG_Admin_Members {
 	 */
 	private function render_prune_counts( $ohne, $mit ) {
 		?>
-		<div class="fg-prune-zahlen">
+		<div class="ad-prune-zahlen">
 			<p>
 				<?php
 				printf(
 					/* translators: 1: number of members without a work service, 2: that number in words. */
-					'<span class="fg-prune-ohne">%1$s</span> %2$s',
+					'<span class="ad-prune-ohne">%1$s</span> %2$s',
 					esc_html( (string) (int) $ohne ),
 					esc_html( _n( 'Mitglied ist für keinen Arbeitsdienst angemeldet.', 'Mitglieder sind für keinen Arbeitsdienst angemeldet.', (int) $ohne ) )
 				);
@@ -579,7 +579,7 @@ final class FG_Admin_Members {
 				<?php
 				printf(
 					/* translators: 1: number of registered members, 2: that number in words. */
-					'<span class="fg-prune-mit">%1$s</span> %2$s',
+					'<span class="ad-prune-mit">%1$s</span> %2$s',
 					esc_html( (string) (int) $mit ),
 					esc_html( _n( 'Mitglied ist für mindestens einen Arbeitsdienst angemeldet und bleibt erhalten.', 'Mitglieder sind für mindestens einen Arbeitsdienst angemeldet und bleiben erhalten.', (int) $mit ) )
 				);
@@ -603,12 +603,12 @@ final class FG_Admin_Members {
 			wp_die( esc_html__( 'Du hast keine Berechtigung, Eintragungen zu löschen.', 'arbeitsdienste' ) );
 		}
 
-		check_admin_referer( 'fg_prune_members', 'fg_prune_nonce' );
+		check_admin_referer( 'ad_prune_members', 'ad_prune_nonce' );
 
 		$deleted = (int) $this->repository->delete_members_without_registration();
 		$kept    = (int) $this->repository->count_members();
 
-		FG_Admin::store_notice(
+		AD_Admin::store_notice(
 			sprintf(
 				/* translators: 1: number of deleted members, 2: number of members that stayed. */
 				esc_html( _n( '%1$d Mitglied gelöscht, %2$d Mitglieder bleiben angemeldt.', '%1$d Mitglieder gelöscht, %2$d Mitglieder bleiben angemeldt.', $deleted ) ),
@@ -634,9 +634,9 @@ final class FG_Admin_Members {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		check_admin_referer( 'fg_import_members', 'fg_import_nonce' );
+		check_admin_referer( 'ad_import_members', 'ad_import_nonce' );
 
-		$importer = new FG_Member_Import( $this->repository );
+		$importer = new AD_Member_Import( $this->repository );
 		$raw      = $this->read_upload();
 
 		if ( false === $raw ) {
@@ -645,21 +645,21 @@ final class FG_Admin_Members {
 
 		$parsed = $importer->parse( $raw );
 		if ( ! $parsed['ok'] ) {
-			FG_Admin::store_notice( FG_Member_Import::error_message( $parsed['error'] ), 'error' );
+			AD_Admin::store_notice( AD_Member_Import::error_message( $parsed['error'] ), 'error' );
 			$this->redirect_back();
 		}
 
 		$report = $importer->apply( $parsed['rows'] );
 		if ( ! $report['ok'] ) {
-			FG_Admin::store_notice( FG_Member_Import::error_message( $report['error'] ), 'error' );
+			AD_Admin::store_notice( AD_Member_Import::error_message( $report['error'] ), 'error' );
 			$this->redirect_back();
 		}
 
 		// The report names members and stays out of the URL, so it goes into a
 		// transient that the next page view reads and clears.
-		set_transient( 'fg_import_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
+		set_transient( 'ad_import_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
 
-		FG_Admin::store_notice( __( 'Der Import wurde verarbeitet.', 'arbeitsdienste' ) );
+		AD_Admin::store_notice( __( 'Der Import wurde verarbeitet.', 'arbeitsdienste' ) );
 		$this->redirect_back();
 	}
 
@@ -675,13 +675,13 @@ final class FG_Admin_Members {
 	 * @return string|false File contents, or false when the upload failed.
 	 */
 	private function read_upload() {
-		if ( ! isset( $_FILES['fg_member_file'] ) || ! is_array( $_FILES['fg_member_file'] ) ) {
-			FG_Admin::store_notice( $this->upload_error( __( 'Es wurde keine Datei gewählt', 'arbeitsdienste' ) ), 'error' );
+		if ( ! isset( $_FILES['ad_member_file'] ) || ! is_array( $_FILES['ad_member_file'] ) ) {
+			AD_Admin::store_notice( $this->upload_error( __( 'Es wurde keine Datei gewählt', 'arbeitsdienste' ) ), 'error' );
 
 			return false;
 		}
 
-		$upload = $_FILES['fg_member_file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- read through the checks below.
+		$upload = $_FILES['ad_member_file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- read through the checks below.
 
 		$error = isset( $upload['error'] ) ? (int) $upload['error'] : UPLOAD_ERR_NO_FILE;
 		if ( UPLOAD_ERR_OK !== $error ) {
@@ -689,21 +689,21 @@ final class FG_Admin_Members {
 				? __( 'die Datei ist zu groß für den Server', 'arbeitsdienste' )
 				: __( 'die Datei wurde nicht vollständig übertragen', 'arbeitsdienste' );
 
-			FG_Admin::store_notice( $this->upload_error( $hinweis ), 'error' );
+			AD_Admin::store_notice( $this->upload_error( $hinweis ), 'error' );
 
 			return false;
 		}
 
 		$name = isset( $upload['name'] ) ? (string) $upload['name'] : '';
 		if ( '' !== $name && ! preg_match( '/\.(csv|txt|tsv)$/i', $name ) ) {
-			FG_Admin::store_notice( $this->upload_error( __( 'die Datei ist keine CSV-Datei', 'arbeitsdienste' ) ), 'error' );
+			AD_Admin::store_notice( $this->upload_error( __( 'die Datei ist keine CSV-Datei', 'arbeitsdienste' ) ), 'error' );
 
 			return false;
 		}
 
 		$tmp = isset( $upload['tmp_name'] ) ? (string) $upload['tmp_name'] : '';
 		if ( '' === $tmp || ! is_readable( $tmp ) ) {
-			FG_Admin::store_notice( $this->upload_error( __( 'die Datei ist nicht lesbar', 'arbeitsdienste' ) ), 'error' );
+			AD_Admin::store_notice( $this->upload_error( __( 'die Datei ist nicht lesbar', 'arbeitsdienste' ) ), 'error' );
 
 			return false;
 		}
@@ -720,9 +720,9 @@ final class FG_Admin_Members {
 	 * @return string
 	 */
 	private function upload_error( $hinweis ) {
-		return FG_Member_Import::error_message(
+		return AD_Member_Import::error_message(
 			array(
-				'code'    => FG_Member_Import::ERROR_EMPTY,
+				'code'    => AD_Member_Import::ERROR_EMPTY,
 				'hinweis' => $hinweis,
 			)
 		);
@@ -738,22 +738,22 @@ final class FG_Admin_Members {
 			wp_die( esc_html__( 'Du hast keine Berechtigung für diesen Bereich.', 'arbeitsdienste' ) );
 		}
 
-		$member_id = isset( $_POST['fg_member_id'] ) && ! is_array( $_POST['fg_member_id'] )
-			? absint( wp_unslash( $_POST['fg_member_id'] ) )
+		$member_id = isset( $_POST['ad_member_id'] ) && ! is_array( $_POST['ad_member_id'] )
+			? absint( wp_unslash( $_POST['ad_member_id'] ) )
 			: 0;
 
-		check_admin_referer( 'fg_save_member_' . $member_id, 'fg_member_nonce' );
+		check_admin_referer( 'ad_save_member_' . $member_id, 'ad_member_nonce' );
 
 		$fields = array(
-			'member_no'  => isset( $_POST['fg_member_no'] ) ? wp_unslash( $_POST['fg_member_no'] ) : '',
-			'email'      => isset( $_POST['fg_member_email'] ) ? wp_unslash( $_POST['fg_member_email'] ) : '',
-			'first_name' => isset( $_POST['fg_first_name'] ) ? wp_unslash( $_POST['fg_first_name'] ) : '',
-			'last_name'  => isset( $_POST['fg_last_name'] ) ? wp_unslash( $_POST['fg_last_name'] ) : '',
+			'member_no'  => isset( $_POST['ad_member_no'] ) ? wp_unslash( $_POST['ad_member_no'] ) : '',
+			'email'      => isset( $_POST['ad_member_email'] ) ? wp_unslash( $_POST['ad_member_email'] ) : '',
+			'first_name' => isset( $_POST['ad_first_name'] ) ? wp_unslash( $_POST['ad_first_name'] ) : '',
+			'last_name'  => isset( $_POST['ad_last_name'] ) ? wp_unslash( $_POST['ad_last_name'] ) : '',
 			// Always there, also when the field was not posted: this form writes
 			// the whole member, and a value that is not in the post was emptied by
 			// the person who saved. The import is the other way round — there a
 			// column that is not in the file means that nobody said anything.
-			'work_group' => isset( $_POST['fg_work_group'] ) ? wp_unslash( $_POST['fg_work_group'] ) : '',
+			'work_group' => isset( $_POST['ad_work_group'] ) ? wp_unslash( $_POST['ad_work_group'] ) : '',
 		);
 
 		foreach ( $fields as $key => $value ) {
@@ -781,7 +781,7 @@ final class FG_Admin_Members {
 				$this->refuse( $member_id, __( 'Das Mitglied konnte nicht gespeichert werden.', 'arbeitsdienste' ) );
 			}
 
-			FG_Admin::store_notice( __( 'Das Mitglied wurde gespeichert.', 'arbeitsdienste' ) );
+			AD_Admin::store_notice( __( 'Das Mitglied wurde gespeichert.', 'arbeitsdienste' ) );
 			$this->shared_address_notice( $fields['email'], $member_id );
 			$this->redirect_back( $member_id );
 		}
@@ -796,7 +796,7 @@ final class FG_Admin_Members {
 			$this->refuse( 0, $this->invalid_reason( $fields ) );
 		}
 
-		FG_Admin::store_notice( __( 'Das Mitglied wurde angelegt.', 'arbeitsdienste' ) );
+		AD_Admin::store_notice( __( 'Das Mitglied wurde angelegt.', 'arbeitsdienste' ) );
 		$this->shared_address_notice( $fields['email'], $new_id );
 		$this->redirect_back( $new_id );
 	}
@@ -867,7 +867,7 @@ final class FG_Admin_Members {
 			);
 		}
 
-		FG_Admin::store_notice(
+		AD_Admin::store_notice(
 			sprintf(
 				/* translators: 1: number of members, 2: the members with their numbers and names. */
 				_n(
@@ -905,7 +905,7 @@ final class FG_Admin_Members {
 		}
 
 		$too_long = 0;
-		foreach ( array( 'member_no' => FG_Schema::MEMBER_NO_MAX, 'first_name' => FG_Schema::MEMBER_NAME_MAX, 'last_name' => FG_Schema::MEMBER_NAME_MAX ) as $field => $limit ) {
+		foreach ( array( 'member_no' => AD_Schema::MEMBER_NO_MAX, 'first_name' => AD_Schema::MEMBER_NAME_MAX, 'last_name' => AD_Schema::MEMBER_NAME_MAX ) as $field => $limit ) {
 			$length = function_exists( 'mb_strlen' ) ? mb_strlen( $fields[ $field ], 'UTF-8' ) : strlen( $fields[ $field ] );
 			if ( $length > $limit ) {
 				++$too_long;
@@ -916,7 +916,7 @@ final class FG_Admin_Members {
 			return sprintf(
 				/* translators: %d: number of characters allowed. */
 				__( 'Eine der Angaben ist zu lang, es sind höchstens %d Zeichen erlaubt. Es wurde nichts gespeichert.', 'arbeitsdienste' ),
-				FG_Schema::MEMBER_NAME_MAX
+				AD_Schema::MEMBER_NAME_MAX
 			);
 		}
 
@@ -931,7 +931,7 @@ final class FG_Admin_Members {
 	 * @return void
 	 */
 	private function refuse( $member_id, $message ) {
-		FG_Admin::store_notice( $message, 'error' );
+		AD_Admin::store_notice( $message, 'error' );
 		$this->redirect_back( $member_id );
 	}
 
@@ -955,7 +955,7 @@ final class FG_Admin_Members {
 	 */
 	private function list_url() {
 		return add_query_arg(
-			array( 'page' => FG_MEMBERS_PAGE_SLUG ),
+			array( 'page' => AD_MEMBERS_PAGE_SLUG ),
 			admin_url( 'admin.php' )
 		);
 	}
@@ -969,7 +969,7 @@ final class FG_Admin_Members {
 	private function edit_url( $member_id ) {
 		return add_query_arg(
 			array(
-				'page'   => FG_MEMBERS_PAGE_SLUG,
+				'page'   => AD_MEMBERS_PAGE_SLUG,
 				'member' => (int) $member_id,
 			),
 			admin_url( 'admin.php' )
@@ -984,8 +984,8 @@ final class FG_Admin_Members {
 	private function prune_url() {
 		return add_query_arg(
 			array(
-				'page'     => FG_MEMBERS_PAGE_SLUG,
-				'fg_prune' => 'ask',
+				'page'     => AD_MEMBERS_PAGE_SLUG,
+				'ad_prune' => 'ask',
 			),
 			admin_url( 'admin.php' )
 		);
@@ -1000,13 +1000,13 @@ final class FG_Admin_Members {
 	 * @return void
 	 */
 	private function render_pagination( $total, $page, $search = '' ) {
-		$pages = (int) ceil( $total / FG_Admin::PER_PAGE );
+		$pages = (int) ceil( $total / AD_Admin::PER_PAGE );
 		if ( $pages < 2 ) {
 			return;
 		}
 
 		$base = '' !== $search
-			? add_query_arg( 'fg_member_search', $search, $this->list_url() )
+			? add_query_arg( 'ad_member_search', $search, $this->list_url() )
 			: $this->list_url();
 
 		echo '<p class="tablenav">';

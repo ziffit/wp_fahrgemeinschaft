@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * hard-coded whitelists, every value is bound, and no caller can pass a
  * column name or a fragment of a statement.
  */
-final class FG_Store {
+final class AD_Store {
 	/**
 	 * Sort order of a listing by date.
 	 *
@@ -53,7 +53,7 @@ final class FG_Store {
 		// schema file too: dbDelta appends a missing column at the end, and a
 		// fresh installation and an upgrade have to come out in the same order.
 		// A name and an address are two columns and not one, because the address
-		// is nothing without the name — see FG_Event::$meeting_point_url.
+		// is nothing without the name — see AD_Event::$meeting_point_url.
 		'meeting_point',
 		'meeting_point_url',
 	);
@@ -145,7 +145,7 @@ final class FG_Store {
 	 */
 	public function insert_event( array $fields ) {
 		$data   = $this->filter( $fields, self::$event_columns );
-		$result = $this->db->insert( FG_Schema::events_table(), $data );
+		$result = $this->db->insert( AD_Schema::events_table(), $data );
 
 		return $result ? (int) $this->db->insert_id : 0;
 	}
@@ -164,7 +164,7 @@ final class FG_Store {
 		}
 
 		return false !== $this->db->update(
-			FG_Schema::events_table(),
+			AD_Schema::events_table(),
 			$data,
 			array( 'id' => (int) $id ),
 			$this->formats( array_keys( $data ) ),
@@ -176,10 +176,10 @@ final class FG_Store {
 	 * Read one event.
 	 *
 	 * @param int $id Event ID.
-	 * @return FG_Event|null
+	 * @return AD_Event|null
 	 */
 	public function find_event( $id ) {
-		$table = FG_Schema::events_table();
+		$table = AD_Schema::events_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE id = %d", (int) $id ),
 			ARRAY_A
@@ -192,7 +192,7 @@ final class FG_Store {
 	 * Read several work services at once, keyed by event ID.
 	 *
 	 * @param int[] $ids Event IDs.
-	 * @return array<int, FG_Event> Work service per ID, absent for unknown IDs.
+	 * @return array<int, AD_Event> Work service per ID, absent for unknown IDs.
 	 */
 	public function find_events( array $ids ) {
 		$ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
@@ -201,7 +201,7 @@ final class FG_Store {
 			return array();
 		}
 
-		$table   = FG_Schema::events_table();
+		$table   = AD_Schema::events_table();
 		$columns = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 		$rows    = $this->db->get_results(
 			$this->db->prepare(
@@ -224,10 +224,10 @@ final class FG_Store {
 	 * Read one event by its public reference.
 	 *
 	 * @param string $reference Public reference.
-	 * @return FG_Event|null
+	 * @return AD_Event|null
 	 */
 	public function find_event_by_ref( $reference ) {
-		$table = FG_Schema::events_table();
+		$table = AD_Schema::events_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE public_ref = %s", (string) $reference ),
 			ARRAY_A
@@ -243,10 +243,10 @@ final class FG_Store {
 	 * @param string $order       `date` or `title`.
 	 * @param int    $limit       Maximum rows, 0 for all.
 	 * @param int    $offset      Rows to skip.
-	 * @return FG_Event[]
+	 * @return AD_Event[]
 	 */
 	public function query_events( $active_only, $order = 'date', $limit = 0, $offset = 0 ) {
-		$table  = FG_Schema::events_table();
+		$table  = AD_Schema::events_table();
 		$where  = $active_only ? 'WHERE is_active = 1' : '';
 		$sort   = 'title' === $order ? 'title ASC, event_date ASC' : self::SORT_DATE;
 		$clause = '';
@@ -271,10 +271,10 @@ final class FG_Store {
 	 *
 	 * @param string $today Current site date as `Y-m-d`.
 	 * @param string $now   Current site time as `H:i:s`.
-	 * @return FG_Event[]
+	 * @return AD_Event[]
 	 */
 	public function query_active_events( $today, $now ) {
-		$table = FG_Schema::events_table();
+		$table = AD_Schema::events_table();
 		$sql   = $this->db->prepare(
 			"SELECT * FROM $table
 			WHERE is_active = 1
@@ -296,7 +296,7 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_events() {
-		$table = FG_Schema::events_table();
+		$table = AD_Schema::events_table();
 
 		$sql = "SELECT COUNT(*) FROM $table";
 
@@ -310,7 +310,7 @@ final class FG_Store {
 	 * @return bool
 	 */
 	public function delete_event( $id ) {
-		return (bool) $this->db->delete( FG_Schema::events_table(), array( 'id' => (int) $id ), array( '%d' ) );
+		return (bool) $this->db->delete( AD_Schema::events_table(), array( 'id' => (int) $id ), array( '%d' ) );
 	}
 
 	/**
@@ -322,9 +322,9 @@ final class FG_Store {
 	 */
 	public function reference_exists( $reference, $table_key ) {
 		$tables = array(
-			'events'       => FG_Schema::events_table(),
-			'rides'        => FG_Schema::rides_table(),
-			'event_members' => FG_Schema::event_members_table(),
+			'events'       => AD_Schema::events_table(),
+			'rides'        => AD_Schema::rides_table(),
+			'event_members' => AD_Schema::event_members_table(),
 		);
 
 		if ( ! isset( $tables[ $table_key ] ) ) {
@@ -347,7 +347,7 @@ final class FG_Store {
 	 */
 	public function insert_ride( array $fields ) {
 		$data   = $this->filter( $fields, self::$ride_columns );
-		$result = $this->db->insert( FG_Schema::rides_table(), $data );
+		$result = $this->db->insert( AD_Schema::rides_table(), $data );
 
 		return $result ? (int) $this->db->insert_id : 0;
 	}
@@ -366,7 +366,7 @@ final class FG_Store {
 		}
 
 		return false !== $this->db->update(
-			FG_Schema::rides_table(),
+			AD_Schema::rides_table(),
 			$data,
 			array( 'id' => (int) $id ),
 			$this->formats( array_keys( $data ) ),
@@ -378,10 +378,10 @@ final class FG_Store {
 	 * Read one ride.
 	 *
 	 * @param int $id Ride ID.
-	 * @return FG_Ride|null
+	 * @return AD_Ride|null
 	 */
 	public function find_ride( $id ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE id = %d", (int) $id ),
 			ARRAY_A
@@ -394,10 +394,10 @@ final class FG_Store {
 	 * Read one ride by its public reference.
 	 *
 	 * @param string $reference Public reference.
-	 * @return FG_Ride|null
+	 * @return AD_Ride|null
 	 */
 	public function find_ride_by_ref( $reference ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE public_ref = %s", (string) $reference ),
 			ARRAY_A
@@ -410,11 +410,11 @@ final class FG_Store {
 	 * Read rides, newest first.
 	 *
 	 * @param array $args Query arguments: event_id, status, confirmed, limit, offset.
-	 * @return FG_Ride[]
+	 * @return AD_Ride[]
 	 */
 	public function query_rides( array $args = array() ) {
 		$where = $this->ride_where( $args );
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$clause = '';
 
 		if ( isset( $args['limit'] ) && (int) $args['limit'] > 0 ) {
@@ -441,7 +441,7 @@ final class FG_Store {
 	 */
 	public function count_rides( array $args = array() ) {
 		$where = $this->ride_where( $args );
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 
 		$sql = "SELECT COUNT(*) FROM $table $where";
 
@@ -455,7 +455,7 @@ final class FG_Store {
 	 * @return bool
 	 */
 	public function delete_ride( $id ) {
-		return (bool) $this->db->delete( FG_Schema::rides_table(), array( 'id' => (int) $id ), array( '%d' ) );
+		return (bool) $this->db->delete( AD_Schema::rides_table(), array( 'id' => (int) $id ), array( '%d' ) );
 	}
 
 	/**
@@ -465,7 +465,7 @@ final class FG_Store {
 	 * @return int[]
 	 */
 	public function ride_ids( $event_id ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$ids   = $this->db->get_col(
 			$this->db->prepare( "SELECT id FROM $table WHERE event_id = %d", (int) $event_id )
 		);
@@ -489,7 +489,7 @@ final class FG_Store {
 			return array();
 		}
 
-		$table   = FG_Schema::rides_table();
+		$table   = AD_Schema::rides_table();
 		$columns = implode( ', ', array_fill( 0, count( $event_ids ), '%d' ) );
 		$rows    = $this->db->get_results(
 			$this->db->prepare(
@@ -516,7 +516,7 @@ final class FG_Store {
 	 */
 	public function delete_rides_for_event( $event_id ) {
 		return (int) $this->db->delete(
-			FG_Schema::rides_table(),
+			AD_Schema::rides_table(),
 			array( 'event_id' => (int) $event_id ),
 			array( '%d' )
 		);
@@ -545,7 +545,7 @@ final class FG_Store {
 			return false;
 		}
 
-		$table  = FG_Schema::rides_table();
+		$table  = AD_Schema::rides_table();
 		$result = $this->db->query(
 			$this->db->prepare(
 				"UPDATE $table SET $hash_column = '', $expires_column = 0 WHERE id = %d AND $hash_column = %s",
@@ -564,11 +564,11 @@ final class FG_Store {
 	 * @return int[]
 	 */
 	public function expired_published_token_ids( $now ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$ids   = $this->db->get_col(
 			$this->db->prepare(
 				"SELECT id FROM $table WHERE status = %s AND delete_expires > 0 AND delete_expires < %d",
-				FG_RIDE_STATUS_PUBLISHED,
+				AD_RIDE_STATUS_PUBLISHED,
 				(int) $now
 			)
 		);
@@ -582,10 +582,10 @@ final class FG_Store {
 	 * @param int $member_id Member row ID.
 	 * @param int $limit     Batch size.
 	 * @param int $offset    Offset.
-	 * @return FG_Ride[]
+	 * @return AD_Ride[]
 	 */
 	public function rides_by_member( $member_id, $limit, $offset ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$clause = $this->db->prepare(
 			'LIMIT %d OFFSET %d',
 			max( 1, (int) $limit ),
@@ -609,7 +609,7 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_rides_by_member( $member_id ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 
 		return (int) $this->db->get_var(
 			$this->db->prepare( "SELECT COUNT(*) FROM $table WHERE member_id = %d", (int) $member_id )
@@ -624,7 +624,7 @@ final class FG_Store {
 	 */
 	public function insert_member( array $fields ) {
 		$data   = $this->filter( $fields, self::$member_columns );
-		$result = $this->db->insert( FG_Schema::members_table(), $data );
+		$result = $this->db->insert( AD_Schema::members_table(), $data );
 
 		return $result ? (int) $this->db->insert_id : 0;
 	}
@@ -643,7 +643,7 @@ final class FG_Store {
 		}
 
 		return false !== $this->db->update(
-			FG_Schema::members_table(),
+			AD_Schema::members_table(),
 			$data,
 			array( 'id' => (int) $id ),
 			$this->formats( array_keys( $data ) ),
@@ -655,10 +655,10 @@ final class FG_Store {
 	 * Read one member.
 	 *
 	 * @param int $id Member ID.
-	 * @return FG_Member|null
+	 * @return AD_Member|null
 	 */
 	public function find_member( $id ) {
-		$table = FG_Schema::members_table();
+		$table = AD_Schema::members_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE id = %d", (int) $id ),
 			ARRAY_A
@@ -674,10 +674,10 @@ final class FG_Store {
 	 * the case a number was typed in.
 	 *
 	 * @param string $member_no Member number.
-	 * @return FG_Member|null
+	 * @return AD_Member|null
 	 */
 	public function find_member_by_no( $member_no ) {
-		$table = FG_Schema::members_table();
+		$table = AD_Schema::members_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE member_no = %s", (string) $member_no ),
 			ARRAY_A
@@ -696,10 +696,10 @@ final class FG_Store {
 	 * them is the same list on the next call.
 	 *
 	 * @param string $email E-mail address.
-	 * @return FG_Member[] Zero or more members, oldest row first.
+	 * @return AD_Member[] Zero or more members, oldest row first.
 	 */
 	public function find_members_by_email( $email ) {
-		$table = FG_Schema::members_table();
+		$table = AD_Schema::members_table();
 		$rows  = $this->db->get_results(
 			$this->db->prepare( "SELECT * FROM $table WHERE email = %s ORDER BY id ASC", (string) $email ),
 			ARRAY_A
@@ -720,10 +720,10 @@ final class FG_Store {
 	 * @param int[] $member_ids Member row IDs.
 	 * @param int   $limit      Batch size.
 	 * @param int   $offset     Offset.
-	 * @return FG_Ride[]
+	 * @return AD_Ride[]
 	 */
 	public function rides_by_members( array $member_ids, $limit, $offset ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$ids   = array_values( array_unique( array_map( 'intval', $member_ids ) ) );
 
 		if ( empty( $ids ) ) {
@@ -756,7 +756,7 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_rides_by_members( array $member_ids ) {
-		$table = FG_Schema::rides_table();
+		$table = AD_Schema::rides_table();
 		$ids   = array_values( array_unique( array_map( 'intval', $member_ids ) ) );
 
 		if ( empty( $ids ) ) {
@@ -783,7 +783,7 @@ final class FG_Store {
 	 * is not in the table is simply absent, so the caller has to expect that.
 	 *
 	 * @param int[] $member_ids Member row IDs.
-	 * @return array<int, FG_Member> Member per ID, absent for unknown IDs.
+	 * @return array<int, AD_Member> Member per ID, absent for unknown IDs.
 	 */
 	public function find_members( array $member_ids ) {
 		$member_ids = array_values( array_unique( array_filter( array_map( 'absint', $member_ids ) ) ) );
@@ -792,7 +792,7 @@ final class FG_Store {
 			return array();
 		}
 
-		$table   = FG_Schema::members_table();
+		$table   = AD_Schema::members_table();
 		$columns = implode( ', ', array_fill( 0, count( $member_ids ), '%d' ) );
 		$rows    = $this->db->get_results(
 			$this->db->prepare(
@@ -862,10 +862,10 @@ final class FG_Store {
 	 * @param string $search Free text to look for, empty for all.
 	 * @param int    $limit  Maximum rows, 0 for all.
 	 * @param int    $offset Rows to skip.
-	 * @return FG_Member[]
+	 * @return AD_Member[]
 	 */
 	public function query_members( $search = '', $limit = 0, $offset = 0 ) {
-		$table  = FG_Schema::members_table();
+		$table  = AD_Schema::members_table();
 		$where  = '';
 		$clause = '';
 
@@ -890,7 +890,7 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_members( $search = '' ) {
-		$table = FG_Schema::members_table();
+		$table = AD_Schema::members_table();
 
 		if ( '' === trim( (string) $search ) ) {
 			$sql = "SELECT COUNT(*) FROM $table";
@@ -914,7 +914,7 @@ final class FG_Store {
 	 * @return bool
 	 */
 	public function delete_member( $id ) {
-		return (bool) $this->db->delete( FG_Schema::members_table(), array( 'id' => (int) $id ), array( '%d' ) );
+		return (bool) $this->db->delete( AD_Schema::members_table(), array( 'id' => (int) $id ), array( '%d' ) );
 	}
 
 	/**
@@ -928,14 +928,14 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_members_without_registration() {
-		$members = FG_Schema::members_table();
-		$links   = FG_Schema::event_members_table();
+		$members = AD_Schema::members_table();
+		$links   = AD_Schema::event_members_table();
 
 		// The subquery reads the registrations table and not the member table, so
 		// the statement is not the "delete from a table that is also read in the
 		// subquery" that MySQL refuses.
 		return (int) $this->db->get_var(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no input: both names come from FG_Schema.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no input: both names come from AD_Schema.
 			"SELECT COUNT(*) FROM $members
 			WHERE NOT EXISTS (SELECT 1 FROM $links r WHERE r.member_id = $members.id)"
 		);
@@ -947,14 +947,14 @@ final class FG_Store {
 	 * The order is the one of the member list, so the overview of a cleanup and
 	 * the list it removes rows from are read in the same order.
 	 *
-	 * @return FG_Member[]
+	 * @return AD_Member[]
 	 */
 	public function query_members_without_registration() {
-		$members = FG_Schema::members_table();
-		$links   = FG_Schema::event_members_table();
+		$members = AD_Schema::members_table();
+		$links   = AD_Schema::event_members_table();
 
 		$rows = $this->db->get_results(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no input: both names come from FG_Schema.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no input: both names come from AD_Schema.
 			"SELECT * FROM $members
 			WHERE NOT EXISTS (SELECT 1 FROM $links r WHERE r.member_id = $members.id)
 			ORDER BY member_no ASC, id ASC",
@@ -976,11 +976,11 @@ final class FG_Store {
 	 * @return int Number of removed members.
 	 */
 	public function delete_members_without_registration() {
-		$members = FG_Schema::members_table();
-		$links   = FG_Schema::event_members_table();
+		$members = AD_Schema::members_table();
+		$links   = AD_Schema::event_members_table();
 
 		return (int) $this->db->query(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no input: both names come from FG_Schema.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no input: both names come from AD_Schema.
 			"DELETE FROM $members
 			WHERE NOT EXISTS (SELECT 1 FROM $links r WHERE r.member_id = $members.id)"
 		);
@@ -994,7 +994,7 @@ final class FG_Store {
 	 */
 	public function insert_event_member( array $fields ) {
 		$data   = $this->filter( $fields, self::$event_member_columns );
-		$result = $this->db->insert( FG_Schema::event_members_table(), $data );
+		$result = $this->db->insert( AD_Schema::event_members_table(), $data );
 
 		return $result ? (int) $this->db->insert_id : 0;
 	}
@@ -1013,7 +1013,7 @@ final class FG_Store {
 		}
 
 		return false !== $this->db->update(
-			FG_Schema::event_members_table(),
+			AD_Schema::event_members_table(),
 			$data,
 			array( 'id' => (int) $id ),
 			$this->formats( array_keys( $data ) ),
@@ -1025,10 +1025,10 @@ final class FG_Store {
 	 * Read one registration.
 	 *
 	 * @param int $id Registration ID.
-	 * @return FG_Event_Member|null
+	 * @return AD_Event_Member|null
 	 */
 	public function find_event_member( $id ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE id = %d", (int) $id ),
 			ARRAY_A
@@ -1041,10 +1041,10 @@ final class FG_Store {
 	 * Read one registration by its public reference.
 	 *
 	 * @param string $reference Public reference.
-	 * @return FG_Event_Member|null
+	 * @return AD_Event_Member|null
 	 */
 	public function find_event_member_by_ref( $reference ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare( "SELECT * FROM $table WHERE public_ref = %s", (string) $reference ),
 			ARRAY_A
@@ -1058,10 +1058,10 @@ final class FG_Store {
 	 *
 	 * @param int $event_id  Work service ID.
 	 * @param int $member_id Member ID.
-	 * @return FG_Event_Member|null
+	 * @return AD_Event_Member|null
 	 */
 	public function find_event_member_pair( $event_id, $member_id ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 		$row   = $this->db->get_row(
 			$this->db->prepare(
 				"SELECT * FROM $table WHERE event_id = %d AND member_id = %d",
@@ -1083,11 +1083,11 @@ final class FG_Store {
 	 * but if it ever did it must not appear as a line of empty cells.
 	 *
 	 * @param int $event_id Work service ID.
-	 * @return array<int, array{registration: FG_Event_Member, member: FG_Member}>
+	 * @return array<int, array{registration: AD_Event_Member, member: AD_Member}>
 	 */
 	public function query_event_member_rows( $event_id ) {
-		$registrations = FG_Schema::event_members_table();
-		$members       = FG_Schema::members_table();
+		$registrations = AD_Schema::event_members_table();
+		$members       = AD_Schema::members_table();
 		$rows          = $this->db->get_results(
 			$this->db->prepare(
 				"SELECT r.*, m.member_no, m.email, m.first_name, m.last_name, m.work_group
@@ -1110,7 +1110,7 @@ final class FG_Store {
 			// participant list shows has to be written here as well, and until
 			// 1.25.1 the work group was not, so the list showed a stroke where a
 			// club that had entered groups was looking for them.
-			$member = new FG_Member();
+			$member = new AD_Member();
 			$member->id         = (int) $row['member_id'];
 			$member->member_no  = (string) $row['member_no'];
 			$member->email      = (string) $row['email'];
@@ -1142,7 +1142,7 @@ final class FG_Store {
 	 * @return bool
 	 */
 	public function event_has_participant( $event_id, $member_id ) {
-		$registrations = FG_Schema::event_members_table();
+		$registrations = AD_Schema::event_members_table();
 
 		$found = $this->db->get_var(
 			$this->db->prepare(
@@ -1162,7 +1162,7 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_event_members( $event_id ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 
 		return (int) $this->db->get_var(
 			$this->db->prepare( "SELECT COUNT(*) FROM $table WHERE event_id = %d", (int) $event_id )
@@ -1186,7 +1186,7 @@ final class FG_Store {
 			return array();
 		}
 
-		$table   = FG_Schema::event_members_table();
+		$table   = AD_Schema::event_members_table();
 		$columns = implode( ', ', array_fill( 0, count( $event_ids ), '%d' ) );
 		$rows    = $this->db->get_results(
 			$this->db->prepare(
@@ -1212,7 +1212,7 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_member_registrations( $member_id ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 
 		return (int) $this->db->get_var(
 			$this->db->prepare( "SELECT COUNT(*) FROM $table WHERE member_id = %d", (int) $member_id )
@@ -1232,7 +1232,7 @@ final class FG_Store {
 			return array();
 		}
 
-		$table   = FG_Schema::event_members_table();
+		$table   = AD_Schema::event_members_table();
 		$columns = implode( ', ', array_fill( 0, count( $member_ids ), '%d' ) );
 		$rows    = $this->db->get_results(
 			$this->db->prepare(
@@ -1260,7 +1260,7 @@ final class FG_Store {
 	public function delete_event_member( $id ) {
 		$this->delete_event_member_tokens( array( (int) $id ) );
 
-		return (bool) $this->db->delete( FG_Schema::event_members_table(), array( 'id' => (int) $id ), array( '%d' ) );
+		return (bool) $this->db->delete( AD_Schema::event_members_table(), array( 'id' => (int) $id ), array( '%d' ) );
 	}
 
 	/**
@@ -1288,7 +1288,7 @@ final class FG_Store {
 	 * @return int Number of removed registration rows.
 	 */
 	public function delete_event_members_for_member( $member_id ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 		$ids   = $this->db->get_col(
 			$this->db->prepare( "SELECT id FROM $table WHERE member_id = %d", (int) $member_id )
 		);
@@ -1305,7 +1305,7 @@ final class FG_Store {
 	 * @return int Number of removed registration rows.
 	 */
 	public function delete_event_members_for_event( $event_id ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 		$ids   = $this->db->get_col(
 			$this->db->prepare( "SELECT id FROM $table WHERE event_id = %d", (int) $event_id )
 		);
@@ -1340,7 +1340,7 @@ final class FG_Store {
 		// and an array in there does not fail loudly — it turns the condition
 		// into `registration_id = 0` and reports nothing deleted. A delete that
 		// removes nothing and says so is the kind that survives a review.
-		$table     = FG_Schema::event_member_tokens_table();
+		$table     = AD_Schema::event_member_tokens_table();
 		$platzhalter = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 
 		return (int) $this->db->query(
@@ -1361,7 +1361,7 @@ final class FG_Store {
 	 */
 	public function insert_event_member_token( $registration_id, $token_hash, $expires ) {
 		$result = $this->db->insert(
-			FG_Schema::event_member_tokens_table(),
+			AD_Schema::event_member_tokens_table(),
 			array(
 				'registration_id' => (int) $registration_id,
 				'token_hash'      => (string) $token_hash,
@@ -1382,7 +1382,7 @@ final class FG_Store {
 	 * @return int Expiry as unix timestamp, or 0 when the token is not stored.
 	 */
 	public function find_event_member_token_expiry( $registration_id, $token_hash ) {
-		$table = FG_Schema::event_member_tokens_table();
+		$table = AD_Schema::event_member_tokens_table();
 
 		$expires = $this->db->get_var(
 			$this->db->prepare(
@@ -1408,7 +1408,7 @@ final class FG_Store {
 	 * @return bool
 	 */
 	public function increment_event_member_notified( $id ) {
-		$table = FG_Schema::event_members_table();
+		$table = AD_Schema::event_members_table();
 
 		return false !== $this->db->query(
 			$this->db->prepare(
@@ -1427,7 +1427,7 @@ final class FG_Store {
 	 * @return bool
 	 */
 	public function update_event_member_token( $registration_id, $token_hash, $expires ) {
-		$table = FG_Schema::event_member_tokens_table();
+		$table = AD_Schema::event_member_tokens_table();
 
 		return false !== $this->db->query(
 			$this->db->prepare(
@@ -1452,7 +1452,7 @@ final class FG_Store {
 	 * @return bool
 	 */
 	public function delete_event_member_token( $registration_id, $token_hash ) {
-		$table = FG_Schema::event_member_tokens_table();
+		$table = AD_Schema::event_member_tokens_table();
 
 		return false !== $this->db->query(
 			$this->db->prepare(
@@ -1470,7 +1470,7 @@ final class FG_Store {
 	 * @return int
 	 */
 	public function count_event_member_tokens( $registration_id ) {
-		$table = FG_Schema::event_member_tokens_table();
+		$table = AD_Schema::event_member_tokens_table();
 
 		return (int) $this->db->get_var(
 			$this->db->prepare(
@@ -1494,7 +1494,7 @@ final class FG_Store {
 	public function delete_expired_event_member_tokens( $now ) {
 		return (int) $this->db->query(
 			$this->db->prepare(
-				'DELETE FROM ' . FG_Schema::event_member_tokens_table() . ' WHERE expires > 0 AND expires < %d',
+				'DELETE FROM ' . AD_Schema::event_member_tokens_table() . ' WHERE expires > 0 AND expires < %d',
 				(int) $now
 			)
 		);
@@ -1516,7 +1516,7 @@ final class FG_Store {
 		// The status is still a usable condition even though the admin list no
 		// longer offers it: the public list asks for published rides explicitly,
 		// and a row written by an older version can still carry another value.
-		if ( ! empty( $args['status'] ) && in_array( $args['status'], array( FG_RIDE_STATUS_PUBLISHED, 'pending' ), true ) ) {
+		if ( ! empty( $args['status'] ) && in_array( $args['status'], array( AD_RIDE_STATUS_PUBLISHED, 'pending' ), true ) ) {
 			$parts[] = $this->db->prepare( 'status = %s', (string) $args['status'] );
 		}
 
@@ -1581,10 +1581,10 @@ final class FG_Store {
 	 * Convert a database row into an event record.
 	 *
 	 * @param array $row Raw row.
-	 * @return FG_Event
+	 * @return AD_Event
 	 */
 	private function to_event( array $row ) {
-		$event            = new FG_Event();
+		$event            = new AD_Event();
 		$event->id        = (int) $row['id'];
 		$event->title     = (string) $row['title'];
 		$event->event_date = (string) $row['event_date'];
@@ -1607,10 +1607,10 @@ final class FG_Store {
 	 * Convert a database row into a ride record.
 	 *
 	 * @param array $row Raw row.
-	 * @return FG_Ride
+	 * @return AD_Ride
 	 */
 	private function to_ride( array $row ) {
-		$ride                  = new FG_Ride();
+		$ride                  = new AD_Ride();
 		$ride->id              = (int) $row['id'];
 		$ride->event_id        = (int) $row['event_id'];
 		$ride->status          = (string) $row['status'];
@@ -1649,10 +1649,10 @@ final class FG_Store {
 	 * Convert a database row into a member record.
 	 *
 	 * @param array $row Raw row.
-	 * @return FG_Member
+	 * @return AD_Member
 	 */
 	private function to_member( array $row ) {
-		$member            = new FG_Member();
+		$member            = new AD_Member();
 		$member->id        = (int) $row['id'];
 		$member->member_no = (string) $row['member_no'];
 		$member->email     = (string) $row['email'];
@@ -1669,10 +1669,10 @@ final class FG_Store {
 	 * Convert a database row into a registration record.
 	 *
 	 * @param array $row Raw row.
-	 * @return FG_Event_Member
+	 * @return AD_Event_Member
 	 */
 	private function to_event_member( array $row ) {
-		$registration                   = new FG_Event_Member();
+		$registration                   = new AD_Event_Member();
 		$registration->id               = (int) $row['id'];
 		$registration->event_id         = (int) $row['event_id'];
 		$registration->member_id        = (int) $row['member_id'];

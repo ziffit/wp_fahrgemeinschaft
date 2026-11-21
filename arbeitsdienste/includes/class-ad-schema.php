@@ -14,20 +14,20 @@ defined( 'ABSPATH' ) || exit;
  * created with dbDelta on activation and whenever the schema version changes,
  * so an update never needs manual database work.
  */
-final class FG_Schema {
+final class AD_Schema {
 	/**
 	 * Schema version stored in the options table.
 	 *
 	 * @var string
 	 */
-	const VERSION = '1.9.0';
+	const VERSION = '2.0.0';
 
 	/**
 	 * Option name holding the installed schema version.
 	 *
 	 * @var string
 	 */
-	const OPTION = 'fg_schema_version';
+	const OPTION = 'ad_schema_version';
 
 	/**
 	 * Option name holding the number of rides the migrations removed.
@@ -42,7 +42,7 @@ final class FG_Schema {
 	 *
 	 * @var string
 	 */
-	const DROPPED_RIDES_OPTION = 'fg_rides_dropped_in_1_4_0';
+	const DROPPED_RIDES_OPTION = 'ad_rides_dropped_in_1_4_0';
 
 	/**
 	 * Longest group text, in characters.
@@ -185,7 +185,7 @@ final class FG_Schema {
 	public static function events_table() {
 		global $wpdb;
 
-		return $wpdb->prefix . 'fg_events';
+		return $wpdb->prefix . 'ad_events';
 	}
 
 	/**
@@ -196,7 +196,7 @@ final class FG_Schema {
 	public static function rides_table() {
 		global $wpdb;
 
-		return $wpdb->prefix . 'fg_rides';
+		return $wpdb->prefix . 'ad_rides';
 	}
 
 	/**
@@ -207,7 +207,7 @@ final class FG_Schema {
 	public static function members_table() {
 		global $wpdb;
 
-		return $wpdb->prefix . 'fg_members';
+		return $wpdb->prefix . 'ad_members';
 	}
 
 	/**
@@ -218,7 +218,7 @@ final class FG_Schema {
 	public static function event_members_table() {
 		global $wpdb;
 
-		return $wpdb->prefix . 'fg_event_members';
+		return $wpdb->prefix . 'ad_event_members';
 	}
 
 	/**
@@ -236,14 +236,14 @@ final class FG_Schema {
 	public static function event_member_tokens_table() {
 		global $wpdb;
 
-		return $wpdb->prefix . 'fg_event_member_tokens';
+		return $wpdb->prefix . 'ad_event_member_tokens';
 	}
 
 	/**
 	 * Fully qualified mail templates table name.
 	 *
 	 * The texts of the five messages live here, one row per message. The
-	 * defaults stay in the code, FG_Mail_Texts::defaults(), so a row is only
+	 * defaults stay in the code, AD_Mail_Texts::defaults(), so a row is only
 	 * there when a club has changed something and the "back to the default"
 	 * button has something to delete.
 	 *
@@ -252,7 +252,7 @@ final class FG_Schema {
 	public static function mail_templates_table() {
 		global $wpdb;
 
-		return $wpdb->prefix . 'fg_mail_templates';
+		return $wpdb->prefix . 'ad_mail_templates';
 	}
 
 	/**
@@ -628,7 +628,7 @@ final class FG_Schema {
 	 * again with one form. The number goes into the same option as the rides the
 	 * migration of 1.4.0 removed, so the club is told once about both.
 	 *
-	 * The status is compared as a literal and not through FG_RIDE_STATUS_PENDING,
+	 * The status is compared as a literal and not through AD_RIDE_STATUS_PENDING,
 	 * because that constant is gone with the state it named. The value is what is
 	 * in the rows written by every version up to and including 1.14.0.
 	 *
