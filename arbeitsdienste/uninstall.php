@@ -2,8 +2,8 @@
 /**
  * Uninstall cleanup.
  *
- * Removing the plugin removes its data: all five tables are dropped, so every
- * work service, ride, member, registration and mail text is gone for good.
+ * Removing the plugin removes its data: all six tables are dropped, so every
+ * work service, ride, member, registration, token and mail text is gone for good.
  * Export anything you still need before deleting the plugin.
  */
 
@@ -18,7 +18,7 @@ if ( class_exists( 'AD_Schema' ) ) {
 	// rebuilt from the table prefix.
 	global $wpdb;
 
-	foreach ( array( 'ad_rides', 'ad_event_members', 'ad_events', 'ad_members', 'ad_mail_templates' ) as $tabelle ) {
+	foreach ( array( 'ad_rides', 'ad_event_member_tokens', 'ad_event_members', 'ad_events', 'ad_members', 'ad_mail_templates' ) as $tabelle ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%s`', $wpdb->prefix . $tabelle ) );
 	}
 

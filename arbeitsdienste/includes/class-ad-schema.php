@@ -721,11 +721,12 @@ final class AD_Schema {
 		global $wpdb;
 
 		// The rows that point at another row go first, so the order stays safe even
-		// without foreign keys: registrations before members and rides, rides
-		// before events. The mail texts point at nothing, so they go wherever is
-		// readable. The table names are configuration, not input, but they
-		// are still bound through prepare instead of concatenated.
+		// without foreign keys: tokens before registrations, registrations before
+		// members and rides, rides before events. The mail texts point at nothing,
+		// so they go wherever is readable. The table names are configuration, not
+		// input, but they are still bound through prepare instead of concatenated.
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%s`', self::mail_templates_table() ) );
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%s`', self::event_member_tokens_table() ) );
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%s`', self::event_members_table() ) );
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%s`', self::members_table() ) );
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS `%s`', self::rides_table() ) );

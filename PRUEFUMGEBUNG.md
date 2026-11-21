@@ -4,13 +4,15 @@ Diese Datei beschreibt, wie das Plugin funktional geprüft wird: welche Umgebung
 verwendet wird, wie sie jederzeit wiederherstellbar ist und was die vier Testläufe
 tatsächlich belegen. Sie gehört nicht zum Plugin und wird nicht mitgeliefert.
 
-Letzter Lauf: 21.11.2026 — **CLI 545, öffentliches HTTP 312, Mail-Ebene 124, Admin-Ebene 758,
+Letzter Lauf: 21.11.2026 — **CLI 547, öffentliches HTTP 312, Mail-Ebene 124, Admin-Ebene 758,
 0 Fehler**, gegen den Stand **Plugin 2.0.0, Schema 2.0.0**. Die Major-Version hat das Präfix
 `FG_`/`fg_` überall auf `AD_`/`ad_` umgestellt: PHP-Klassen, CSS-Klassen, Hooks, Optionen,
 Tabellen, Adminadressen und Datenschutz-Schlüssel. Der Shortcode `[fahrgemeinschaften]` bleibt,
 weil er die Teilfunktion benennt; die sichtbaren Texte bleiben ebenfalls. Neu ist die kleine
 Versionszeile unten rechts in der Ausgabe aller drei Shortcodes; dafür trägt die öffentliche
-Suite **drei** Behauptungen mehr (309 → 312). Die CLI-Suite lief mit ausdrücklicher Zustimmung,
+Suite **drei** Behauptungen mehr (309 → 312). Ebenfalls neu: Das Deinstallieren löscht jetzt
+auch die Token-Tabelle `ad_event_member_tokens`; beide Uninstall-Pfade und die CLI-Suite
+(545 → 547) sind entsprechend ergänzt. Die CLI-Suite lief mit ausdrücklicher Zustimmung,
 weil sie am Anfang alle Arbeitsdienste, Fahrgemeinschaften und Mitglieder löscht. Weil auch die
 gespeicherten Namen gewechselt haben, wurden der Test-Admin auf `ad_admin` und das Logo-Fixture
 auf `ad_settings` umgestellt; die alten `fg_*`-Tabellen und Optionen bleiben unberührt liegen.

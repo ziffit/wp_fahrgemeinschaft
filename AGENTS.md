@@ -44,9 +44,9 @@ hier). Dann nur statisch arbeiten (PHP-Lint, Doku) und das offenlegen.
 
 ## Architektur-Regeln
 
-- **Keine** Custom Post Types. Fünf eigene Tabellen: `{prefix}ad_events`,
+- **Keine** Custom Post Types. Sechs eigene Tabellen: `{prefix}ad_events`,
   `{prefix}ad_rides`, `{prefix}ad_members`, `{prefix}ad_event_members`,
-  `{prefix}ad_mail_templates`. Schema über `AD_Schema` (Version in
+  `{prefix}ad_event_member_tokens`, `{prefix}ad_mail_templates`. Schema über `AD_Schema` (Version in
   `AD_Schema::VERSION`, gespeichert in `AD_Schema::OPTION`); Änderungen laufen
   ohne Reaktivierung.
 - **Die Fassung steht zweimal** in `arbeitsdienste.php` — als `Version:` im

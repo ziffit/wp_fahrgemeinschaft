@@ -2133,8 +2133,14 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $plugin
  */
 ad_ok( $scanned >= 20, 'every delivered PHP file is scanned', (string) $scanned );
 ad_ok( empty( $leaks ), 'no remote requests and no unprepared SQL outside ' . implode( ' and ', $sql_ausgenommen ), implode( ', ', $leaks ) );
-$uninstall = (string) file_get_contents( $plugin_dir . '/uninstall.php' );
+$uninstall     = (string) file_get_contents( $plugin_dir . '/uninstall.php' );
+$schema_source = (string) file_get_contents( $plugin_dir . '/includes/class-ad-schema.php' );
 ad_ok( false !== strpos( $uninstall, 'DROP TABLE' ), 'uninstall removes the tables' );
+$drop_start = strpos( $schema_source, 'function drop()' );
+$drop_end   = strpos( $schema_source, 'delete_option( self::OPTION )', $drop_start );
+$drop_code  = substr( $schema_source, $drop_start, $drop_end - $drop_start );
+ad_ok( false !== strpos( $drop_code, 'event_member_tokens_table()' ), 'schema drop removes the token table' );
+ad_ok( false !== strpos( $uninstall, 'ad_event_member_tokens' ), 'uninstall fallback removes the token table' );
 
 /* ------------------------------------------------------------------ 17 */
 /* The member administration behind the registration.
