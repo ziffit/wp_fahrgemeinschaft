@@ -2077,10 +2077,11 @@ ad_ok( count( ad_mail_recipients() ) > 0, 'the mail about the entry is sent on a
 $ad_repo->delete_event( $http_event );
 
 $shortcode_html = $ad_public->render_shortcode();
-ad_ok( false !== strpos( $shortcode_html, 'ad-wrapper' ), 'form is not blocked without TLS' );
+ad_ok( false !== strpos( $shortcode_html, 'ad-arbeitsdienste' ), 'form is not blocked without TLS' );
+ad_ok( false === strpos( $shortcode_html, 'ad-wrapper' ), 'output avoids the class ad blockers hide' );
 update_option( 'home', $https_home );
 $shortcode_html = $ad_public->render_shortcode();
-ad_ok( false === strpos( $shortcode_html, 'ad-wrapper' ), 'form is refused over plain HTTP on an HTTPS site' );
+ad_ok( false === strpos( $shortcode_html, 'ad-arbeitsdienste' ), 'form is refused over plain HTTP on an HTTPS site' );
 
 $_SERVER['HTTPS'] = 'on';
 

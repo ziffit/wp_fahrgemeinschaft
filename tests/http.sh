@@ -18,7 +18,7 @@ SECOND_NONCE=$(jq second_nonce)
 EVENT_UUID=$(jq event_uuid)
 
 STATE="docker exec wpdev-wordpress-1 php /tmp/fgtests/state.php"
-VERSION_NOTE='<p class="ad-version">Version 2.0.0</p>'
+VERSION_NOTE='<p class="ad-version">Version 2.0.1</p>'
 
 # Read the tables of the plugin instead of guessing from the rendered page.
 s() { $STATE "$@"; }

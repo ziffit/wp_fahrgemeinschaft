@@ -94,7 +94,7 @@ final class AD_Public {
 
 		ob_start();
 		?>
-		<div class="ad-wrapper">
+		<div class="ad-arbeitsdienste">
 			<?php $this->render_notice(); ?>
 
 			<?php // The list is what most visitors come for, so it comes first. The link is the way back down to the form for everyone else. ?>

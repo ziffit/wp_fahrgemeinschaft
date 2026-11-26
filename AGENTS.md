@@ -2,7 +2,7 @@
 
 WordPress-Plugin **„Arbeitsdienste"** (Ordner `arbeitsdienste/`): Vereins-
 Arbeitsdienste planen, Mitglieder tragen sich selbst ein, und je Dienst werden
-Fahrgemeinschaften koordiniert. Fassung **2.0.0**, Schema **2.0.0**.
+Fahrgemeinschaften koordiniert. Fassung **2.0.1**, Schema **2.0.0**.
 
 Sprache: alle sichtbaren Texte und die Dokumentation auf **Deutsch**.
 Kommentare folgen dem Bestand (Plugin-Klassen überwiegend englisch, Prüfskripte
@@ -56,6 +56,8 @@ hier). Dann nur statisch arbeiten (PHP-Lint, Doku) und das offenlegen.
 - **Nichts Öffentliches:** E-Mail-Adressen, interne IDs, UUIDs und Lösch-Tokens
   erscheinen nie im Frontend. Der Löschlink ist der einzige Link der Mail.
 - **Ein Link wird nur gezeichnet, wenn Text daneben steht.**
+- **Keine generischen `ad-*-Klassen im Frontend:** `ad-wrapper` wird von Werbeblockern
+  ausgeblendet; der Wrapper heißt `ad-arbeitsdienste`.
 - Shortcodes `[arbeitsdienste]`, `[fahrgemeinschaften]` und `[anmeldung_pruefen]`;
   die öffentliche Seite kommt ohne JavaScript aus (native `details`).
 

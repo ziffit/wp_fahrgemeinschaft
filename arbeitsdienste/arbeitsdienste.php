@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Arbeitsdienste
  * Description:       Arbeitsdienste eines Vereins planen, Mitglieder eintragen und öffentlich anbieten, mit Anmeldung zum Dienst und zu den Fahrgemeinschaften je Dienst.
- * Version:           2.0.0
+ * Version:           2.0.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Verein
@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
  * Verein eine neue Version, die es nicht gibt, und liefert beim Update die alte
  * Optik zur neuen. Beide Zahlen werden deshalb zusammen gesetzt.
  */
-define( 'AD_VERSION', '2.0.0' );
+define( 'AD_VERSION', '2.0.1' );
 define( 'AD_ADMIN_MENU_SLUG', 'arbeitsdienste' );
 /**
  * Name of the element that carries a message after a form was sent.

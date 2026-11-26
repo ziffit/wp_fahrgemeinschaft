@@ -84,7 +84,7 @@ final class AD_Public_Events {
 
 		ob_start();
 		?>
-		<div class="ad-wrapper">
+		<div class="ad-arbeitsdienste">
 			<?php $this->render_notice(); ?>
 			<section class="ad-section" aria-labelledby="<?php echo esc_attr( self::ANCHOR_LIST ); ?>">
 				<h2 id="<?php echo esc_attr( self::ANCHOR_LIST ); ?>"><?php esc_html_e( 'Kommende Arbeitsdienste', 'arbeitsdienste' ); ?></h2>
@@ -135,7 +135,7 @@ final class AD_Public_Events {
 
 		ob_start();
 		?>
-		<div class="ad-wrapper">
+		<div class="ad-arbeitsdienste">
 			<?php $this->render_notice(); ?>
 			<section class="ad-section" aria-labelledby="<?php echo esc_attr( self::ANCHOR_STATUS ); ?>">
 				<h2 id="<?php echo esc_attr( self::ANCHOR_STATUS ); ?>"><?php esc_html_e( 'Bin ich angemeldet?', 'arbeitsdienste' ); ?></h2>

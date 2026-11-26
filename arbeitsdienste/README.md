@@ -2,7 +2,7 @@
 
 Minimales WordPress-Plugin zur Planung von Vereinsarbeitsdiensten, zur Anmeldung von Mitgliedern zu einem Dienst und zur Koordination der Fahrgemeinschaften je Dienst.
 
-Fassung 2.0.0.
+Fassung 2.0.1.
 
 ## Installation
 
@@ -51,6 +51,7 @@ Fassung 2.0.0.
 - Die Mail geht an **alle** kommenden Arbeitsdienste des Mitglieds, mit je frischem Abmeldelink. Ein Mitglied, das sich für zwei Dienste eingetragen und nur eine Mail behalten hat, bekommt so beide Wege zurück. Der Satz steht im Singular, wenn eine Mail rausgeht, und im Plural bei mehreren: „Bestätigungsmail(s)“ ist, was ein Serienbrief schreibt, und das hier ist ein Satz an ein Mitglied.
 - „Kommend" heißt dieselbe Menge, die die öffentliche Liste zeigt: die aktiven Arbeitsdienste, deren Termin noch nicht vorbei ist. Ein Dienst von letztem Monat zählt nicht, und deshalb endet die Absage mit dem zweiten Satz, dass sie nichts darüber sagt, ob schon ein Dienst geleistet wurde. Ohne ihn läse ein Mitglied, das im Frühjahr gearbeitet hat, aus der Antwort, es sei nirgends eingetragen.
 - Die Fassung steht klein unten rechts in der Ausgabe jedes der drei Shortcodes (`[arbeitsdienste]`, `[fahrgemeinschaften]`, `[anmeldung_pruefen]`). Der Fuß der Seite gehört zum Theme, deshalb trägt die Zahl die Ausgabe des Plugins und erscheint nur auf Seiten, auf denen das Plugin steht.
+- Der Wrapper der Ausgaben heißt `ad-arbeitsdienste` und nicht `ad-wrapper`: Der generische Name `ad-wrapper` steht auf Filterlisten von Werbeblockern und blendet dort die gesamte Ausgabe aus. Der eindeutige Name hält die Seite auch mit aktivem Blocker sichtbar.
 
 ## Adminbereich
 

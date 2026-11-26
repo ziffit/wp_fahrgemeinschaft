@@ -4,7 +4,15 @@ Diese Datei beschreibt, wie das Plugin funktional geprüft wird: welche Umgebung
 verwendet wird, wie sie jederzeit wiederherstellbar ist und was die vier Testläufe
 tatsächlich belegen. Sie gehört nicht zum Plugin und wird nicht mitgeliefert.
 
-Letzter Lauf: 21.11.2026 — **CLI 547, öffentliches HTTP 312, Mail-Ebene 124, Admin-Ebene 758,
+Letzter Lauf: 26.11.2026 — **CLI 548, öffentliches HTTP 312, Mail-Ebene 124, Admin-Ebene 758,
+0 Fehler**, gegen den Stand **Plugin 2.0.1, Schema 2.0.0**. Der Wrapper der öffentlichen Ausgabe
+heißt jetzt `ad-arbeitsdienste` statt `ad-wrapper`: Der alte Name steht auf Filterlisten von
+Werbeblockern und blendete dort die gesamte Ausgabe aus, obwohl das HTML geliefert wurde. Drei
+PHP-Stellen, zwei CSS-Zeilen und drei Behauptungen in den Suiten sind mitgezogen; die
+Versionszeile nennt nun 2.0.1. Alle vier Suiten sind erneut gefahren, die CLI-Suite mit
+ausdrücklicher Zustimmung.
+
+Vorheriger Lauf: 21.11.2026 — **CLI 547, öffentliches HTTP 312, Mail-Ebene 124, Admin-Ebene 758,
 0 Fehler**, gegen den Stand **Plugin 2.0.0, Schema 2.0.0**. Die Major-Version hat das Präfix
 `FG_`/`fg_` überall auf `AD_`/`ad_` umgestellt: PHP-Klassen, CSS-Klassen, Hooks, Optionen,
 Tabellen, Adminadressen und Datenschutz-Schlüssel. Der Shortcode `[fahrgemeinschaften]` bleibt,

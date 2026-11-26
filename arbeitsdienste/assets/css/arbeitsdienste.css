@@ -1,4 +1,4 @@
-.ad-wrapper {
+.ad-arbeitsdienste {
 	--ad-border: #d7dce2;
 	--ad-muted: #5f6b76;
 	--ad-notice-bar: #1f6f43;
@@ -9,7 +9,7 @@
 	color: #1f2933;
 }
 
-.ad-wrapper * {
+.ad-arbeitsdienste * {
 	box-sizing: border-box;
 }
 
